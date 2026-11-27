@@ -501,11 +501,12 @@ function confirmBox(msg, okText, danger) {
     $('#mYes').onclick = () => { closeModal(); res(true); };
   });
 }
-function promptBox(title, label, type) {
+function promptBox(title, label, type, value) {
   return new Promise(res => {
-    openModal(`<h3>${esc(title)}</h3><label class="f">${esc(label)}</label><input class="inp" id="mIn" type="${type || 'text'}">
+    openModal(`<h3>${esc(title)}</h3><label class="f">${esc(label)}</label><input class="inp" id="mIn" type="${type || 'text'}" value="${esc(value || '')}">
       <div class="m-actions"><button class="btn" id="mNo">Huỷ</button><button class="btn primary" id="mYes">Lưu</button></div>`);
-    $('#mIn').focus();
+    $('#mIn').focus(); $('#mIn').select();
+    $('#mIn').onkeydown = e => { if (e.key === 'Enter') $('#mYes').click(); };
     $('#mNo').onclick = () => { closeModal(); res(null); };
     $('#mYes').onclick = () => { const v = $('#mIn').value; closeModal(); res(v); };
   });
@@ -554,6 +555,7 @@ const ACTS = {
   tPassSave: d => run(async () => { await call('resetPassword', { userId: d.id, newPassword: $('#tPass').value }); closeModal(); toast('Đã đặt mật khẩu mới', 'ok'); }),
   makeStudent: d => setRole(d.id, 'student'),
   resetPw: d => resetPw(d.id, d.name),
+  renameUser: d => renameUser(d.id),
   gradeOpen: d => openGrade(d.id),
   gradeSave: d => saveGrade(d.id),
   newEx: () => showEditor(null),
@@ -1144,6 +1146,7 @@ function aUsers() {
       <td><div class="actions">${u.id === S.user.id ? '<span class="muted small">(bạn)</span>' : `
         ${u.status === 'approved' ? `<button class="btn sm" data-act="lock" data-id="${esc(u.id)}">Khoá</button>` : `<button class="btn sm" data-act="unlock" data-id="${esc(u.id)}">Mở khoá</button>`}
         ${!isMainAdmin() || u.id === S.user.id ? '' : u.role === 'student' ? `<button class="btn sm" data-act="makeTeacher" data-id="${esc(u.id)}">Cấp quyền GV</button>` : `<button class="btn sm" data-act="makeStudent" data-id="${esc(u.id)}">Bỏ quyền GV</button>`}
+        ${u.role === 'student' ? `<button class="btn sm" data-act="renameUser" data-id="${esc(u.id)}">✏️ Sửa tên</button>` : ''}
         <button class="btn sm" data-act="resetPw" data-id="${esc(u.id)}" data-name="${esc(u.fullName)}">Đặt lại MK</button>`}</div></td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">Không có tài khoản phù hợp.</div>'}</div>`;
 }
@@ -1213,6 +1216,20 @@ async function setRole(id, role) {
   const msg = role === 'teacher' ? 'Cấp quyền giáo viên cho tài khoản này? Họ sẽ vào được trang Quản trị.' : 'Bỏ quyền giáo viên của tài khoản này?';
   if (!(await confirmBox(msg, 'Đồng ý'))) return;
   await run(async () => { await call('setRole', { userId: id, role }); const u = S.adm.users.find(x => x.id === id); if (u) { u.role = role; u.status = 'approved'; } toast('Đã cập nhật vai trò', 'ok'); renderAdmin(); });
+}
+async function renameUser(id) {
+  const u = (S.adm.users || []).find(x => x.id === id); if (!u) return;
+  const v = await promptBox('Sửa họ tên học sinh', `Họ tên mới cho @${u.username} (lớp ${u.className || 'chưa xếp'}):`, 'text', u.fullName);
+  if (v == null) return;
+  const name = v.trim().replace(/\s+/g, ' ');
+  if (!name) return toast('Họ tên không được để trống.', 'err');
+  if (name === u.fullName) return;
+  await run(async () => {
+    const r = await call('renameUser', { userId: id, fullName: name });
+    u.fullName = r.fullName;
+    toast(`Đã đổi tên thành “${r.fullName}”` + (r.updated ? ` (cập nhật ${r.updated} kết quả cũ)` : ''), 'ok');
+    renderAdmin();
+  });
 }
 async function resetPw(id, name) {
   const pw = await promptBox('Đặt lại mật khẩu', `Mật khẩu mới cho ${name} (ít nhất 6 ký tự):`, 'text');
@@ -3541,7 +3558,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 8; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 9; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {

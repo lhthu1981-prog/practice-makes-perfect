@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 8;
+const SERVER_VERSION = 9;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -193,6 +193,7 @@ const ACTIONS = {
   listTeachers: listTeachers_,
   saveTeacher: saveTeacher_,
   resetPassword: resetPassword_,
+  renameUser: renameUser_,
   listResults: listResults_,
   gradeResult: gradeResult_,
   listExercises: listExercises_,
@@ -865,6 +866,33 @@ function deleteClass_(p, token) {
     rows_('Assignments').filter(function (a) { return a.classId === c.id; }).reverse()
       .forEach(function (a) { sh_('Assignments').deleteRow(a._row); });
     return true;
+  });
+}
+
+/** Sửa họ tên học sinh (quản trị viên: mọi học sinh; giáo viên phụ trách: học sinh lớp mình).
+    Tên mới được cập nhật cả trong các kết quả, điểm trò chơi, kết quả luyện đề đã lưu. */
+function renameUser_(p, token) {
+  const me = requireTeacher_(token);
+  const u = findUser_(p.userId);
+  if (u.role !== 'student') throw new Error('Chỉ sửa được tên tài khoản học sinh.');
+  requireStudentScope_(me, u);
+  const name = clean_(p.fullName, 80).replace(/\s+/g, ' ');
+  if (!name) throw new Error('Họ tên không được để trống.');
+  if (name === u.fullName) return { fullName: name, updated: 0 };
+  return withLock_(function () {
+    update_('Users', u._row, { fullName: name });
+    let n = 0;
+    ['Results', 'GameScores', 'ExamResults'].forEach(function (sheet) {
+      const s = sh_(sheet), head = header_(sheet), last = s.getLastRow();
+      const iU = head.indexOf('userId'), iN = head.indexOf('fullName');
+      if (last < 2 || iU < 0 || iN < 0) return;
+      const ids = s.getRange(2, iU + 1, last - 1, 1).getValues();
+      const rng = s.getRange(2, iN + 1, last - 1, 1), names = rng.getValues();
+      let changed = false;
+      ids.forEach(function (r, i) { if (String(r[0]) === u.id && names[i][0] !== name) { names[i][0] = name; changed = true; n++; } });
+      if (changed) rng.setValues(names);
+    });
+    return { fullName: name, updated: n };
   });
 }
 
