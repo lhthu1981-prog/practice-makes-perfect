@@ -165,6 +165,10 @@
     .chip .cnt{font-size:11.5px;opacity:.7;margin-left:2px}
     code.uname{background:#f5f3ff;border:1px solid #e9e2fb;border-radius:6px;padding:1px 7px;font-size:13.5px;color:#4c1d95;user-select:all}
     code.uname.pw{background:#fef9c3;border-color:#fde68a;color:#713f12;font-weight:700;letter-spacing:.5px}
+    .ig-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:9px 14px;margin:10px 0;font-size:14px}
+    body.ig-on .page{-webkit-user-select:none;user-select:none}
+    body.ig-on .page input, body.ig-on .page textarea{-webkit-user-select:text;user-select:text}
+    .igtag{display:inline-block;margin:2px 0;white-space:normal;line-height:1.35}
     .arr-hint{font-size:13px;color:#6d28d9;font-weight:600;margin:2px 0 8px}
     .arr{display:grid;gap:8px;margin:0 0 14px}
     .arr-row{display:flex;gap:12px;align-items:flex-start;background:#faf7ff;border:1px solid #ece5fb;border-radius:12px;padding:9px 14px;line-height:1.55;font-size:15.5px}
@@ -688,7 +692,7 @@ function onField(e) {
    ===================================================================== */
 function renderTopbar(active) {
   stopGame();
-  clearInterval(S.exTimer); S.exTimer = null;
+  clearInterval(S.exTimer); S.exTimer = null; igStop();
   stopExamTimers();
   const u = S.user;
   $('#topbar').hidden = !u;
@@ -860,7 +864,7 @@ function renderExercise() {
   app.innerHTML = `<div class="page">
     <button class="back" data-act="${e.preview ? 'admin' : 'practice'}" ${e.preview ? 'data-tab="bank"' : ''}>← Quay lại</button>
     <div class="crumbs">${esc(levelName(e.level))} · ${esc(e.subLevel)} · ${esc(e.skill)}${e.preview ? ' · <b>Chế độ xem trước của GV</b>' : ''}</div>
-    <h1>${esc(e.title)}</h1>
+    <h1>${esc(e.title)}</h1>${igNotice(e.antiCheat)}
     ${e.instruction ? `<div class="cz-ins">${fmt(e.instruction)}</div>` : ''}
     <div class="ex-layout ${e.passage ? 'two' : ''}">
       ${side.length ? `<aside class="ex-side">${side.join('')}</aside>` : ''}
@@ -869,7 +873,7 @@ function renderExercise() {
   </div>
   <div class="submitbar">${exClockHTML()}<div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptext"></span></div>
     <button class="btn primary" data-act="submit">Nộp bài</button></div>`;
-  updateProgress(); exTimerStart();
+  updateProgress(); exTimerStart(); igStart(e.antiCheat, 'ex_' + e.id, () => submitExercise(true));
 }
 
 function questionHTML(q, i) {
@@ -877,8 +881,8 @@ function questionHTML(q, i) {
   let body = '';
   if (q.type === 'mcq') {
     const short = Object.keys(q.options).every(k => String(q.options[k]).length <= 22);
-    body = `<div class="opts ${short ? 'xshort' : ''}">${Object.keys(q.options).map(k => `<label class="opt ${v === k ? 'on' : ''}">
-      <input type="radio" name="q${esc(q.order)}" value="${k}" data-q="${esc(q.order)}" ${v === k ? 'checked' : ''}><b>${k}</b><span>${esc(q.options[k])}</span></label>`).join('')}</div>`;
+    body = `<div class="opts ${short ? 'xshort' : ''}">${optOrder(q.options, S.ex.id + '|' + q.order, S.ex.antiCheat).map((k, oi) => `<label class="opt ${v === k ? 'on' : ''}">
+      <input type="radio" name="q${esc(q.order)}" value="${k}" data-q="${esc(q.order)}" ${v === k ? 'checked' : ''}><b>${'ABCDE'[oi]}</b><span>${esc(q.options[k])}</span></label>`).join('')}</div>`;
   } else if (q.type === 'fill') {
     body = `<input class="inp" data-q="${esc(q.order)}" value="${esc(v)}" placeholder="Nhập câu trả lời..." autocomplete="off" autocapitalize="off" spellcheck="false">`;
   } else {
@@ -926,7 +930,8 @@ async function submitExercise(force) {
   const missing = e.questions.filter(q => !String(S.answers[q.order] || '').trim()).length;
   if (!force && missing && !(await confirmBox(`Bạn còn ${missing} câu chưa làm. Vẫn nộp bài chứ?`, 'Nộp bài'))) return;
   await run(async () => {
-    const r = await call('submit', { id: e.id, answers: S.answers });
+    const r = await call('submit', { id: e.id, answers: S.answers, integrity: igPayload() });
+    igDone();
     store('draft_' + e.id, null); store('start_' + e.id, null);
     clearInterval(S.exTimer); S.exTimer = null;
     S.ex = null;
@@ -1293,7 +1298,7 @@ function allResults() {
       score10: r.needsReview || !tot ? null : Math.round(((+r.autoScore || 0) + (+r.essayScore || 0)) / tot * 1000) / 100 }); });
   const xm = (S.adm.examRes || []).map(r => ({ id: r.id, kind: 'exam', key: 'exam:' + r.examId, title: r.title, className: r.className, fullName: r.fullName,
     username: r.username, submittedAt: r.submittedAt, score: r.score, score10: r.score, percent: Math.round(r.score * 100) / 10, needsReview: false,
-    sub: typeName(r.examType) + ' · Lớp ' + r.grade, correct: r.correct, total: r.total }));
+    sub: typeName(r.examType) + ' · Lớp ' + r.grade, correct: r.correct, total: r.total, seconds: r.seconds, integrity: r.integrity || {}, similar: r.similar }));
   return ex.concat(xm).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
 }
 function resItems(all) {
@@ -1316,14 +1321,16 @@ function aResults() {
           return its.length ? `<optgroup label="${label}">${its.map(it => `<option value="${esc(it.key)}" ${S.f.resItem === it.key ? 'selected' : ''}>${esc(it.title)} (${it.n})</option>`).join('')}</optgroup>` : ''; }).join('')}</select>
       <select class="inp" style="max-width:190px" data-filter="resState"><option value="">Tất cả</option>
         <option value="review" ${S.f.resState === 'review' ? 'selected' : ''}>Cần GV chấm (${all.filter(r => r.needsReview).length})</option>
-        <option value="done" ${S.f.resState === 'done' ? 'selected' : ''}>Đã có điểm</option></select>
+        <option value="done" ${S.f.resState === 'done' ? 'selected' : ''}>Đã có điểm</option>
+        <option value="cheat" ${S.f.resState === 'cheat' ? 'selected' : ''}>⚠️ Nghi vấn gian lận (${all.filter(igSuspect).length})</option></select>
       <span class="muted small">${list.length} lượt</span><span style="flex:1"></span>
       <button class="btn primary" data-act="exportRes" ${list.length ? '' : 'disabled'}>📥 Xuất Excel (.xlsx)</button></div>
-    <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Thời gian</th><th>Học sinh</th><th>Bài tập / Đề</th><th>Điểm</th><th></th></tr></thead><tbody>
+    <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Thời gian</th><th>Học sinh</th><th>Bài tập / Đề</th><th>Điểm</th><th>Nghi vấn</th><th></th></tr></thead><tbody>
     ${list.slice(0, 300).map(r => `<tr><td class="muted">${fmtDate(r.submittedAt)}</td>
       <td><b>${esc(r.fullName)}</b><div class="muted small">${r.className ? 'Lớp ' + esc(r.className) + ' · ' : ''}@${esc(r.username)}</div></td>
       <td><b>${esc(r.title)}</b><div class="muted small">${r.kind === 'exam' ? '📄 Đề · ' + esc(r.sub) : '📝 Bài tập · ' + esc(r.subLevel)}</div></td>
       <td>${r.score10 != null ? `<span class="tag ${r.score10 >= 8 ? 'ok' : r.score10 >= 5 ? '' : 'bad'}">${fmtScore(r.score10)}/10</span>` : ''} ${r.needsReview ? '<span class="tag warn">Cần chấm</span>' : ''}</td>
+      <td style="max-width:280px">${igCell(r) || '<span class="muted small">—</span>'}</td>
       <td>${r.kind === 'exam' ? `<button class="btn sm" data-act="xaView" data-id="${esc(r.id)}">Xem</button>`
         : `<button class="btn sm ${r.needsReview ? 'primary' : ''}" data-act="gradeOpen" data-id="${esc(r.id)}">${r.needsReview ? 'Chấm bài' : 'Xem'}</button>`}</td></tr>`).join('')}
     </tbody></table>${list.length > 300 ? '<p class="muted small">Đang hiện 300 lượt mới nhất (file Excel có đủ tất cả lượt theo bộ lọc).</p>' : ''}` : '<div class="empty">Chưa có kết quả phù hợp.</div>'}</div>`;
@@ -1387,7 +1394,7 @@ function filteredResults() {
   const q = S.f.resQ.toLowerCase().trim();
   return allResults().filter(r => (!S.f.resItem || r.key === S.f.resItem)
     && (!S.f.resClass || (S.f.resClass === '__none' ? !r.className : r.className === S.f.resClass))
-    && (!S.f.resState || (S.f.resState === 'review' ? r.needsReview : !r.needsReview))
+    && (!S.f.resState || (S.f.resState === 'review' ? r.needsReview : S.f.resState === 'cheat' ? igSuspect(r) : !r.needsReview))
     && (!q || (r.fullName + ' ' + r.username + ' ' + r.className + ' ' + r.title).toLowerCase().includes(q)));
 }
 function exportResults() {
@@ -1399,11 +1406,14 @@ function exportResults() {
   // lần làm thứ mấy của từng học sinh với từng bài
   const nth = {}; sorted.forEach(r => { const k = r.username + '|' + r.key; nth[k] = (nth[k] || 0) + 1; r._nth = nth[k]; });
   // Sheet 1: chi tiết từng lượt
-  const detail = [['STT', 'Lớp', 'Họ và tên', 'Tên đăng nhập', 'Loại', 'Bài tập / Đề', 'Lần làm', 'Điểm gốc', 'Điểm (thang 10)', 'Trạng thái', 'Nhận xét của GV', 'Thời gian nộp']];
-  sorted.forEach((r, i) => detail.push(r.kind === 'exam'
+  const detail = [['STT', 'Lớp', 'Họ và tên', 'Tên đăng nhập', 'Loại', 'Bài tập / Đề', 'Lần làm', 'Điểm gốc', 'Điểm (thang 10)', 'Trạng thái', 'Nhận xét của GV', 'Thời gian nộp',
+    'Thời gian làm (phút)', 'Rời trang (lần)', 'Thời gian rời trang (giây)', 'Cố dán / sao chép (lần)', 'Nghi vấn gian lận']];
+  const igCols = r => { const g = r.integrity || {}, sec = g.sec || r.seconds || 0;
+    return [sec ? Math.round(sec / 6) / 10 : '', g.lv || 0, g.aw || 0, (g.ps || 0) + (g.cp || 0), igFlags(r).map(x => x.t).join(' · ')]; };
+  sorted.forEach((r, i) => detail.push([].concat(r.kind === 'exam'
     ? [i + 1, r.className || '', r.fullName, r.username, 'Đề thi', r.title, r._nth, `${r.correct}/${r.total} câu đúng`, num(r.score10), 'Đã có điểm', '', d(r.submittedAt)]
     : [i + 1, r.className || '', r.fullName, r.username, 'Bài tập', r.title, r._nth, `${fmtNum(+r.autoScore + (+r.essayScore || 0))}/${fmtNum(+r.autoTotal + (+r.essayTotal || 0))}`,
-       r.score10 == null ? '' : r.score10, r.needsReview ? 'Chờ GV chấm phần tự luận' : 'Đã có điểm', r.teacherComment || '', d(r.submittedAt)]));
+       r.score10 == null ? '' : r.score10, r.needsReview ? 'Chờ GV chấm phần tự luận' : 'Đã có điểm', r.teacherComment || '', d(r.submittedAt)], igCols(r))));
   // Danh sách học sinh: tất cả học sinh của lớp đang lọc (kể cả em chưa làm bài) + mọi em có kết quả
   const students = {};
   const q = S.f.resQ.trim();
@@ -1433,7 +1443,7 @@ function exportResults() {
   downloadBlob(makeXlsx([
     { name: 'Bảng điểm (thang 10)', rows: grid, widths: [6, 10, 28, ...exs.map(() => 18), 10] },
     { name: 'Tổng hợp theo HS', rows: sum, widths: [6, 10, 28, 18, 12, 15, 16, 16, 18] },
-    { name: 'Chi tiết từng lượt', rows: detail, widths: [6, 10, 28, 18, 10, 42, 9, 16, 15, 24, 36, 18] }
+    { name: 'Chi tiết từng lượt', rows: detail, widths: [6, 10, 28, 18, 10, 42, 9, 16, 15, 24, 36, 18, 12, 12, 14, 14, 60] }
   ]), `KetQua_${slugify(cls)}_${day}.xlsx`);
   toast(`Đã xuất ${order.length} học sinh, ${list.length} lượt làm bài ra file Excel`, 'ok');
 }
@@ -1516,7 +1526,7 @@ async function showEditor(id, format) {
   if (!id) {
     const lv = LEVELS.find(l => l.id === S.f.bankLevel) || LEVELS[0];
     S.edit = { exercise: { id: '', title: '', level: lv.id, subLevel: S.f.bankSub || lv.subs[0], skill: SKILLS[0], passage: '', audioUrl: '', status: 'open',
-      format: format || '', instruction: '', timeLimit: 0, wordBank: '', maxAttempts: 0 }, questions: [blankQ('mcq')], text: '' };
+      format: format || '', instruction: '', timeLimit: 0, wordBank: '', maxAttempts: 0, antiCheat: 'warn' }, questions: [blankQ('mcq')], text: '' };
     return renderEditor();
   }
   app.innerHTML = skeleton(2);
@@ -1549,6 +1559,7 @@ function renderEditor() {
         <div><label class="f">Dạng bài</label><select class="inp" data-ef="format">${Object.keys(FORMATS).map(k => opt(k, x.format || '', FORMATS[k])).join('')}</select></div>
         <div><label class="f">Thời gian (phút, 0 = không giới hạn)</label><input class="inp" type="number" min="0" max="300" data-ef="timeLimit" value="${esc(x.timeLimit || 0)}"></div>
         <div><label class="f">Số lần làm tối đa (0 = không giới hạn)</label><input class="inp" type="number" min="0" max="50" data-ef="maxAttempts" value="${esc(x.maxAttempts || 0)}"></div>
+        <div><label class="f">🛡️ Chống gian lận</label><select class="inp" data-ef="antiCheat">${['warn', 'strict', 'off'].map(k => opt(k, x.antiCheat || 'warn', AC_LABEL[k])).join('')}</select></div>
       </div>
       <label class="f">Hướng dẫn làm bài (nếu có)</label>
       <textarea class="inp" rows="2" data-ef="instruction" placeholder="VD: Choose the correct answer A, B, C or D.">${esc(x.instruction || '')}</textarea>
@@ -1775,6 +1786,7 @@ function renderClozeEditor() {
           <label class="f">Thời gian (phút) <span class="muted small" style="font-weight:400">0 = không giới hạn</span></label>
           <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><input class="inp" type="number" min="0" max="300" style="max-width:160px" data-ef="timeLimit" value="${esc(x.timeLimit || 0)}">
           <label class="small" style="font-weight:700">Số lần làm tối đa <span class="muted" style="font-weight:400">(0 = không giới hạn)</span></label><input class="inp" type="number" min="0" max="50" style="max-width:110px" data-ef="maxAttempts" value="${esc(x.maxAttempts || 0)}"></div>
+          <label class="f">🛡️ Chống gian lận</label><select class="inp" style="max-width:360px" data-ef="antiCheat">${['warn', 'strict', 'off'].map(k => opt(k, x.antiCheat || 'warn', AC_LABEL[k])).join('')}</select>
           <label class="f">Hướng dẫn làm bài <span class="muted small" style="font-weight:400">hiện ở đầu bài cho học sinh</span></label>
           <textarea class="inp" rows="2" data-ef="instruction" placeholder="VD: Read the text and decide which answer (A, B, C or D) best fits each gap.">${esc(x.instruction || '')}</textarea>
         </div>
@@ -1860,8 +1872,8 @@ function czLeft(e) {
 function czQHTML(q, i, n) {
   const v = S.answers[q.order] || '';
   const body = q.type === 'mcq'
-    ? `<div class="opts xshort">${Object.keys(q.options).map(k => `<label class="opt ${v === k ? 'on' : ''}">
-      <input type="radio" name="q${esc(q.order)}" value="${k}" data-q="${esc(q.order)}" ${v === k ? 'checked' : ''}><b>${k}</b><span>${esc(q.options[k])}</span></label>`).join('')}</div>`
+    ? `<div class="opts xshort">${optOrder(q.options, S.ex.id + '|' + q.order, S.ex.antiCheat).map((k, oi) => `<label class="opt ${v === k ? 'on' : ''}">
+      <input type="radio" name="q${esc(q.order)}" value="${k}" data-q="${esc(q.order)}" ${v === k ? 'checked' : ''}><b>${'ABCDE'[oi]}</b><span>${esc(q.options[k])}</span></label>`).join('')}</div>`
     : `<input class="inp" data-q="${esc(q.order)}" value="${esc(v)}" placeholder="Nhập từ cần điền..." autocomplete="off" autocapitalize="off" spellcheck="false">`;
   return `<div class="card czq" id="q-${esc(q.order)}"><div class="qhead"><span class="qnum">Câu ${esc(n)}</span>
     ${!isGapStem(q.question) ? `<span class="qtext" style="margin:0">${fmt(q.question)}</span>` : ''}</div>${body}</div>`;
@@ -1872,7 +1884,7 @@ function renderClozeExercise() {
   app.innerHTML = `<div class="page" style="max-width:1400px">
     <button class="back" data-act="${e.preview ? 'admin' : 'practice'}" ${e.preview ? 'data-tab="bank"' : ''}>← Quay lại</button>
     <div class="crumbs">${esc(levelName(e.level))} · ${esc(e.subLevel)} · ${esc(e.skill)} · ${esc(FORMATS[e.format])}${e.preview ? ' · <b>Chế độ xem trước của GV</b>' : ''}</div>
-    <h1>${esc(e.title)}</h1>
+    <h1>${esc(e.title)}</h1>${igNotice(e.antiCheat)}
     ${e.instruction ? `<div class="cz-ins">${fmt(e.instruction)}</div>` : ''}
     ${e.audioUrl ? `<div class="card" style="margin:12px 0"><audio controls preload="none" src="${esc(e.audioUrl)}" style="width:100%"></audio></div>` : ''}
     <div class="split" style="margin-top:14px"><div class="split-left"><h4>📖 Bài đọc · bấm vào chỗ trống để tới câu hỏi</h4><div class="cz-text" id="czLeft">${czLeft(e)}</div></div>
@@ -1880,7 +1892,7 @@ function renderClozeExercise() {
   </div>
   <div class="submitbar">${exClockHTML()}<div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptext"></span></div>
     <button class="btn primary" data-act="submit">Nộp bài</button></div>`;
-  updateProgress(); exTimerStart();
+  updateProgress(); exTimerStart(); igStart(e.antiCheat, 'ex_' + e.id, () => submitExercise(true));
 }
 function czSync() {
   if (!S.ex || !isCloze(S.ex.format)) return;
@@ -1924,6 +1936,88 @@ function czReviewLeft(r) {
       : `<span class="gap bad"><b>${esc(n)}</b>${given ? `<s>${esc(given)}</s> ` : '<i>(bỏ trống)</i> '}<span class="fix">${esc(txt(it.answerText))}</span></span>`;
   });
 }
+
+
+/* =====================================================================
+   CHỐNG GIAN LẬN khi học sinh làm bài / làm đề
+   off = tắt · warn = nhắc nhở + ghi nhận (mặc định) · strict = tự nộp sau 3 lần rời trang
+   ===================================================================== */
+const AC_LABEL = { warn: 'Nhắc nhở + ghi nhận', strict: 'Nghiêm ngặt (tự nộp sau 3 lần rời trang)', off: 'Tắt' };
+const IG = { on: false };
+const isStudent = () => S.user && S.user.role !== 'teacher';
+function igStart(mode, key, onAuto) {
+  if (!isStudent() || mode === 'off') { igStop(); return; }
+  if (IG.on && IG.key === key) { IG.onAuto = onAuto; return; }
+  const saved = load('ig_' + key);
+  Object.assign(IG, { on: true, mode: mode || 'warn', key, onAuto, lv: 0, aw: 0, ps: 0, cp: 0, t0: Date.now(), hiddenAt: 0, auto: false },
+    saved && Date.now() - saved.t0 < 6 * 3600e3 ? saved : {});
+  igSave();
+  document.body.classList.add('ig-on');
+}
+function igSave() { if (IG.on) store('ig_' + IG.key, { lv: IG.lv, aw: IG.aw, ps: IG.ps, cp: IG.cp, t0: IG.t0 }); }
+function igStop() { IG.on = false; IG.hiddenAt = 0; document.body.classList.remove('ig-on'); }
+/** Gửi kèm bài nộp; sau khi nộp xong gọi igDone() */
+function igPayload() { return IG.on ? { lv: IG.lv, aw: Math.round(IG.aw), ps: IG.ps, cp: IG.cp, sec: Math.round((Date.now() - IG.t0) / 1000), auto: IG.auto } : null; }
+function igDone() { if (IG.key) store('ig_' + IG.key, null); igStop(); }
+function igLeave() { if (IG.on && !IG.hiddenAt) IG.hiddenAt = Date.now(); }
+function igBack() {
+  if (!IG.on || !IG.hiddenAt) return;
+  const d = (Date.now() - IG.hiddenAt) / 1000; IG.hiddenAt = 0;
+  if (d < 1.5) return;                       // chớp nhoáng (thông báo hệ thống…) thì bỏ qua
+  IG.lv++; IG.aw += d; igSave();
+  if (IG.mode === 'strict' && IG.lv >= 3) {
+    IG.auto = true;
+    toast('Bạn đã rời trang làm bài 3 lần – bài được nộp tự động.', 'err');
+    if (IG.onAuto) IG.onAuto();
+    return;
+  }
+  openModal(`<h3>⚠️ Bạn vừa rời trang làm bài</h3>
+    <p>Lần rời trang thứ <b>${IG.lv}</b>${IG.mode === 'strict' ? ' / 3' : ''} (khoảng ${Math.round(d)} giây) đã được <b>ghi lại và gửi cho giáo viên</b>.</p>
+    ${IG.mode === 'strict' ? `<p style="color:var(--bad)"><b>Rời trang thêm ${3 - IG.lv} lần nữa, bài sẽ tự động nộp.</b></p>` : '<p>Hãy tập trung làm bài, không mở tab hay ứng dụng khác nhé.</p>'}
+    <div class="m-actions"><button class="btn primary" data-act="closeModal">Tôi hiểu, tiếp tục làm bài</button></div>`);
+}
+document.addEventListener('visibilitychange', () => document.hidden ? igLeave() : igBack());
+window.addEventListener('blur', igLeave);
+window.addEventListener('focus', igBack);
+['copy', 'cut', 'contextmenu', 'dragstart', 'paste'].forEach(ev => document.addEventListener(ev, e => {
+  if (!IG.on) return;
+  e.preventDefault();
+  if (ev === 'paste') { IG.ps++; igSave(); toast('Không được dán vào bài làm – hãy tự gõ câu trả lời.', 'err'); }
+  else if (ev === 'copy' || ev === 'cut') { IG.cp++; igSave(); toast('Không được sao chép nội dung bài làm.', 'err'); }
+}, true));
+function igNotice(mode) {
+  return isStudent() && mode !== 'off' ? `<div class="ig-note">🛡️ Bài này bật <b>chống gian lận</b>: việc rời trang (chuyển tab, mở ứng dụng khác), sao chép và dán đều được ghi lại và gửi cho giáo viên${mode === 'strict' ? '; rời trang <b>3 lần</b> bài sẽ <b>tự động nộp</b>' : ''}. Thứ tự phương án có thể khác bạn bên cạnh.</div>` : '';
+}
+
+/* ---- Xáo thứ tự phương án theo từng học sinh (cố định cho mỗi em, mỗi bài) ---- */
+function seedRand(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+}
+/** Trả về thứ tự các khoá phương án để hiển thị; giá trị gửi đi vẫn là khoá gốc nên máy chấm đúng */
+function optOrder(options, salt, mode) {
+  const keys = Object.keys(options || {});
+  if (!isStudent() || mode === 'off' || keys.length < 3) return keys;
+  if (keys.some(k => /^(true|false|not given|yes|no)$/i.test(String(options[k]).trim()))) return keys;
+  const r = seedRand(S.user.id + '|' + salt), a = keys.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ---- Hiển thị nghi vấn cho giáo viên ---- */
+function igFlags(r) {
+  const g = r.integrity || {}, f = [];
+  if (g.lv) f.push({ t: `🚪 Rời trang ${g.lv} lần (${fmtSec(g.aw || 0).trim()})`, bad: g.lv >= 3 });
+  if (g.ps || g.cp) f.push({ t: `📋 ${g.ps ? 'Cố dán ' + g.ps + ' lần' : ''}${g.ps && g.cp ? ', ' : ''}${g.cp ? 'sao chép ' + g.cp + ' lần' : ''}`, bad: g.ps >= 2 });
+  const n = g.n || r.total || 0, sec = g.sec || r.seconds || 0;
+  if (n >= 5 && sec > 0 && sec < n * 4) f.push({ t: `⚡ Nộp quá nhanh (${fmtSec(sec).trim()} / ${n} câu)`, bad: true });
+  if (g.auto) f.push({ t: '⏹ Tự nộp do rời trang', bad: true });
+  if (r.similar && r.similar.length) f.push({ t: `👥 Trùng câu sai với ${r.similar.join(', ')}`, bad: true });
+  return f;
+}
+const igSuspect = r => igFlags(r).length > 0;
+function igCell(r) { return igFlags(r).map(x => `<span class="tag ${x.bad ? 'bad' : 'warn'} igtag">${esc(x.t)}</span>`).join(' '); }
 
 /* ---- Dán nhanh nhiều câu ---- */
 const QUICK_SAMPLE = `She ___ to school every day.
@@ -3093,7 +3187,7 @@ async function examIntro(id, preview) {
         <div class="meta" style="display:flex;gap:6px;margin-bottom:8px"><span class="tag" style="background:#ede9fe;color:#6d28d9">${esc(typeName(X.e.examType))}</span><span class="tag">Khối ${esc(X.e.grade)}</span></div>
         <h1>${esc(X.e.title)}</h1>
         <div class="row" style="margin:16px 0">
-          <div class="gstat">⏱ ${X.e.duration} phút</div><div class="gstat">❓ ${X.e.questionCount} câu</div><div class="gstat">🏁 Thang điểm 10</div>${X.e.maxAttempts ? `<div class="gstat">🔁 Lượt ${X.e.tries + 1}/${X.e.maxAttempts}</div>` : ''}</div>
+          <div class="gstat">⏱ ${X.e.duration} phút</div><div class="gstat">❓ ${X.e.questionCount} câu</div><div class="gstat">🏁 Thang điểm 10</div>${isStudent() && X.e.antiCheat !== 'off' ? '<div class="gstat">🛡️ Chống gian lận</div>' : ''}${X.e.maxAttempts ? `<div class="gstat">🔁 Lượt ${X.e.tries + 1}/${X.e.maxAttempts}</div>` : ''}</div>
         <h3>Cấu trúc đề</h3><ul style="margin:8px 0 14px">${parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
         <div class="explain">📌 <b>Lưu ý:</b><br>
           • Đồng hồ bắt đầu chạy khi bấm "Bắt đầu". Hết giờ, bài được nộp tự động.<br>
@@ -3117,6 +3211,7 @@ function examStart(fresh) {
   renderExam();
   X.timer = setInterval(tickExam, 1000);
   tickExam();
+  igStart(X.e.antiCheat, 'exam_' + id, () => examSubmit(true));
 }
 function examLeft() { return X.e.duration * 60 - (Date.now() - X.st.startedAt) / 1000; }
 function tickExam() {
@@ -3166,10 +3261,10 @@ function examQHTML(q) {
   let body;
   if (q.type === 'fill') body = `<input class="inp" data-xq="${q.n}" value="${esc(v)}" placeholder="Nhập câu trả lời..." autocomplete="off" autocapitalize="off" spellcheck="false">`;
   else {
-    const opts = Object.keys(q.options || {});
+    const opts = optOrder(q.options, X.e.id + '|' + q.n, X.e.antiCheat);
     const short = opts.every(k => String(q.options[k]).length <= 22);
-    body = `<div class="opts ${short ? 'xshort' : ''}">${opts.map(k => `<label class="opt ${v === k ? 'on' : ''}">
-      <input type="radio" name="xq${q.n}" value="${k}" data-xq="${q.n}" ${v === k ? 'checked' : ''}><b>${k}</b><span>${fmt(q.options[k])}</span></label>`).join('')}</div>`;
+    body = `<div class="opts ${short ? 'xshort' : ''}">${opts.map((k, oi) => `<label class="opt ${v === k ? 'on' : ''}">
+      <input type="radio" name="xq${q.n}" value="${k}" data-xq="${q.n}" ${v === k ? 'checked' : ''}><b>${'ABCDE'[oi]}</b><span>${fmt(q.options[k])}</span></label>`).join('')}</div>`;
   }
   return `<div class="xq" id="xq-${q.n}"><div class="qhead"><span class="qnum">Câu ${q.n}</span>
       <button class="flag ${fl ? 'on' : ''}" data-act="xFlag" data-n="${q.n}" title="Đánh dấu xem lại">🚩</button></div>
@@ -3220,7 +3315,8 @@ async function examSubmit(auto) {
   stopExamTimers();
   try {
     const seconds = Math.min(X.e.duration * 60, Math.round((Date.now() - X.st.startedAt) / 1000));
-    const r = await call('examSubmit', { id: X.e.id, answers: X.st.answers, seconds });
+    const r = await call('examSubmit', { id: X.e.id, answers: X.st.answers, seconds, integrity: igPayload() });
+    igDone();
     store('exam_' + X.e.id, null);
     X.submitting = false;
     showExamResult(r);
@@ -3455,9 +3551,10 @@ function parseExamText(text) {
       const mm = /huong dan/.test(k) ? 'ins' : /nghe|listen|audio/.test(k) ? 'aud' : /bai doc|doc|passage|text/.test(k) ? 'pas' : /cau hoi|question/.test(k) ? 'q' : null;
       if (mm) { flush(); if (!sec) newSec(''); mode = mm; return; }
     }
-    if (!mode && !sections.length && (m = l.match(/^(khối|khoi|loại|loai|thời gian|thoi gian|xem đáp án|xem dap an|số lần làm|so lan lam)\s*:\s*(.+)$/i))) {
+    if (!mode && !sections.length && (m = l.match(/^(khối|khoi|loại|loai|thời gian|thoi gian|xem đáp án|xem dap an|số lần làm|so lan lam|chống gian lận|chong gian lan)\s*:\s*(.+)$/i))) {
       const k = m[1].toLowerCase(), v = m[2].trim();
-      if (/^s/.test(k)) meta.maxAttempts = parseInt(v, 10) || 0;
+      if (/^ch/.test(k)) meta.antiCheat = /tắt|tat|off|không|khong/i.test(v) ? 'off' : /nghiêm|nghiem|strict|tự nộp|tu nop/i.test(v) ? 'strict' : 'warn';
+      else if (/^s/.test(k)) meta.maxAttempts = parseInt(v, 10) || 0;
       else if (/kh/.test(k)) meta.grade = (v.match(/\d+/) || [''])[0];
       else if (/lo/.test(k)) { const t = Object.keys(EXAM.types).find(x => x.toLowerCase() === v.toLowerCase() || EXAM.types[x].toLowerCase() === v.toLowerCase()); if (t) meta.examType = t; else errors.push('Loại đề không rõ: ' + v); }
       else if (/th/.test(k)) meta.duration = parseInt(v, 10) || 60;
@@ -3491,7 +3588,7 @@ function parseExamText(text) {
 }
 
 function examToText(m, sections) {
-  const out = [`# ${m.title}`, `Khối: ${m.grade}`, `Loại: ${m.examType}`, `Thời gian: ${m.duration}`, `Xem đáp án: ${m.answerMode === 'teacher' ? 'giáo viên mở' : 'ngay'}`].concat(m.maxAttempts > 0 ? [`Số lần làm: ${m.maxAttempts}`] : []);
+  const out = [`# ${m.title}`, `Khối: ${m.grade}`, `Loại: ${m.examType}`, `Thời gian: ${m.duration}`, `Xem đáp án: ${m.answerMode === 'teacher' ? 'giáo viên mở' : 'ngay'}`].concat(m.maxAttempts > 0 ? [`Số lần làm: ${m.maxAttempts}`] : []).concat(m.antiCheat && m.antiCheat !== 'warn' ? [`Chống gian lận: ${m.antiCheat === 'off' ? 'tắt' : 'nghiêm ngặt'}`] : []);
   let part = null, n = 0;
   sections.forEach(s => {
     if (s.part !== part) { out.push('', `## ${s.part}`); part = s.part; }
@@ -3516,13 +3613,13 @@ async function showExamEditor(id) {
   renderTopbar('admin');
   window.scrollTo(0, 0);
   if (!id) {
-    S.xEdit = { id: '', title: '', grade: S.f.examGrade || '12', examType: 'CK1', duration: 60, answerMode: 'instant', status: 'open', maxAttempts: 0, text: '' };
+    S.xEdit = { id: '', title: '', grade: S.f.examGrade || '12', examType: 'CK1', duration: 60, answerMode: 'instant', status: 'open', maxAttempts: 0, antiCheat: 'warn', text: '' };
     return renderExamEditor();
   }
   app.innerHTML = skeleton(2);
   await run(async () => {
     const m = await call('examFull', { id });
-    S.xEdit = { id: m.id, title: m.title, grade: m.grade, examType: m.examType, duration: m.duration, answerMode: m.answerMode, status: m.status, maxAttempts: m.maxAttempts || 0, text: examToText(m, m.sections) };
+    S.xEdit = { id: m.id, title: m.title, grade: m.grade, examType: m.examType, duration: m.duration, answerMode: m.answerMode, status: m.status, maxAttempts: m.maxAttempts || 0, antiCheat: m.antiCheat || 'warn', text: examToText(m, m.sections) };
     renderExamEditor();
   });
 }
@@ -3540,6 +3637,7 @@ function renderExamEditor() {
         <div><label class="f">Loại đề</label><select class="inp" data-xe="examType">${Object.keys(EXAM.types).map(t => opt(t, x.examType, EXAM.types[t])).join('')}</select></div>
         <div><label class="f">Thời gian (phút)</label><input class="inp" type="number" min="5" max="240" data-xe="duration" value="${esc(x.duration)}"></div>
         <div><label class="f">Số lần làm tối đa (0 = không giới hạn)</label><input class="inp" type="number" min="0" max="50" data-xe="maxAttempts" value="${esc(x.maxAttempts || 0)}"></div>
+        <div><label class="f">🛡️ Chống gian lận</label><select class="inp" data-xe="antiCheat">${['warn', 'strict', 'off'].map(k => `<option value="${k}" ${(x.antiCheat || 'warn') === k ? 'selected' : ''}>${AC_LABEL[k]}</option>`).join('')}</select></div>
         <div><label class="f">Xem đáp án</label><select class="inp" data-xe="answerMode">${opt('instant', x.answerMode, 'Ngay sau khi nộp')}${opt('teacher', x.answerMode, 'Khi giáo viên mở')}</select></div>
         <div><label class="f">Trạng thái</label><select class="inp" data-xe="status">${opt('open', x.status, 'Mở cho học sinh')}${opt('closed', x.status, 'Đóng (ẩn)')}</select></div>
       </div>
@@ -3561,7 +3659,7 @@ function renderExamEditor() {
 }
 function applyExamMeta() {
   const p = parseExamText(S.xEdit.text);
-  ['title', 'grade', 'examType', 'duration', 'answerMode', 'maxAttempts'].forEach(k => { if (p.meta[k] != null && p.meta[k] !== '') S.xEdit[k] = p.meta[k]; });
+  ['title', 'grade', 'examType', 'duration', 'answerMode', 'maxAttempts', 'antiCheat'].forEach(k => { if (p.meta[k] != null && p.meta[k] !== '') S.xEdit[k] = p.meta[k]; });
 }
 function renderExamPreview() {
   const p = parseExamText(S.xEdit.text);
@@ -3581,9 +3679,9 @@ function onExamEditField(el, type) {
   if (k === 'text') {
     clearTimeout(onExamEditField._t);
     onExamEditField._t = setTimeout(() => {
-      const before = JSON.stringify([S.xEdit.title, S.xEdit.grade, S.xEdit.examType, S.xEdit.duration, S.xEdit.answerMode, S.xEdit.maxAttempts]);
+      const before = JSON.stringify([S.xEdit.title, S.xEdit.grade, S.xEdit.examType, S.xEdit.duration, S.xEdit.answerMode, S.xEdit.maxAttempts, S.xEdit.antiCheat]);
       applyExamMeta();
-      if (JSON.stringify([S.xEdit.title, S.xEdit.grade, S.xEdit.examType, S.xEdit.duration, S.xEdit.answerMode, S.xEdit.maxAttempts]) !== before) {
+      if (JSON.stringify([S.xEdit.title, S.xEdit.grade, S.xEdit.examType, S.xEdit.duration, S.xEdit.answerMode, S.xEdit.maxAttempts, S.xEdit.antiCheat]) !== before) {
         const ta = document.querySelector('[data-xe="text"]'), pos = ta ? ta.selectionStart : 0, top = ta ? ta.scrollTop : 0;
         renderExamEditor();
         const t2 = document.querySelector('[data-xe="text"]'); if (t2) { t2.focus(); t2.setSelectionRange(pos, pos); t2.scrollTop = top; }
@@ -3595,7 +3693,7 @@ async function saveExamEdit() {
   const x = S.xEdit, p = parseExamText(x.text);
   if (p.errors.length) return toast('Đề còn lỗi, xem phần “Xem trước”.', 'err');
   await run(async () => {
-    const r = await call('examSave', { exam: { id: x.id, title: x.title, grade: x.grade, examType: x.examType, duration: x.duration, answerMode: x.answerMode, status: x.status, maxAttempts: x.maxAttempts }, sections: p.sections });
+    const r = await call('examSave', { exam: { id: x.id, title: x.title, grade: x.grade, examType: x.examType, duration: x.duration, answerMode: x.answerMode, status: x.status, maxAttempts: x.maxAttempts, antiCheat: x.antiCheat }, sections: p.sections });
     toast(`Đã lưu đề (${r.questions} câu) ✓`, 'ok');
     S.xEdit = null; S.adm.exams = null;
     showAdmin('exams');
@@ -3606,7 +3704,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 11; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 12; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {

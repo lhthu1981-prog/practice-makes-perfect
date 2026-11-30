@@ -40,21 +40,21 @@ const SKILLS = ['Ngữ pháp', 'Từ vựng', 'Đọc hiểu', 'Nghe', 'Viết',
 // ===================== 2. CẤU TRÚC CÁC TRANG TÍNH =====================
 const SCHEMA = {
   Users:     ['id', 'username', 'passHash', 'salt', 'fullName', 'className', 'level', 'role', 'status', 'createdAt', 'scope', 'classes'],
-  Exercises: ['id', 'title', 'level', 'subLevel', 'skill', 'passage', 'audioUrl', 'status', 'createdBy', 'createdAt', 'updatedAt', 'format', 'instruction', 'timeLimit', 'wordBank', 'ownerId', 'maxAttempts'],
+  Exercises: ['id', 'title', 'level', 'subLevel', 'skill', 'passage', 'audioUrl', 'status', 'createdBy', 'createdAt', 'updatedAt', 'format', 'instruction', 'timeLimit', 'wordBank', 'ownerId', 'maxAttempts', 'antiCheat'],
   Questions: ['exerciseId', 'order', 'type', 'question', 'A', 'B', 'C', 'D', 'answer', 'explanation', 'points'],
   Results:   ['id', 'userId', 'username', 'fullName', 'className', 'exerciseId', 'title', 'level', 'subLevel',
               'autoScore', 'autoTotal', 'essayScore', 'essayTotal', 'percent', 'needsReview',
-              'teacherComment', 'reviewedBy', 'answersJson', 'submittedAt'],
+              'teacherComment', 'reviewedBy', 'answersJson', 'submittedAt', 'integrity'],
   WordSets:   ['id', 'title', 'level', 'subLevel', 'status', 'createdBy', 'createdAt', 'updatedAt', 'ownerId'],
   Words:      ['setId', 'order', 'kind', 'text', 'meaning', 'example', 'image'],
   GameScores: ['id', 'userId', 'username', 'fullName', 'className', 'setId', 'setTitle', 'level', 'game',
                'score', 'correct', 'total', 'seconds', 'playedAt'],
   Classes:     ['id', 'name', 'level', 'createdBy', 'createdAt'],
   Assignments: ['id', 'classId', 'className', 'kind', 'refId', 'refTitle', 'level', 'game', 'dueAt', 'note', 'createdBy', 'createdAt'],
-  Exams:       ['id', 'title', 'grade', 'examType', 'duration', 'answerMode', 'released', 'status', 'questionCount', 'createdBy', 'createdAt', 'updatedAt', 'ownerId', 'maxAttempts'],
+  Exams:       ['id', 'title', 'grade', 'examType', 'duration', 'answerMode', 'released', 'status', 'questionCount', 'createdBy', 'createdAt', 'updatedAt', 'ownerId', 'maxAttempts', 'antiCheat'],
   ExamParts:   ['examId', 'order', 'json'],
   ExamResults: ['id', 'userId', 'username', 'fullName', 'className', 'examId', 'title', 'grade', 'examType',
-                'score', 'correct', 'total', 'partsJson', 'answersJson', 'seconds', 'submittedAt']
+                'score', 'correct', 'total', 'partsJson', 'answersJson', 'seconds', 'submittedAt', 'integrity']
 };
 
 // Luyện đề: các khối và loại đề
@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 11;
+const SERVER_VERSION = 12;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -324,7 +324,40 @@ function catalog_(p, token) {
 const EX_FORMATS = ['', 'cloze', 'open'];
 function exExtra_(e) {
   return { format: EX_FORMATS.indexOf(e.format) >= 0 ? e.format : '', instruction: e.instruction || '',
-           timeLimit: num_(e.timeLimit) || 0, wordBank: e.wordBank || '', maxAttempts: num_(e.maxAttempts) || 0 };
+           timeLimit: num_(e.timeLimit) || 0, wordBank: e.wordBank || '', maxAttempts: num_(e.maxAttempts) || 0, antiCheat: acMode_(e.antiCheat) };
+}
+
+/* ---- Chống gian lận: off = tắt · warn = nhắc nhở + ghi nhận (mặc định) · strict = tự nộp sau 3 lần rời trang ---- */
+function acMode_(v) { return ['off', 'warn', 'strict'].indexOf(v) >= 0 ? v : 'warn'; }
+/** Thông tin máy học sinh gửi lên: số lần rời trang, giây rời trang, số lần dán/sao chép, thời gian làm, tự nộp */
+function cleanIntegrity_(x, n, wrong) {
+  x = x || {};
+  const o = { lv: clampInt_(x.lv, 0, 999), aw: clampInt_(x.aw, 0, 86400), ps: clampInt_(x.ps, 0, 999), cp: clampInt_(x.cp, 0, 999),
+              sec: clampInt_(x.sec, 0, 86400), auto: x.auto ? 1 : 0, n: n };
+  if (wrong && Object.keys(wrong).length) o.wr = wrong;
+  return JSON.stringify(o);
+}
+function parseJson_(t) { try { return JSON.parse(t || '{}') || {}; } catch (e) { return {}; } }
+/** Đánh dấu học sinh cùng lớp, cùng bài có nhiều câu SAI giống hệt nhau (≥ 3 câu và ≥ 60% số câu sai) */
+function similarFlags_(list, keyOf) {
+  const groups = {}, out = {};
+  list.forEach(function (r) {
+    const wr = r._wr; if (!wr || Object.keys(wr).length < 3) return;
+    const g = keyOf(r) + '|' + r.className; (groups[g] = groups[g] || []).push(r);
+  });
+  Object.keys(groups).forEach(function (g) {
+    const a = groups[g];
+    for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
+      if (a[i].userId === a[j].userId) continue;
+      const wi = a[i]._wr, wj = a[j]._wr, ki = Object.keys(wi), kj = Object.keys(wj);
+      let same = 0; ki.forEach(function (k) { if (k in wj && wi[k] === wj[k]) same++; });
+      if (same >= 3 && same >= 0.6 * Math.min(ki.length, kj.length)) {
+        (out[a[i].id] = out[a[i].id] || []).push(a[j].fullName + ' (' + same + ' câu)');
+        (out[a[j].id] = out[a[j].id] || []).push(a[i].fullName + ' (' + same + ' câu)');
+      }
+    }
+  });
+  return out;
 }
 
 /* ---- Giới hạn số lần làm (0 = không giới hạn; giáo viên không bị giới hạn) ---- */
@@ -354,7 +387,7 @@ function getExercise_(p, token) {
     id: e.id, title: e.title, level: e.level, subLevel: e.subLevel, skill: e.skill,
     passage: e.passage, audioUrl: audioSrc_(e.audioUrl), audioOriginal: e.audioUrl, questions: questions,
     format: exExtra_(e).format, instruction: exExtra_(e).instruction, timeLimit: exExtra_(e).timeLimit, wordBank: exExtra_(e).wordBank,
-    maxAttempts: exExtra_(e).maxAttempts, tries: triesOf_('Results', 'exerciseId', e.id, u.id)
+    maxAttempts: exExtra_(e).maxAttempts, tries: triesOf_('Results', 'exerciseId', e.id, u.id), antiCheat: exExtra_(e).antiCheat
   };
 }
 
@@ -395,7 +428,8 @@ function submit_(p, token) {
     exerciseId: e.id, title: e.title, level: e.level, subLevel: e.subLevel,
     autoScore: autoScore, autoTotal: autoTotal, essayScore: '', essayTotal: essayTotal,
     percent: percent, needsReview: needsReview ? 'TRUE' : 'FALSE',
-    teacherComment: '', reviewedBy: '', answersJson: JSON.stringify(detail), submittedAt: now_()
+    teacherComment: '', reviewedBy: '', answersJson: JSON.stringify(detail), submittedAt: now_(),
+    integrity: u.role === 'teacher' ? '' : cleanIntegrity_(p.integrity, qs.length)
   };
   withLock_(function () { append_('Results', row); });
   const out = buildResult_(row);
@@ -550,8 +584,16 @@ function resetClassPasswords_(p, token) {
 function listResults_(p, token) {
   const me = requireTeacher_(token);
   const cm = classMap_();
-  return rows_('Results').map(function (r) { r.className = curClass_(cm, r); return r; })
-    .filter(function (r) { return inScope_(me, r.className); }).map(resultSummary_).sort(byDateDesc_);
+  const list = rows_('Results').map(function (r) { r.className = curClass_(cm, r); return r; })
+    .filter(function (r) { return inScope_(me, r.className); });
+  list.forEach(function (r) {   // câu sai (đã chuẩn hoá) của từng lượt để so trùng
+    if (!r.integrity) return;
+    const wr = {}; let items = []; try { items = JSON.parse(r.answersJson || '[]'); } catch (x) {}
+    items.forEach(function (it) { if (it.correct === false && String(it.given || '').trim()) wr[it.order] = norm_(it.given); });
+    r._wr = wr;
+  });
+  const sim = similarFlags_(list, function (r) { return r.exerciseId; });
+  return list.map(function (r) { const o = resultSummary_(r); if (sim[r.id]) o.similar = sim[r.id]; return o; }).sort(byDateDesc_);
 }
 
 function gradeResult_(p, token) {
@@ -640,7 +682,8 @@ function saveExercise_(p, token) {
       passage: clean_(x.passage, 40000), audioUrl: clean_(x.audioUrl, 500),
       status: x.status === 'closed' ? 'closed' : 'open', updatedAt: now_(),
       format: EX_FORMATS.indexOf(x.format) >= 0 ? x.format : '', instruction: clean_(x.instruction, 2000),
-      timeLimit: clampInt_(x.timeLimit, 0, 300), wordBank: clean_(x.wordBank, 1000), maxAttempts: clampInt_(x.maxAttempts, 0, 50)
+      timeLimit: clampInt_(x.timeLimit, 0, 300), wordBank: clean_(x.wordBank, 1000), maxAttempts: clampInt_(x.maxAttempts, 0, 50),
+      antiCheat: acMode_(x.antiCheat)
     };
     const old = id ? rows_('Exercises').find(function (e) { return e.id === id; }) : null;
     if (old) {
@@ -1097,7 +1140,7 @@ function examSections_(id) {
 function examMeta_(e) {
   return { id: e.id, title: e.title, grade: e.grade, examType: e.examType, duration: num_(e.duration) || 60,
            answerMode: e.answerMode === 'teacher' ? 'teacher' : 'instant', released: isTrue_(e.released),
-           status: e.status, questionCount: num_(e.questionCount), maxAttempts: num_(e.maxAttempts) || 0 };
+           status: e.status, questionCount: num_(e.questionCount), maxAttempts: num_(e.maxAttempts) || 0, antiCheat: acMode_(e.antiCheat) };
 }
 function canSeeAnswers_(e, u) { return u.role === 'teacher' || e.answerMode !== 'teacher' || isTrue_(e.released); }
 
@@ -1167,7 +1210,9 @@ function examSubmit_(p, token) {
     id: newId_('ER'), userId: u.id, username: u.username, fullName: u.fullName, className: u.className,
     examId: e.id, title: e.title, grade: e.grade, examType: e.examType,
     score: g.score, correct: g.correct, total: g.total, partsJson: JSON.stringify(g.parts), answersJson: JSON.stringify(clean),
-    seconds: clampInt_(p.seconds, 0, (num_(e.duration) || 60) * 60 + 120), submittedAt: now_()
+    seconds: clampInt_(p.seconds, 0, (num_(e.duration) || 60) * 60 + 120), submittedAt: now_(),
+    integrity: u.role === 'teacher' ? '' : cleanIntegrity_(Object.assign({}, p.integrity, { sec: p.seconds }), g.total,
+      g.items.reduce(function (m, it) { if (!it.ok && String(it.given).trim()) m[it.n] = norm_(it.given); return m; }, {}))
   };
   withLock_(function () { append_('ExamResults', row); });
   return examResultView_(row, e, secs, u);
@@ -1203,7 +1248,8 @@ function examSummary_(r) {
   let parts = []; try { parts = JSON.parse(r.partsJson || '[]'); } catch (x) {}
   return { id: r.id, userId: r.userId, examId: r.examId, title: r.title, grade: r.grade, examType: r.examType, fullName: r.fullName,
            className: r.className, username: r.username, score: num_(r.score), correct: num_(r.correct), total: num_(r.total),
-           seconds: num_(r.seconds), submittedAt: r.submittedAt, parts: parts };
+           seconds: num_(r.seconds), submittedAt: r.submittedAt, parts: parts,
+           integrity: (function () { const g = parseJson_(r.integrity); delete g.wr; return g; })() };
 }
 
 function examMyResults_(p, token) {
@@ -1280,7 +1326,7 @@ function examSave_(p, token) {
     let id = x.id;
     const data = { title: title, grade: String(x.grade), examType: x.examType, duration: duration,
                    answerMode: x.answerMode === 'teacher' ? 'teacher' : 'instant', status: x.status === 'closed' ? 'closed' : 'open',
-                   questionCount: count, updatedAt: now_(), maxAttempts: clampInt_(x.maxAttempts, 0, 50) };
+                   questionCount: count, updatedAt: now_(), maxAttempts: clampInt_(x.maxAttempts, 0, 50), antiCheat: acMode_(x.antiCheat) };
     const old = id ? rows_('Exams').find(function (e) { return e.id === id; }) : null;
     if (old) { requireEdit_(me, old); update_('Exams', old._row, data); }
     else { id = newId_('EZ'); append_('Exams', Object.assign({ id: id, released: 'FALSE', createdBy: me.fullName, createdAt: now_(), ownerId: me.id }, data)); }
@@ -1321,9 +1367,11 @@ function examDelete_(p, token) {
 function examResultsAdmin_(p, token) {
   const me = requireTeacher_(token);
   const cm = classMap_();
-  return rows_('ExamResults').map(function (r) { r.className = curClass_(cm, r); return r; })
-    .filter(function (r) { return (!p.examId || r.examId === p.examId) && inScope_(me, r.className); })
-    .map(examSummary_).sort(function (a, b) { return b.score - a.score || a.seconds - b.seconds; });
+  const list = rows_('ExamResults').map(function (r) { r.className = curClass_(cm, r); r._wr = parseJson_(r.integrity).wr; return r; })
+    .filter(function (r) { return (!p.examId || r.examId === p.examId) && inScope_(me, r.className); });
+  const sim = similarFlags_(list, function (r) { return r.examId; });
+  return list.map(function (r) { const o = examSummary_(r); if (sim[r.id]) o.similar = sim[r.id]; return o; })
+    .sort(function (a, b) { return b.score - a.score || a.seconds - b.seconds; });
 }
 
 
@@ -1370,6 +1418,7 @@ function resultSummary_(r) {
   const o = buildResult_(Object.assign({}, r, { answersJson: '[]' }));  // danh sách không cần chi tiết từng câu
   delete o.items;
   o.userId = r.userId;
+  o.integrity = parseJson_(r.integrity); delete o.integrity.wr;
   return o;
 }
 
