@@ -1052,7 +1052,7 @@ function adminFrame(inner) {
     ${SERVER_OLD ? `<div class="card" style="border:2px solid #f59e0b;background:#fffbeb;margin-bottom:14px">
       <b>⚠️ Máy chủ Apps Script đang chạy bản cũ</b> (máy chủ: <b>bản ${SERVER_VER || 'rất cũ'}</b> · trang cần: <b>bản ${NEED_SERVER}</b>). Hãy dán file Code.gs <b>mới nhất</b> – trong Code.gs đúng sẽ có dòng <code>const SERVER_VERSION = ${NEED_SERVER};</code>
       <div class="small" style="margin-top:6px">Mở Apps Script → dán Code.gs mới → Lưu → <b>Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai</b>. Xong thì tải lại trang (Ctrl + F5).</div></div>` : ''}
-    ${S.user && S.user.isAdmin === false ? `<div class="scope-note">👩‍🏫 Bạn phụ trách lớp <b>${esc((S.user.classes || []).join(', ') || '(chưa có)')}</b>: chỉ thấy và quản lí học sinh, kết quả, bài giao của các lớp này. Kho bài tập, đề thi, bộ từ dùng chung – bạn sửa/xoá được tài liệu do mình tạo.</div>` : ''}
+    ${S.user && S.user.isAdmin === false ? `<div class="scope-note">👩‍🏫 Bạn phụ trách lớp <b>${esc((S.user.classes || []).join(', ') || '(chưa có)')}</b>: chỉ thấy và quản lí học sinh, kết quả, bài giao của các lớp này. Kho bài tập, đề thi, bộ từ: bạn chỉ thấy, sửa và giao tài liệu do chính mình tạo.</div>` : ''}
     <div id="adminBody">${inner}</div></div>`;
 }
 const isMainAdmin = () => !!(S.user && S.user.isAdmin !== false);
@@ -1162,7 +1162,7 @@ async function approveAll() {
 /* ---- Tab Giáo viên (chỉ quản trị viên) ---- */
 function aTeachers() {
   const list = S.adm.teachers || [];
-  return `<div class="toolbar"><div class="muted small" style="flex:1">Giáo viên <b>toàn quyền</b> quản lí mọi lớp như quản trị viên. Giáo viên <b>phụ trách lớp</b> chỉ thấy học sinh, kết quả, bài giao của lớp mình; dùng chung kho bài tập, đề thi, bộ từ và chỉ sửa/xoá tài liệu do mình tạo.</div>
+  return `<div class="toolbar"><div class="muted small" style="flex:1">Giáo viên <b>toàn quyền</b> quản lí mọi lớp như quản trị viên. Giáo viên <b>phụ trách lớp</b> chỉ thấy học sinh, kết quả, bài giao của lớp mình; chỉ thấy và quản lí bài tập, đề thi, bộ từ do chính mình tạo (giáo viên khác không thấy).</div>
       <button class="btn primary" data-act="tNew">+ Thêm giáo viên</button></div>
     <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Giáo viên</th><th>Quyền</th><th>Trạng thái</th><th></th></tr></thead><tbody>
     ${list.map(t => `<tr><td><b>${esc(t.fullName)}</b>${t.isMain ? ' <span class="tag" style="background:#ede9fe;color:#6d28d9">Quản trị chính</span>' : ''}<div>Tên đăng nhập: <code class="uname">${esc(t.username)}</code></div></td>
@@ -3606,7 +3606,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 10; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 11; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {

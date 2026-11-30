@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 10;
+const SERVER_VERSION = 11;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -308,7 +308,7 @@ function catalog_(p, token) {
   });
   const only = limitToAssigned_(u), asg = only ? assignedIds_(u, 'exercise') : null;
   const exercises = rows_('Exercises')
-    .filter(function (e) { return e.status === 'open' && (!only || asg[e.id]); })
+    .filter(function (e) { return e.status === 'open' && (!only || asg[e.id]) && seesDoc_(u, e); })
     .map(function (e) {
       return {
         id: e.id, title: e.title, level: e.level, subLevel: e.subLevel, skill: e.skill,
@@ -345,6 +345,7 @@ function getExercise_(p, token) {
   const e = findExercise_(p.id);
   if (e.status !== 'open' && u.role !== 'teacher') throw new Error('Bài tập này đang đóng.');
   if (limitToAssigned_(u) && !assignedIds_(u, 'exercise')[e.id]) throw new Error('Bài tập này chưa được giao cho lớp của bạn.');
+  requireSees_(u, e);
   checkAttempts_(u, num_(e.maxAttempts), triesOf_('Results', 'exerciseId', e.id, u.id), 'bài tập');
   const questions = questionsOf_(e.id).map(function (q) {
     return { order: q.order, type: q.type, question: q.question, options: q.type === 'mcq' ? optionsOf_(q) : null, points: num_(q.points) || 1 };
@@ -429,7 +430,7 @@ function resultDetail_(p, token) {
 function overview_(p, token) {
   const me = requireTeacher_(token);
   const users = rows_('Users').filter(function (u) { return studentInScope_(me, u); });
-  const res = rows_('Results').filter(function (r) { return inScope_(me, r.className); }), ex = rows_('Exercises');
+  const res = rows_('Results').filter(function (r) { return inScope_(me, r.className); }), ex = rows_('Exercises').filter(function (e) { return seesDoc_(me, e); });
   const weekAgo = Date.now() - 7 * 864e5;
   const graded = res.filter(function (r) { return r.percent !== ''; });
   const avg = graded.length ? Math.round(graded.reduce(function (s, r) { return s + num_(r.percent); }, 0) / graded.length) : 0;
@@ -579,7 +580,7 @@ function listExercises_(p, token) {
   const count = {}, attempts = {};
   rows_('Questions').forEach(function (q) { count[q.exerciseId] = (count[q.exerciseId] || 0) + 1; });
   rows_('Results').forEach(function (r) { if (inScope_(me, r.className)) attempts[r.exerciseId] = (attempts[r.exerciseId] || 0) + 1; });
-  return rows_('Exercises').map(function (e) {
+  return rows_('Exercises').filter(function (e) { return seesDoc_(me, e); }).map(function (e) {
     return {
       id: e.id, title: e.title, level: e.level, subLevel: e.subLevel, skill: e.skill, status: e.status,
       createdBy: e.createdBy, updatedAt: e.updatedAt || e.createdAt,
@@ -590,8 +591,9 @@ function listExercises_(p, token) {
 }
 
 function exerciseFull_(p, token) {
-  requireTeacher_(token);
+  const me = requireTeacher_(token);
   const e = findExercise_(p.id);
+  requireSees_(me, e);
   return {
     exercise: Object.assign({ id: e.id, title: e.title, level: e.level, subLevel: e.subLevel, skill: e.skill, passage: e.passage, audioUrl: e.audioUrl, status: e.status }, exExtra_(e)),
     questions: questionsOf_(e.id).map(function (q) {
@@ -709,7 +711,7 @@ function wordSets_(p, token) {
     if (!(g.game in b) || num_(g.score) > b[g.game]) b[g.game] = num_(g.score);
   });
   return rows_('WordSets')
-    .filter(function (s) { return s.status === 'open'; })
+    .filter(function (s) { return s.status === 'open' && seesDoc_(u, s); })
     .map(function (s) {
       const c = cnt[s.id] || { words: 0, sentences: 0, pictures: 0 };
       return { id: s.id, title: s.title, level: s.level, subLevel: s.subLevel, words: c.words, sentences: c.sentences, pictures: c.pictures, best: best[s.id] || {} };
@@ -720,6 +722,7 @@ function wordSet_(p, token) {
   const u = currentUser_(token);
   const s = findSet_(p.id);
   if (s.status !== 'open' && u.role !== 'teacher') throw new Error('Bộ từ này đang đóng.');
+  requireSees_(u, s);
   const it = itemsOf_(s.id);
   return { id: s.id, title: s.title, level: s.level, subLevel: s.subLevel, status: s.status, words: it.words, sentences: it.sentences };
 }
@@ -771,7 +774,7 @@ function listWordSets_(p, token) {
     if (w.kind === 'sentence') c.sentences++; else c.words++;
   });
   rows_('GameScores').forEach(function (g) { plays[g.setId] = (plays[g.setId] || 0) + 1; });
-  return rows_('WordSets').map(function (s) {
+  return rows_('WordSets').filter(function (s) { return seesDoc_(me, s); }).map(function (s) {
     const c = cnt[s.id] || { words: 0, sentences: 0 };
     return { id: s.id, title: s.title, level: s.level, subLevel: s.subLevel, status: s.status, createdBy: s.createdBy,
              updatedAt: s.updatedAt || s.createdAt, words: c.words, sentences: c.sentences, plays: plays[s.id] || 0, mine: canEdit_(me, s) };
@@ -951,6 +954,7 @@ function assign_(p, token) {
   const me = requireTeacher_(token);
   const kind = ['wordset', 'exam'].indexOf(p.kind) >= 0 ? p.kind : 'exercise';
   const ref = kind === 'exercise' ? findExercise_(p.refId) : kind === 'exam' ? findExam_(p.refId) : findSet_(p.refId);
+  requireSees_(me, ref);
   const game = kind === 'wordset' && GAMES[p.game] ? p.game : '';
   const due = p.dueAt ? new Date(p.dueAt) : null;
   if (due && isNaN(due.getTime())) throw new Error('Hạn nộp không hợp lệ.');
@@ -1107,7 +1111,7 @@ function examsList_(p, token) {
     if (!(r.examId in best) || num_(r.score) > best[r.examId]) best[r.examId] = num_(r.score);
   });
   const only = limitToAssigned_(u), asg = only ? assignedIds_(u, 'exam') : null;
-  return rows_('Exams').filter(function (e) { return e.status === 'open' && (!only || asg[e.id]); }).map(function (e) {
+  return rows_('Exams').filter(function (e) { return e.status === 'open' && (!only || asg[e.id]) && seesDoc_(u, e); }).map(function (e) {
     const m = examMeta_(e); m.best = (e.id in best) ? best[e.id] : null; m.tries = tries[e.id] || 0; return m;
   });
 }
@@ -1118,6 +1122,7 @@ function examGet_(p, token) {
   const e = findExam_(p.id);
   if (e.status !== 'open' && u.role !== 'teacher') throw new Error('Đề này đang đóng.');
   if (limitToAssigned_(u) && !assignedIds_(u, 'exam')[e.id]) throw new Error('Đề này chưa được giao cho lớp của bạn.');
+  requireSees_(u, e);
   const used = triesOf_('ExamResults', 'examId', e.id, u.id);
   checkAttempts_(u, num_(e.maxAttempts), used, 'đề');
   let n = 0;
@@ -1224,7 +1229,7 @@ function examsAdmin_(p, token) {
     const s = stat[r.examId] || (stat[r.examId] = { n: 0, sum: 0 });
     s.n++; s.sum += num_(r.score);
   });
-  return rows_('Exams').map(function (e) {
+  return rows_('Exams').filter(function (e) { return seesDoc_(me, e); }).map(function (e) {
     const m = examMeta_(e), s = stat[e.id];
     m.attempts = s ? s.n : 0; m.avg = s ? Math.round(s.sum / s.n * 100) / 100 : null;
     m.createdBy = e.createdBy; m.updatedAt = e.updatedAt || e.createdAt; m.mine = canEdit_(me, e);
@@ -1233,8 +1238,9 @@ function examsAdmin_(p, token) {
 }
 
 function examFull_(p, token) {
-  requireTeacher_(token);
+  const me = requireTeacher_(token);
   const e = findExam_(p.id);
+  requireSees_(me, e);
   const m = examMeta_(e); m.sections = examSections_(e.id); return m;
 }
 
@@ -1542,6 +1548,9 @@ function studentInScope_(me, u) { return isAdmin_(me) || (u.role === 'student' &
 function requireStudentScope_(me, u) { if (!studentInScope_(me, u)) throw new Error('Học sinh này không thuộc lớp bạn phụ trách.'); }
 /** Bài tập / bộ từ / đề do ai tạo thì người đó (và quản trị viên) được sửa, xoá */
 function canEdit_(u, item) { return isAdmin_(u) || (item.ownerId ? item.ownerId === u.id : item.createdBy === u.fullName); }
+/** Giáo viên chỉ thấy tài liệu (bài tập, đề, bộ từ) do mình tạo; quản trị viên thấy tất cả. Học sinh không bị ảnh hưởng. */
+function seesDoc_(u, item) { return u.role !== 'teacher' || canEdit_(u, item); }
+function requireSees_(u, item) { if (!seesDoc_(u, item)) throw new Error('Tài liệu này do giáo viên khác tạo, bạn không xem được.'); }
 function requireEdit_(u, item) { if (!canEdit_(u, item)) throw new Error('Bạn chỉ được sửa, đóng/mở hoặc xoá tài liệu do chính mình tạo.'); }
 
 /** Quản trị viên: danh sách giáo viên */
