@@ -165,6 +165,8 @@
     .sf-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sf-row .chips{margin:4px 0}
     .sf-l{font-weight:700;font-size:13px;color:#6d28d9;min-width:74px}
     .chip .cnt{font-size:11.5px;opacity:.7;margin-left:2px}
+    code.uname{background:#f5f3ff;border:1px solid #e9e2fb;border-radius:6px;padding:1px 7px;font-size:13.5px;color:#4c1d95;user-select:all}
+    code.uname.pw{background:#fef9c3;border-color:#fde68a;color:#713f12;font-weight:700;letter-spacing:.5px}
     .arr-hint{font-size:13px;color:#6d28d9;font-weight:600;margin:2px 0 8px}
     .arr{display:grid;gap:8px;margin:0 0 14px}
     .arr-row{display:flex;gap:12px;align-items:flex-start;background:#faf7ff;border:1px solid #ece5fb;border-radius:12px;padding:9px 14px;line-height:1.55;font-size:15.5px}
@@ -552,9 +554,15 @@ const ACTS = {
   tScope: d => { $('#tClasses').style.display = d.id === 'all' ? 'none' : ''; document.querySelectorAll('[data-act=tScope]').forEach(b => b.classList.toggle('on', b.dataset.id === d.id)); S.tScope = d.id; },
   tLock: d => run(async () => { await call('setUserStatus', { userId: d.id, status: d.st }); toast(d.st === 'locked' ? 'Đã khoá tài khoản' : 'Đã mở khoá', 'ok'); await loadAdmin('teachers'); }),
   tPass: d => teacherPass(d.id, d.name),
-  tPassSave: d => run(async () => { await call('resetPassword', { userId: d.id, newPassword: $('#tPass').value }); closeModal(); toast('Đã đặt mật khẩu mới', 'ok'); }),
+  tPassSave: d => run(async () => { const pw = $('#tPass').value; await call('resetPassword', { userId: d.id, newPassword: pw }); const t = (S.adm.teachers || []).find(x => x.id === d.id) || {};
+    showPwList([{ className: '', fullName: t.fullName, username: t.username, password: pw }]); }),
   makeStudent: d => setRole(d.id, 'student'),
   resetPw: d => resetPw(d.id, d.name),
+  classPw: () => classPw(),
+  pwXlsx: () => pwXlsx(),
+  pwPrint: () => pwPrint(),
+  delUser: d => delUser(d.id),
+  delUserDo: d => delUserDo(d.id),
   renameUser: d => renameUser(d.id),
   gradeOpen: d => openGrade(d.id),
   gradeSave: d => saveGrade(d.id),
@@ -1139,15 +1147,17 @@ function aUsers() {
       <select class="inp" style="max-width:200px" data-filter="userRole">
         <option value="">Tất cả</option><option value="student" ${S.f.userRole === 'student' ? 'selected' : ''}>Học sinh</option>
         <option value="teacher" ${S.f.userRole === 'teacher' ? 'selected' : ''}>Giáo viên</option><option value="locked" ${S.f.userRole === 'locked' ? 'selected' : ''}>Bị khoá / từ chối</option></select>
-      <span class="muted small">${list.length} tài khoản</span></div>
-    <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Họ tên</th><th>Lớp</th><th>Cấp độ</th><th>Vai trò</th><th>Lượt làm</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-    ${list.map(u => `<tr><td><b>${esc(u.fullName)}</b><div class="muted small">@${esc(u.username)}</div></td><td>${classCell(u)}</td><td>${esc(levelName(u.level))}</td>
+      <span class="muted small">${list.length} tài khoản</span><span style="flex:1"></span>
+      ${S.f.userClass && S.f.userClass !== '__none' && list.some(u => u.role === 'student') ? `<button class="btn" data-act="classPw">🔑 Cấp lại mật khẩu cả lớp ${esc(S.f.userClass)}</button>` : ''}</div>
+    <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Lớp</th><th>Cấp độ</th><th>Vai trò</th><th>Lượt làm</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    ${list.map(u => `<tr><td><b>${esc(u.fullName)}</b></td><td><code class="uname">${esc(u.username)}</code></td><td>${classCell(u)}</td><td>${esc(levelName(u.level))}</td>
       <td>${u.role === 'teacher' ? '<span class="tag" style="background:#ede9fe;color:#6d28d9">Giáo viên</span>' : 'Học sinh'}</td><td>${u.attempts}</td><td>${stTag(u)}</td>
       <td><div class="actions">${u.id === S.user.id ? '<span class="muted small">(bạn)</span>' : `
         ${u.status === 'approved' ? `<button class="btn sm" data-act="lock" data-id="${esc(u.id)}">Khoá</button>` : `<button class="btn sm" data-act="unlock" data-id="${esc(u.id)}">Mở khoá</button>`}
         ${!isMainAdmin() || u.id === S.user.id ? '' : u.role === 'student' ? `<button class="btn sm" data-act="makeTeacher" data-id="${esc(u.id)}">Cấp quyền GV</button>` : `<button class="btn sm" data-act="makeStudent" data-id="${esc(u.id)}">Bỏ quyền GV</button>`}
         ${u.role === 'student' ? `<button class="btn sm" data-act="renameUser" data-id="${esc(u.id)}">✏️ Sửa tên</button>` : ''}
-        <button class="btn sm" data-act="resetPw" data-id="${esc(u.id)}" data-name="${esc(u.fullName)}">Đặt lại MK</button>`}</div></td></tr>`).join('')}
+        <button class="btn sm" data-act="resetPw" data-id="${esc(u.id)}" data-name="${esc(u.fullName)}">Đặt lại MK</button>
+        ${isMainAdmin() && !u.isMain ? `<button class="btn sm danger" data-act="delUser" data-id="${esc(u.id)}">🗑 Xoá</button>` : ''}`}</div></td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">Không có tài khoản phù hợp.</div>'}</div>`;
 }
 
@@ -1172,12 +1182,13 @@ function aTeachers() {
   return `<div class="toolbar"><div class="muted small" style="flex:1">Giáo viên <b>toàn quyền</b> quản lí mọi lớp như quản trị viên. Giáo viên <b>phụ trách lớp</b> chỉ thấy học sinh, kết quả, bài giao của lớp mình; dùng chung kho bài tập, đề thi, bộ từ và chỉ sửa/xoá tài liệu do mình tạo.</div>
       <button class="btn primary" data-act="tNew">+ Thêm giáo viên</button></div>
     <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Giáo viên</th><th>Quyền</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-    ${list.map(t => `<tr><td><b>${esc(t.fullName)}</b>${t.isMain ? ' <span class="tag" style="background:#ede9fe;color:#6d28d9">Quản trị chính</span>' : ''}<div class="muted small">@${esc(t.username)}</div></td>
+    ${list.map(t => `<tr><td><b>${esc(t.fullName)}</b>${t.isMain ? ' <span class="tag" style="background:#ede9fe;color:#6d28d9">Quản trị chính</span>' : ''}<div>Tên đăng nhập: <code class="uname">${esc(t.username)}</code></div></td>
       <td>${t.isAdmin ? '<span class="tag ok">Toàn quyền</span>' : `Lớp: <b>${esc((t.classes || []).join(', ') || '—')}</b>`}</td>
       <td>${t.status === 'locked' ? '<span class="tag bad">Đang khoá</span>' : '<span class="tag ok">Hoạt động</span>'}</td>
       <td><div class="actions">${t.isMain ? '' : `<button class="btn sm" data-act="tEdit" data-id="${esc(t.id)}">Sửa</button>
         <button class="btn sm" data-act="tPass" data-id="${esc(t.id)}" data-name="${esc(t.fullName)}">Đặt lại mật khẩu</button>
-        ${t.id === S.user.id ? '' : `<button class="btn sm ${t.status === 'locked' ? '' : 'danger'}" data-act="tLock" data-id="${esc(t.id)}" data-st="${t.status === 'locked' ? 'approved' : 'locked'}">${t.status === 'locked' ? 'Mở khoá' : 'Khoá'}</button>`}`}</div></td></tr>`).join('')}
+        ${t.id === S.user.id ? '' : `<button class="btn sm" data-act="tLock" data-id="${esc(t.id)}" data-st="${t.status === 'locked' ? 'approved' : 'locked'}">${t.status === 'locked' ? 'Mở khoá' : 'Khoá'}</button>
+        <button class="btn sm danger" data-act="delUser" data-id="${esc(t.id)}">🗑 Xoá</button>`}`}</div></td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">Chưa có giáo viên nào.</div>'}</div>`;
 }
 function openTeacher(id) {
@@ -1208,7 +1219,7 @@ async function saveTeacher(id) {
   });
 }
 function teacherPass(id, name) {
-  openModal(`<h3>Đặt lại mật khẩu – ${esc(name)}</h3><label class="f">Mật khẩu mới (ít nhất 6 ký tự)</label><input class="inp" id="tPass" type="text" autocomplete="off">
+  openModal(`<h3>Đặt lại mật khẩu – ${esc(name)}</h3><label class="f">Mật khẩu mới (ít nhất 6 ký tự)</label><input class="inp" id="tPass" type="text" autocomplete="off" value="${randPw()}">
     <div class="m-actions"><button class="btn" data-act="closeModal">Huỷ</button><button class="btn primary" data-act="tPassSave" data-id="${esc(id)}">Lưu</button></div>`);
 }
 
@@ -1231,10 +1242,64 @@ async function renameUser(id) {
     renderAdmin();
   });
 }
+const randPw = () => String(Math.floor(100000 + Math.random() * 900000));
 async function resetPw(id, name) {
-  const pw = await promptBox('Đặt lại mật khẩu', `Mật khẩu mới cho ${name} (ít nhất 6 ký tự):`, 'text');
+  const u = (S.adm.users || []).find(x => x.id === id) || {};
+  const pw = await promptBox('Đặt lại mật khẩu', `Mật khẩu mới cho ${name} (ít nhất 6 ký tự; đã gợi ý sẵn một mật khẩu ngẫu nhiên):`, 'text', randPw());
   if (pw == null) return;
-  await run(async () => { await call('resetPassword', { userId: id, newPassword: pw }); toast('Đã đặt lại mật khẩu. Hãy báo mật khẩu mới cho học sinh.', 'ok'); });
+  await run(async () => {
+    await call('resetPassword', { userId: id, newPassword: pw });
+    showPwList([{ className: u.className, fullName: name, username: u.username, password: pw }]);
+  });
+}
+/** Bảng tên đăng nhập + mật khẩu mới (chỉ hiện lúc vừa đặt lại – máy chủ không lưu mật khẩu gốc) */
+function showPwList(rows) {
+  S.lastPw = rows;
+  openModal(`<h3>🔑 Mật khẩu mới</h3>
+    <p class="muted small" style="margin-top:0">Hãy ghi lại hoặc tải file ngay: vì lí do bảo mật, máy chủ chỉ lưu mật khẩu đã mã hoá nên <b>sau khi đóng hộp này sẽ không xem lại được</b>.</p>
+    <div class="tablewrap" style="max-height:52vh;overflow:auto"><table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Tên đăng nhập</th><th>Mật khẩu mới</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.fullName)}</td><td>${esc(r.className || '')}</td><td><code class="uname">${esc(r.username)}</code></td><td><code class="uname pw">${esc(r.password)}</code></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="m-actions"><button class="btn" data-act="pwXlsx">📥 Tải Excel</button><button class="btn" data-act="pwPrint">🖨 In phiếu</button><button class="btn primary" data-act="closeModal">Đã ghi lại – Đóng</button></div>`, true);
+}
+function pwXlsx() {
+  const r = S.lastPw || [];
+  downloadBlob(makeXlsx([{ name: 'Mật khẩu', rows: [['STT', 'Lớp', 'Họ và tên', 'Tên đăng nhập', 'Mật khẩu']].concat(r.map((x, i) => [i + 1, x.className || '', x.fullName, x.username, x.password])), widths: [6, 10, 30, 20, 14] }]),
+    `MatKhau_${slugify(r.length === 1 ? r[0].username : (r[0].className || 'lop'))}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+function pwPrint() {
+  const r = S.lastPw || [], w = window.open('', '_blank');
+  if (!w) return toast('Trình duyệt chặn cửa sổ in. Hãy dùng “Tải Excel”.', 'err');
+  w.document.write(`<html><head><meta charset="utf-8"><title>Phiếu tài khoản</title><style>body{font-family:Arial,sans-serif;margin:20px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.c{border:1px dashed #999;border-radius:8px;padding:10px 14px;break-inside:avoid}b{font-size:15px}code{font-size:16px;font-weight:700}</style></head><body>
+    <div class="g">${r.map(x => `<div class="c"><b>${esc(x.fullName)}</b> ${x.className ? '· Lớp ' + esc(x.className) : ''}<br>Trang học: ${esc(location.origin + location.pathname)}<br>Tên đăng nhập: <code>${esc(x.username)}</code><br>Mật khẩu: <code>${esc(x.password)}</code></div>`).join('')}</div>
+    <script>window.onload=function(){window.print()}<\/script></body></html>`);
+  w.document.close();
+}
+async function classPw() {
+  const cls = S.f.userClass;
+  const studs = (S.adm.users || []).filter(u => u.role === 'student' && u.className === cls && u.status !== 'pending');
+  if (!(await confirmBox(`Cấp mật khẩu mới (6 chữ số ngẫu nhiên) cho ${studs.length} học sinh lớp ${cls}? Mật khẩu cũ của các em sẽ không dùng được nữa.`, 'Cấp mật khẩu mới', true))) return;
+  await run(async () => { showPwList(await call('resetClassPasswords', { userIds: studs.map(u => u.id) })); });
+}
+async function delUser(id) {
+  const u = (S.adm.users || []).find(x => x.id === id) || (S.adm.teachers || []).find(x => x.id === id);
+  if (!u) return;
+  openModal(`<h3>🗑 Xoá tài khoản</h3>
+    <p>Xoá hẳn tài khoản <b>${esc(u.fullName)}</b> (<code class="uname">${esc(u.username)}</code>${u.className ? ', lớp ' + esc(u.className) : ''})? Người này sẽ không đăng nhập được nữa và <b>không khôi phục được</b>.</p>
+    <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="delRes"> Xoá luôn toàn bộ kết quả làm bài, điểm luyện đề và điểm trò chơi của người này</label>
+    <p class="muted small">Nếu không tích, kết quả cũ vẫn giữ lại trong mục Kết quả và file Excel.</p>
+    <div class="m-actions"><button class="btn" data-act="closeModal">Huỷ</button><button class="btn danger" data-act="delUserDo" data-id="${esc(id)}">Xoá tài khoản</button></div>`);
+}
+async function delUserDo(id) {
+  const withResults = $('#delRes').checked;
+  await run(async () => {
+    const r = await call('deleteUser', { userId: id, withResults });
+    closeModal();
+    S.adm.users = (S.adm.users || []).filter(x => x.id !== id);
+    if (S.adm.teachers) S.adm.teachers = S.adm.teachers.filter(x => x.id !== id);
+    toast('Đã xoá tài khoản' + (withResults ? ` và ${r.removed} kết quả` : ''), 'ok');
+    renderAdmin();
+  });
 }
 
 /* ---- Tab Kết quả ---- */
@@ -3558,7 +3623,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 9; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 10; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {

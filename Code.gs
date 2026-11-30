@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 9;
+const SERVER_VERSION = 10;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -192,6 +192,8 @@ const ACTIONS = {
   setRole: setRole_,
   listTeachers: listTeachers_,
   saveTeacher: saveTeacher_,
+  deleteUser: deleteUser_,
+  resetClassPasswords: resetClassPasswords_,
   resetPassword: resetPassword_,
   renameUser: renameUser_,
   listResults: listResults_,
@@ -504,6 +506,44 @@ function resetPassword_(p, token) {
   const salt = Utilities.getUuid();
   update_('Users', u._row, { passHash: hash_(p.newPassword, salt), salt: salt });
   return true;
+}
+
+/** Quản trị viên: xoá hẳn tài khoản học sinh / giáo viên (tuỳ chọn xoá cả kết quả làm bài) */
+function deleteUser_(p, token) {
+  const me = requireAdmin_(token);
+  return withLock_(function () {
+    const u = findUser_(p.userId);
+    if (u.id === me.id) throw new Error('Bạn không thể tự xoá tài khoản của mình.');
+    if (u.username === ADMIN_USERNAME) throw new Error('Không thể xoá tài khoản quản trị chính.');
+    let removed = 0;
+    if (p.withResults) {
+      ['Results', 'ExamResults', 'GameScores'].forEach(function (name) {
+        rows_(name).filter(function (r) { return r.userId === u.id; })
+          .sort(function (a, b) { return b._row - a._row; })            // xoá từ dưới lên để số dòng không bị lệch
+          .forEach(function (r) { sh_(name).deleteRow(r._row); removed++; });
+      });
+    }
+    sh_('Users').deleteRow(findUser_(u.id)._row);
+    return { removed: removed };
+  });
+}
+
+/** Đặt lại mật khẩu cho cả lớp: mỗi học sinh một mật khẩu 6 chữ số ngẫu nhiên, trả về danh sách để giáo viên phát cho học sinh */
+function resetClassPasswords_(p, token) {
+  const me = requireTeacher_(token);
+  const ids = p.userIds || [];
+  const list = rows_('Users').filter(function (u) {
+    return u.role === 'student' && ids.indexOf(u.id) >= 0 && studentInScope_(me, u);
+  });
+  if (!list.length) throw new Error('Không có học sinh nào để đặt lại mật khẩu.');
+  return withLock_(function () {
+    return list.map(function (u) {
+      let pw = ''; for (let i = 0; i < 6; i++) pw += Math.floor(Math.random() * 10);
+      const salt = Utilities.getUuid();
+      update_('Users', u._row, { passHash: hash_(pw, salt), salt: salt });
+      return { className: u.className, fullName: u.fullName, username: u.username, password: pw };
+    });
+  });
 }
 
 function listResults_(p, token) {
@@ -1546,7 +1586,7 @@ function saveTeacher_(p, token) {
 
 function publicUser_(u) {
   const o = { id: u.id, username: u.username, fullName: u.fullName, className: u.className, level: u.level, role: u.role, status: u.status, createdAt: u.createdAt };
-  if (u.role === 'teacher') { o.isAdmin = isAdmin_(u); o.classes = myClasses_(u) || []; }
+  if (u.role === 'teacher') { o.isAdmin = isAdmin_(u); o.classes = myClasses_(u) || []; o.isMain = u.username === ADMIN_USERNAME; }
   return o;
 }
 
