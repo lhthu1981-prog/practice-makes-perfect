@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f3d2b">
+<meta name="theme-color" content="#1d3fa8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="VSAT Nâng cao">
+<meta name="apple-mobile-web-app-title" content="VSAT 2027">
 <meta name="robots" content="noindex">
-<title>VSAT Nâng Cao 2027</title>
+<title>Luyện Đề Tiếng Anh VSAT 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
 __BASE_CSS__
 /* ================= v2: đăng nhập, trang chủ, quản trị ================= */
@@ -90,15 +90,111 @@ textarea.inp{width:100%;height:150px;padding:10px;font-family:inherit;resize:ver
 .review-head{background:var(--mint);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
 body.ig-on .pane{-webkit-user-select:none;user-select:none}
 body.ig-on .pane input{-webkit-user-select:text;user-select:text}
+/* ================= GIAO DIỆN MỚI: xanh dương – đỏ – vàng (theo banner) ================= */
+body{background:linear-gradient(180deg,#eaf1ff 0,#f5f8ff 320px,#f6f8fd 100%)}
+.banner{background:url(data:image/jpeg;base64,__BANNER__) center/cover no-repeat}
+.grad{background:linear-gradient(90deg,#1d3fa8,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn.pri{background:linear-gradient(135deg,#2557d6,#1d3fa8);color:#fff;box-shadow:0 6px 16px rgba(37,87,214,.28)}
+.btn.gold{background:linear-gradient(135deg,#ffd24a,#f5b301);color:#3b2a00;box-shadow:0 6px 16px rgba(245,179,1,.3)}
+.btn.red{background:linear-gradient(135deg,#f0504f,#d92d2d);color:#fff}
+.btn.ghost{background:#e9eefb}
+/* ---- đăng nhập ---- */
+#login{background:radial-gradient(90% 70% at 0% 0%,#cfe0ff 0,transparent 60%),radial-gradient(80% 60% at 100% 100%,#ffe7a6 0,transparent 55%),linear-gradient(160deg,#eef4ff,#f8fbff)}
+.lwrap{width:min(1120px,100%);display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center}
+.lhero .banner{aspect-ratio:821/463;border-radius:26px;box-shadow:0 24px 60px rgba(29,63,168,.28);border:5px solid #fff}
+.lfeat{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lfeat span{background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--green);box-shadow:var(--shadow)}
+.lcard{border:0;box-shadow:0 24px 60px rgba(15,31,69,.16);position:relative;overflow:hidden}
+.lcard:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#1d3fa8,#2f6bff 40%,#d92d2d 70%,#f5b301)}
+.lcard .tag{background:#ffe9e9;color:var(--red)}
+.lcard h1{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:clamp(28px,3.2vw,36px);line-height:1.05;color:var(--ink);letter-spacing:-.01em}
+.lcard h1 .y{display:inline-block;background:linear-gradient(135deg,#f0504f,#d92d2d);color:#fff;border-radius:12px;padding:0 12px;margin-top:6px;transform:rotate(-2deg);box-shadow:0 6px 14px rgba(217,45,45,.3)}
+@media (max-width:820px){
+  #login{display:block;padding:0 0 calc(24px + var(--safe-b))}
+  .lwrap{grid-template-columns:1fr;gap:0}
+  .lhero .banner{border-radius:0 0 26px 26px;border:0;box-shadow:0 10px 30px rgba(29,63,168,.25)}
+  .lfeat{justify-content:center;margin:-18px 12px 0;position:relative;z-index:2}
+  .lfeat span{font-size:12.5px;padding:6px 11px}
+  .lcard{margin:16px 16px 0;width:auto}
+}
+/* ---- trang chủ ---- */
+.hhero{position:relative;background:#1d3fa8}
+.hhero .banner{height:clamp(160px,30vw,280px);background-position:center 30%}
+@media (min-width:900px){.hhero .banner{height:300px;background-size:contain}.hhero{background:radial-gradient(60% 120% at 50% 40%,#d9ebff 0,#9fc5f1 60%,#7fa9e6 100%)}}
+.hbar{padding:12px 0 14px;background:linear-gradient(120deg,#16348f,#2557d6);color:#fff;position:relative}
+.hbar:after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,#d92d2d,#f5b301)}
+.hbar .row,.appbar .row{display:flex;align-items:center;gap:10px}
+.hbar .brand{flex:1;min-width:0}
+.hbar .brand b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(22px,5vw,30px);line-height:1.05}
+.hbar .brand small{display:block;opacity:.9;font-size:13px}
+.ab{height:38px;padding:0 12px;border-radius:11px;background:rgba(255,255,255,.16);font-weight:700;font-size:13.5px;color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ab.red{background:var(--red)}
+.appbar{background:linear-gradient(120deg,#16348f,#2557d6);box-shadow:0 6px 20px rgba(29,63,168,.25)}
+.appbar .thumb{width:64px;height:40px;border-radius:9px;flex:none;border:2px solid rgba(255,255,255,.7)}
+.appbar .brand b{font-family:"Baloo 2",system-ui,sans-serif;font-size:20px}
+.welcome{margin-top:18px}
+.welcome .stat{border-radius:16px;padding:12px 14px;color:#fff;box-shadow:0 8px 20px rgba(15,31,69,.15)}
+.welcome .stat b{color:#fff;font-family:"Baloo 2",system-ui,sans-serif;font-size:28px;line-height:1}
+.welcome .stat span{color:rgba(255,255,255,.92);font-weight:600}
+.welcome .s1{background:linear-gradient(135deg,#2f6bff,#1d3fa8)}
+.welcome .s2{background:linear-gradient(135deg,#f0504f,#c81e1e)}
+.welcome .s3{background:linear-gradient(135deg,#f9c623,#e79b00)}
+.welcome .s3 b,.welcome .s3 span{color:#3b2a00}
+.seg2 button.on,.atabs button.on,.tab.on,.navgrid button.full,.pager button.on,.qn,.crow .num,.opt.on .L,.chip.on{background:linear-gradient(135deg,#2557d6,#1d3fa8);border-color:#1d3fa8;color:#fff}
+.sec-h{display:flex;align-items:center;gap:10px;margin:6px 0 12px;font-family:"Baloo 2",system-ui,sans-serif;font-size:22px;font-weight:800;color:var(--ink)}
+.sec-h:before{content:"";width:6px;height:24px;border-radius:9px;background:linear-gradient(180deg,#d92d2d,#f5b301)}
+.ecard{padding:0;overflow:hidden;border:1px solid var(--line);transition:transform .15s,box-shadow .15s}
+.ecard:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(29,63,168,.14)}
+.ecard .top{background:linear-gradient(120deg,#1d3fa8,#2f6bff);padding:12px 14px;align-items:center;position:relative}
+.ecard .top:after{content:"";position:absolute;right:-22px;top:-30px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.1)}
+.ecard .top:before{content:"";position:absolute;right:46px;bottom:-26px;width:44px;height:44px;border-radius:50%;background:#ffc928;opacity:.95}
+.ecard .top{overflow:hidden}
+.ecard .num{color:#fff;font-family:"Baloo 2",system-ui,sans-serif;font-size:30px;font-weight:800;display:flex;align-items:baseline;gap:6px}
+.ecard .num small{font-size:12px;letter-spacing:.12em;opacity:.85;font-family:"Be Vietnam Pro",sans-serif;font-weight:700}
+.ecard .top .pill{position:relative;z-index:1}
+.ecard .en,.ecard .vi,.ecard .meta,.ecard .act{padding:0 14px}
+.ecard .en{padding-top:10px;font-size:15.5px}
+.ecard .act{padding-bottom:14px}
+.pill.ok{background:#fff;color:var(--ok)}.pill.gold{background:#fff4cf;color:#8a5a00}
+.ecard .top .pill:not(.ok):not(.gold){background:rgba(255,255,255,.2);color:#fff}
+.timer{background:linear-gradient(135deg,#2557d6,#1d3fa8)}
+.res-hero{background:linear-gradient(150deg,#16348f,#2557d6 60%,#2f6bff)}
+.progress i{background:linear-gradient(90deg,#d92d2d,#f5b301)}
+.empty-box{border:2px dashed var(--line);box-shadow:none;background:#fff}
+/* ---- tài liệu ---- */
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding-bottom:calc(30px + var(--safe-b))}
+.dcard{background:#fff;border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);padding:14px;display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.dcard:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(29,63,168,.14)}
+.dicon{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff;letter-spacing:.02em}
+.dicon.pdf{background:linear-gradient(135deg,#f0504f,#c81e1e)}.dicon.doc{background:linear-gradient(135deg,#2f6bff,#1d3fa8)}.dicon.ppt{background:linear-gradient(135deg,#ff9142,#e4570f)}
+.dicon.xls{background:linear-gradient(135deg,#2fbf71,#16803f)}.dicon.img{background:linear-gradient(135deg,#a466ff,#6d28d9)}.dicon.link{background:linear-gradient(135deg,#f9c623,#e79b00)}.dicon.aud{background:linear-gradient(135deg,#22c3d6,#0e7f99)}
+.dcard b{display:block;font-size:15px;line-height:1.3}
+.dcard small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.dcard a.mini{text-decoration:none}
+.dcard p{margin:4px 0 0;font-size:13.5px;color:var(--ink2)}
+.drop{border:2px dashed #b9c8ec;border-radius:14px;padding:18px;text-align:center;background:#f6f9ff;color:var(--ink2);cursor:pointer}
+.drop.on{border-color:var(--leaf);background:#e8efff}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.frow .field input,.frow .field select,.field textarea{width:100%}
+@media (max-width:640px){.frow{grid-template-columns:1fr}}
+.pv{background:#f6f9ff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;font-size:13.5px;max-height:320px;overflow:auto}
+.pv .okline{color:var(--ok);font-weight:700}.pv .errline{color:var(--red);font-weight:600}
+.verbar{background:#fff4cf;border:1.5px solid #f5b301;color:#5c3d00;border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:13.5px}
 </style>
 </head>
 <body>
 
 <!-- ============ ĐĂNG NHẬP ============ -->
 <section id="login" class="screen">
+  <div class="lwrap">
+    <div class="lhero">
+      <div class="banner" role="img" aria-label="Học sinh ôn thi VSAT Tiếng Anh 2027"></div>
+      <div class="lfeat"><span>📚 Đề luyện nâng cao</span><span>⏱ 60 phút / đề</span><span>🎯 Chấm thang 150</span><span>💡 Lời giải chi tiết</span></div>
+    </div>
   <form class="lcard" id="loginForm" autocomplete="on">
-    <span class="tag">VSAT 2027 · Tiếng Anh nâng cao</span>
-    <h1>Luyện đề VSAT<br>Đề 21 – 40</h1>
+    <span class="tag">Kỳ thi đánh giá đầu vào · VSAT</span>
+    <h1>LUYỆN ĐỀ <span class="grad">TIẾNG ANH</span><br><span class="y">VSAT 2027</span></h1>
     <p class="sub">Đăng nhập bằng tài khoản giáo viên đã cấp để làm bài và xem kết quả.</p>
     <div class="err hide" id="loginErr"></div>
     <div class="field"><label for="lgU">Tên đăng nhập</label><input id="lgU" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd: annv12a1" required></div>
@@ -106,22 +202,24 @@ body.ig-on .pane input{-webkit-user-select:text;user-select:text}
     <button class="btn pri" type="submit" id="lgBtn">Đăng nhập</button>
     <div class="note">Quên mật khẩu? Hãy nhờ giáo viên cấp lại.</div>
   </form>
+  </div>
 </section>
 
 <!-- ============ TRANG CHỦ HỌC SINH ============ -->
 <section id="home" class="screen hide">
-  <div class="appbar"><div class="wrap wd"><div class="row">
-    <div class="brand"><b>VSAT Nâng cao 2027</b><small id="hName"></small></div>
-    <button class="ab" data-act="openPw">Đổi MK</button>
-    <button class="ab" data-act="logout">Thoát</button>
-  </div></div></div>
+  <div class="hhero"><div class="banner" role="img" aria-label="VSAT Tiếng Anh 2027"></div>
+    <div class="hbar"><div class="wrap wd"><div class="row">
+      <div class="brand"><b id="hHello">Xin chào!</b><small id="hName"></small></div>
+      <button class="ab" data-act="openPw">Đổi MK</button>
+      <button class="ab red" data-act="logout">Thoát</button>
+    </div></div></div></div>
   <div class="wrap wd">
     <div class="welcome">
-      <div class="stat"><b id="sDone">0</b><span>lượt đã nộp</span></div>
-      <div class="stat"><b id="sBest">–</b><span>điểm cao nhất /150</span></div>
-      <div class="stat"><b id="sAvg">–</b><span>điểm trung bình</span></div>
+      <div class="stat s1"><b id="sDone">0</b><span>lượt đã nộp</span></div>
+      <div class="stat s2"><b id="sBest">–</b><span>cao nhất /150</span></div>
+      <div class="stat s3"><b id="sAvg">–</b><span>trung bình</span></div>
     </div>
-    <div class="seg2" id="homeSeg"><button class="on" data-v="exams">Đề được giao</button><button data-v="results">Kết quả của em</button></div>
+    <div class="seg2" id="homeSeg"><button class="on" data-v="exams">📝 Đề được giao</button><button data-v="results">🏆 Kết quả</button><button data-v="docs">📁 Tài liệu</button></div>
     <div id="homeBody"></div>
   </div>
 </section>
@@ -129,12 +227,12 @@ body.ig-on .pane input{-webkit-user-select:text;user-select:text}
 <!-- ============ QUẢN TRỊ ============ -->
 <section id="admin" class="screen hide">
   <div class="appbar"><div class="wrap wd"><div class="row">
-    <div class="brand"><b>Quản trị · VSAT Nâng cao</b><small id="aName"></small></div>
+    <div class="thumb banner" aria-hidden="true"></div><div class="brand"><b>Quản trị · Luyện đề VSAT 2027</b><small id="aName"></small></div>
     <button class="ab" data-act="openPw">Đổi MK</button>
     <button class="ab" data-act="logout">Thoát</button>
   </div></div></div>
   <div class="wrap wd">
-    <div class="atabs" id="atabs"><button class="on" data-v="exams">📚 Đề thi</button><button data-v="students">👥 Học sinh</button><button data-v="results">📊 Kết quả</button></div>
+    <div class="atabs" id="atabs"><button class="on" data-v="exams">📚 Đề thi</button><button data-v="students">👥 Học sinh</button><button data-v="results">📊 Kết quả</button><button data-v="docs">📁 Tài liệu</button></div>
     <div id="adminBody"></div>
   </div>
 </section>
@@ -168,8 +266,8 @@ body.ig-on .pane input{-webkit-user-select:text;user-select:text}
 <!-- ============ KẾT QUẢ ============ -->
 <section id="result" class="screen hide">
   <div class="res-hero"><div class="wrap">
-    <div class="tb"><button class="iconbtn" data-act="goHome" style="color:var(--ink)" aria-label="Về trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button><div class="ttl" style="text-align:left"><b id="rsTitle"></b><small id="rsSub" style="color:#cfe0d4"></small></div></div>
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#e0a526" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1s ease"/></svg>
+    <div class="tb"><button class="iconbtn" data-act="goHome" style="color:var(--ink)" aria-label="Về trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button><div class="ttl" style="text-align:left"><b id="rsTitle"></b><small id="rsSub" style="color:#dbe6ff"></small></div></div>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#ffc928" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1s ease"/></svg>
       <div class="v"><div><b id="rsScore">0</b><span>/ 150 điểm</span></div></div></div>
     <h2 id="rsCorrect"></h2><p id="rsTime"></p>
     <div class="sendchip ok">✓ Bài làm đã được lưu và gửi về giáo viên</div>
@@ -241,11 +339,18 @@ $("#loginForm").onsubmit = async e => {
   } catch (err) { $("#loginErr").textContent = err.message; $("#loginErr").classList.remove("hide"); }
   finally { $("#lgBtn").disabled = false; $("#lgBtn").textContent = "Đăng nhập"; }
 };
-function enter() { if (ME.role === "admin") { $("#aName").textContent = ME.name + " · " + ME.username; showScreen("admin"); loadAdmin(); } else { $("#hName").textContent = `${ME.name} · Lớp ${ME.cls}`; showScreen("home"); loadHome(); } }
+function enter() { if (ME.role === "admin") { $("#aName").textContent = ME.name + " · " + ME.username; showScreen("admin"); loadAdmin(); } else { $("#hName").textContent = `${ME.name} · Lớp ${ME.cls}`; $("#hHello").textContent = `Chào ${lastName(ME.name)} 👋`; showScreen("home"); loadHome(); } }
 
 /* ---------------- trang chủ học sinh ---------------- */
 let homeTab = "exams";
-$("#homeSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; homeTab = b.dataset.v; $("#homeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderHome(); };
+$("#homeSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; homeTab = b.dataset.v; $("#homeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderHome(); if (homeTab === "docs") loadDocs(); };
+let DOCS = null;
+async function loadDocs() { try { DOCS = await call("listDocs"); } catch (e) { DOCS = DOCS || []; } if ((ME.role === "admin" && aTab === "docs") || (ME.role !== "admin" && homeTab === "docs")) ME.role === "admin" ? renderAdmin() : renderHome(); }
+const DICON = { pdf: ["pdf", "PDF"], doc: ["doc", "W"], ppt: ["ppt", "P"], xls: ["xls", "X"], img: ["img", "🖼"], aud: ["aud", "🎧"], vid: ["pdf", "▶"], link: ["link", "🔗"], file: ["doc", "📄"] };
+function docCard(d, admin) { const [c, t] = DICON[d.type] || DICON.file;
+  return `<${admin ? "div" : `a href="${esc(d.url)}" target="_blank" rel="noopener"`} class="dcard"><span class="dicon ${c}">${t}</span><span style="flex:1;min-width:0"><b>${esc(d.title)}</b>${d.desc ? `<p>${esc(d.desc)}</p>` : ""}
+    <small>${fmtT(d.createdAt)}${admin ? " · " + (d.classes.length ? "Lớp " + esc(d.classes.join(", ")) : "Tất cả các lớp") : ""}</small>
+    ${admin ? `<span class="row" style="display:flex;gap:6px;margin-top:8px"><a class="mini green" href="${esc(d.url)}" target="_blank" rel="noopener">Mở</a><button class="mini red" data-act="delDoc" data-id="${esc(d.id)}">Xoá</button></span>` : ""}</span></${admin ? "div" : "a"}>`; }
 async function loadHome() {
   $("#homeBody").innerHTML = `<div class="empty-box">Đang tải…</div>`;
   try { [EXLIST, MYRES] = await Promise.all([call("listExams"), call("myResults")]); } catch (e) { $("#homeBody").innerHTML = `<div class="empty-box">${esc(e.message)}</div>`; return; }
@@ -263,10 +368,13 @@ function renderHome() {
       const left = x.max ? Math.max(0, x.max - x.tries) : null;
       const pill = x.active ? `<span class="pill gold">Đang làm</span>` : x.tries ? `<span class="pill ok">${x.best}/150</span>` : `<span class="pill">Chưa làm</span>`;
       const can = x.active || left === null || left > 0;
-      return `<div class="ecard"><div class="top"><span class="num">${x.n}</span>${pill}</div><span class="en">${esc(x.title.replace(/^Đề \d+ · /, ""))}</span><span class="vi">${esc(x.vi)}</span>
+      return `<div class="ecard"><div class="top"><span class="num"><small>ĐỀ</small>${x.n}</span>${pill}</div><span class="en">${esc(x.title.replace(/^Đề \d+ · /, ""))}</span><span class="vi">${esc(x.vi)}</span>
         <div class="meta"><span>⏱ ${x.minutes} phút</span><span>Lượt: ${x.tries}${x.max ? "/" + x.max : ""}</span></div>
         <div class="act">${can ? `<button class="btn ${x.active ? "gold" : "pri"}" data-act="start" data-n="${x.n}">${x.active ? "Làm tiếp" : x.tries ? "Làm lại" : "Bắt đầu"}</button>` : `<button class="btn ghost" disabled>Hết lượt</button>`}
         ${x.last ? `<button class="btn line" data-act="seeLast" data-n="${x.n}">Kết quả</button>` : ""}</div></div>`; }).join("")}</div>`;
+  } else if (homeTab === "docs") {
+    if (!DOCS) { $("#homeBody").innerHTML = `<div class="empty-box">Đang tải tài liệu…</div>`; return; }
+    $("#homeBody").innerHTML = DOCS.length ? `<div class="dgrid">${DOCS.map(d => docCard(d)).join("")}</div>` : `<div class="empty-box">Chưa có tài liệu nào.<br>Khi giáo viên đăng tài liệu, tài liệu sẽ hiện ở đây.</div>`;
   } else {
     if (!MYRES.length) { $("#homeBody").innerHTML = `<div class="empty-box">Em chưa nộp bài nào.</div>`; return; }
     $("#homeBody").innerHTML = `<div class="list">${MYRES.map(r => `<div class="rrow"><div class="sc">${r.score}<small>/150</small></div><div class="info"><b>${esc(r.title)}</b>Đúng ${r.correct}/67 ý · ${fmtT(r.submittedAt)}</div>
@@ -516,18 +624,49 @@ addEventListener("resize", () => { if (!$("#exam").classList.contains("hide")) a
 
 /* ======================== QUẢN TRỊ ======================== */
 let aTab = "exams", aSel = new Set(), stFilter = { cls: "", q: "" }, rsFilter = { cls: "", n: "" };
-$("#atabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; aTab = b.dataset.v; $("#atabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderAdmin(); if (aTab === "results") loadResults(); };
+$("#atabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; aTab = b.dataset.v; $("#atabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderAdmin(); if (aTab === "results") loadResults(); if (aTab === "docs") loadDocs(); };
 async function loadAdmin() {
   $("#adminBody").innerHTML = `<div class="empty-box">Đang tải…</div>`;
   try { ADM = await call("adminData"); } catch (e) { $("#adminBody").innerHTML = `<div class="empty-box">${esc(e.message)}</div>`; return; }
-  renderAdmin(); if (aTab === "results") loadResults();
+  renderAdmin(); if (aTab === "results") loadResults(); if (aTab === "docs") loadDocs();
 }
 const classes = () => [...new Set(ADM.users.map(u => String(u.cls).toUpperCase()))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
+let UP = { open: false, text: "", res: null }, DUP = { mode: "file", file: null };
+function upPreview() {
+  const r = UP.res; if (!r) return "";
+  if (r.errors.length) return `<div class="pv"><div class="errline">✗ Còn ${r.errors.length} lỗi cần sửa:</div>${r.errors.slice(0, 40).map(e => `<div class="errline">• ${esc(e)}</div>`).join("")}</div>`;
+  const P = r.paper, ex = ADM.exams.find(x => x.n === P.n);
+  return `<div class="pv"><div class="okline">✓ Tệp hợp lệ – ${r.items} ý chấm, thang 150.</div>
+    <div><b>${esc(r.title)}</b> · ${esc(P.vi)}</div>
+    <div>Phần 1: ${P.notices.map((x, i) => `${i + 1}. ${esc(x.msg ? "Tin nhắn từ " + x.from : x.title)}`).join(" · ")}</div>
+    <div>Phần 2: ${P.passage.length} đoạn · câu 8–9 (8 ý Đúng/Sai) · câu 10–15 trắc nghiệm</div>
+    <div>Phần 3: câu 16–20 ghép nối · Phần 4: điền từ (đáp án: ${esc(r.key.cloze.join(", "))})</div>
+    ${ex ? `<div class="errline" style="margin-top:6px">⚠ Đã có Đề ${P.n} trên web – đăng lên sẽ <u>thay thế</u> nội dung đề cũ (giữ nguyên cài đặt và kết quả).</div>` : ""}
+    <div class="toolbar" style="margin:10px 0 0"><button class="btn gold" data-act="upSave">⬆ Đăng ${ex ? "(thay thế) " : ""}Đề ${P.n} lên web</button></div></div>`;
+}
 function renderAdmin() {
   if (!ADM) return;
+  const vb = (ADM.version || 1) < 2 ? `<div class="verbar">⚠ Máy chủ Apps Script đang là <b>bản cũ</b> nên chưa dùng được <b>Tài liệu</b> và <b>Thêm đề mới</b>. Thầy/cô hãy dán mã Code.gs mới, chạy hàm <b>setup</b> một lần, rồi Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới.</div>` : "";
+  if (aTab === "docs") {
+    $("#adminBody").innerHTML = vb + `<div class="panel"><h3>📁 Đăng tài liệu cho học sinh</h3><p class="hint">Tải tệp lên (PDF, Word, PowerPoint, Excel, ảnh, âm thanh – tối đa 20 MB; tệp được lưu trong thư mục “VSAT 2027 – Tài liệu” trên Google Drive của thầy/cô) <b>hoặc</b> dán đường dẫn (Google Drive, YouTube, trang web…).</p>
+      <div class="frow"><div class="field"><label>Tiêu đề *</label><input id="dTitle" placeholder="VD: Từ vựng chủ đề Môi trường"></div><div class="field"><label>Lớp được xem (để trống = tất cả)</label><input id="dCls" placeholder="12A1, 12A2"></div></div>
+      <div class="field" style="margin-bottom:10px"><label>Mô tả ngắn</label><input id="dDesc" placeholder="(không bắt buộc)"></div>
+      <div class="seg2" id="dMode" style="margin:0 0 10px"><button class="${DUP.mode === "file" ? "on" : ""}" data-v="file">📤 Tải tệp lên</button><button class="${DUP.mode === "link" ? "on" : ""}" data-v="link">🔗 Dán đường dẫn</button></div>
+      ${DUP.mode === "file" ? `<label class="drop" id="dDrop"><input type="file" id="dFile" hidden>${DUP.file ? `📄 <b>${esc(DUP.file.name)}</b> (${(DUP.file.size / 1048576).toFixed(1)} MB) – bấm để chọn tệp khác` : "Bấm để chọn tệp, hoặc kéo-thả tệp vào đây"}</label>`
+        : `<div class="field"><input id="dUrl" placeholder="https://drive.google.com/…"></div>`}
+      <div class="toolbar" style="margin:12px 0 0"><button class="btn pri" data-act="addDoc">Đăng tài liệu</button></div></div>
+      <div class="panel"><h3>Tài liệu đã đăng (${DOCS ? DOCS.length : "…"})</h3>${!DOCS ? `<p class="hint">Đang tải…</p>` : DOCS.length ? `<div class="dgrid">${DOCS.map(d => docCard(d, 1)).join("")}</div>` : `<p class="hint">Chưa có tài liệu nào.</p>`}</div>`;
+    return;
+  }
   if (aTab === "exams") {
     const ex = ADM.exams, nOpen = ex.filter(x => x.open).length;
-    $("#adminBody").innerHTML = `<div class="panel"><h3>Đề thi (${ex.length} đề · đang mở ${nOpen})</h3><p class="hint">Bật công tắc để mở đề cho học sinh. Ô “Lớp” để trống = tất cả các lớp; nhiều lớp ngăn bằng dấu phẩy (vd: 12A1, 12A2). Đánh dấu ô vuông để làm nhiều đề cùng lúc.</p>
+    $("#adminBody").innerHTML = vb + `<div class="panel"><h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">⬆ Thêm đề mới / cập nhật đề <button class="btn ${UP.open ? "ghost" : "gold"}" style="height:38px;margin-left:auto" data-act="upToggle">${UP.open ? "Thu gọn" : "Mở khung tải đề"}</button></h3>
+      ${UP.open ? `<p class="hint">Cách dễ nhất: bấm <b>Tải tệp mẫu</b> (một đề có sẵn dạng văn bản), mở bằng Notepad/Word, sửa nội dung thành đề mới, đổi số ở dòng <b># ĐỀ:</b>, lưu dạng .txt rồi chọn tệp đó – hoặc dán thẳng nội dung vào ô dưới.</p>
+        <div class="toolbar"><button class="btn line" data-act="upSample">⬇ Tải tệp mẫu</button><button class="btn ghost" data-act="upHelp">📖 Quy tắc viết tệp</button>
+          <label class="btn ghost" style="cursor:pointer">📂 Chọn tệp .txt<input type="file" id="upFile" accept=".txt,text/plain" hidden></label></div>
+        <textarea class="inp" id="upText" style="min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:13px" placeholder="# ĐỀ: 41&#10;# TÊN: …&#10;# CHỦ ĐỀ: …&#10;&#10;[PHẦN 1]&#10;## Câu 1&#10;…">${esc(UP.text)}</textarea>
+        <div class="toolbar" style="margin:10px 0 0"><button class="btn pri" data-act="upCheck">🔎 Kiểm tra đề</button></div>${upPreview()}` : `<p class="hint" style="margin:0">Đưa đề mới (Đề 41, 42…) lên web hoặc sửa nội dung đề đã có. Đáp án được giữ kín trên máy chủ, học sinh không xem được trước khi nộp.</p>`}</div>
+      <div class="panel"><h3>Đề thi (${ex.length} đề · đang mở ${nOpen})</h3><p class="hint">Bật công tắc để mở đề cho học sinh. Ô “Lớp” để trống = tất cả các lớp; nhiều lớp ngăn bằng dấu phẩy (vd: 12A1, 12A2). Đánh dấu ô vuông để làm nhiều đề cùng lúc.</p>
       <div class="toolbar"><label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="selAll" ${aSel.size === ex.length ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--green)">Chọn tất cả</label>
         <button class="btn ghost" data-act="bulk" data-f="open1">Mở</button><button class="btn ghost" data-act="bulk" data-f="open0">Đóng</button>
         <button class="btn ghost" data-act="bulk" data-f="show1">Cho xem đáp án</button><button class="btn ghost" data-act="bulk" data-f="show0">Ẩn đáp án</button>
@@ -537,7 +676,8 @@ function renderAdmin() {
         <div class="cfg"><label>Lớp <input data-f="classes" data-n="${x.n}" value="${esc(x.classes.join(", "))}" placeholder="Tất cả" style="width:130px"></label>
           <label>Đáp án <select data-f="show" data-n="${x.n}"><option value="ngay" ${x.show === "ngay" ? "selected" : ""}>Xem ngay</option><option value="gv" ${x.show !== "ngay" ? "selected" : ""}>GV mở sau</option></select></label>
           <label>Lượt <input type="number" min="0" data-f="max" data-n="${x.n}" value="${x.max}" style="width:58px" title="0 = không giới hạn"></label>
-          <label>Phút <input type="number" min="5" data-f="minutes" data-n="${x.n}" value="${x.minutes}" style="width:62px"></label></div></div>`).join("")}</div>`;
+          <label>Phút <input type="number" min="5" data-f="minutes" data-n="${x.n}" value="${x.minutes}" style="width:62px"></label>
+          <button class="mini" data-act="exTxt" data-n="${x.n}" title="Tải đề dạng văn bản để sửa">⬇ Tệp đề</button><button class="mini red" data-act="exDel" data-n="${x.n}">Xoá đề</button></div></div>`).join("")}</div>`;
   }
   if (aTab === "students") {
     const cl = classes(), q = stFilter.q.toLowerCase();
@@ -582,6 +722,8 @@ document.addEventListener("change", async e => {
   const t = e.target;
   if (t.id === "selAll") { aSel = t.checked ? new Set(ADM.exams.map(x => x.n)) : new Set(); renderAdmin(); return; }
   if (t.dataset.sel) { t.checked ? aSel.add(+t.dataset.sel) : aSel.delete(+t.dataset.sel); renderAdmin(); return; }
+  if (t.id === "upFile" && t.files[0]) { UP.text = await t.files[0].text(); UP.res = txtToExam(UP.text); renderAdmin(); return; }
+  if (t.id === "dFile" && t.files[0]) { DUP.file = t.files[0]; keepDocForm(renderAdmin); return; }
   if (t.id === "stCls") { stFilter.cls = t.value; renderAdmin(); return; }
   if (t.id === "rsCls") { rsFilter.cls = t.value; loadResults(); return; }
   if (t.id === "rsN") { rsFilter.n = t.value; loadResults(); return; }
@@ -591,7 +733,7 @@ document.addEventListener("change", async e => {
     await saveExams([n], { [f]: v });
   }
 });
-document.addEventListener("input", e => { if (e.target.id === "stQ") { stFilter.q = e.target.value; clearTimeout(window._q); window._q = setTimeout(() => { const pos = e.target.selectionStart; renderAdmin(); const i = $("#stQ"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 250); } });
+document.addEventListener("input", e => { if (e.target.id === "upText") { UP.text = e.target.value; UP.res = null; return; } if (e.target.id === "stQ") { stFilter.q = e.target.value; clearTimeout(window._q); window._q = setTimeout(() => { const pos = e.target.selectionStart; renderAdmin(); const i = $("#stQ"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 250); } });
 async function saveExams(ns, fields) {
   await busy(() => call("updateExams", { ns, fields }));
   ADM.exams.forEach(x => { if (ns.includes(x.n)) Object.assign(x, fields, fields.show ? { show: fields.show } : {}); });
@@ -620,7 +762,7 @@ function makeXlsx(sheets) { // sheets: [{name, rows:[[...]]}] – dòng đầu l
   files.push({ name: "_rels/.rels", data: X + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` });
   files.push({ name: "xl/workbook.xml", data: X + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${x(s.name.replace(/[\\/?*\[\]:]/g, " ").slice(0, 31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>` });
   files.push({ name: "xl/_rels/workbook.xml.rels", data: X + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` });
-  files.push({ name: "xl/styles.xml", data: X + `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3D2B"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` });
+  files.push({ name: "xl/styles.xml", data: X + `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1D3FA8"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` });
   sheets.forEach((s, si) => {
     const w = s.rows[0].map((_, c) => Math.min(50, Math.max(8, ...s.rows.map(r => String(r[c] ?? "").length + 2))));
     const body = s.rows.map((r, ri) => `<row r="${ri+1}">${r.map((v, ci) => { const ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : "";
@@ -632,6 +774,127 @@ function makeXlsx(sheets) { // sheets: [{name, rows:[[...]]}] – dòng đầu l
 }
 function downloadBlob(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 const today = () => new Date().toISOString().slice(0, 10);
+
+/* ---------------- Tệp đề dạng văn bản (.txt): xuất ⇄ nhập ---------------- */
+const NCOL = ["#1d3fa8", "#c62828", "#00897b", "#e65100", "#6a1b9a", "#263238"];
+const segTxt = segs => segs.map(s => s[1] && !/^\[[A-D]\]$/.test(s[0]) && !/^\(\d+\)\s*_+$/.test(s[0]) ? `**${s[0]}**` : s[0]).join("");
+function examToTxt(P, K) {
+  const L = [`# ĐỀ: ${P.n}`, `# TÊN: ${P.en}`, `# CHỦ ĐỀ: ${P.vi || ""}`, "", "[PHẦN 1]"];
+  P.notices.forEach((x, i) => {
+    L.push("", `## Câu ${i + 1}`);
+    if (x.msg) L.push(`Tin nhắn từ: ${x.from || ""}`, `Nội dung: ${x.text || ""}`);
+    else { L.push(`Tiêu đề: ${x.title || ""}`); if (x.sub) L.push(`Phụ đề: ${x.sub}`); (x.lines || []).forEach(l => L.push(`- ${l}`)); }
+    x.items.forEach((s, j) => L.push(`${j + 1}. ${s} | ${K.p1[i][j]} | ${(K.p1why && K.p1why[i] && K.p1why[i][j]) || ""}`));
+  });
+  L.push("", "[PHẦN 2]");
+  P.passage.forEach((p, i) => L.push("", `### Đoạn ${i + 1}`, segTxt(p)));
+  [8, 9].forEach(q => { L.push("", `## Câu ${q}`); P["q" + q].forEach((s, j) => L.push(`${j + 1}. ${s} | ${K["q" + q][j]} | ${(K["q" + q + "why"] || [])[j] || ""}`)); });
+  P.mcq.forEach(m => { const k = K.mcq[m.n]; L.push("", `## Câu ${m.n}`, `Hỏi: ${m.q}`); if (m.insert) L.push(`Câu chèn: ${m.insert}`);
+    m.opts.forEach((o, j) => L.push(`${"ABCD"[j]}. ${o}`)); L.push(`Đáp án: ${k.key}`); (k.exp || []).forEach(e => L.push(`Giải thích: ${e}`)); (k.wrong || []).forEach(e => L.push(`Phương án sai: ${e}`)); });
+  L.push("", "[PHẦN 3]");
+  P.match.forEach(m => { const k = K.match[m.n]; L.push("", `## Câu ${m.n}`, `Yêu cầu: ${m.title}`); m.stems.forEach((s, j) => L.push(`${j + 1}. ${s}`));
+    m.opts.forEach((o, j) => L.push(`${"ABCDEF"[j]}. ${o}`)); L.push(`Đáp án: ${k.key.join(" ")}`); (k.exp || []).forEach(e => L.push(`Giải thích: ${e}`)); if (k.distract) L.push(`Nhiễu: ${k.distract}`); });
+  L.push("", "[PHẦN 4]", "", `Đoạn văn: ${segTxt(P.cloze.text)}`, `Đáp án: ${K.cloze.join(" | ")}`); (K.clozeExp || []).forEach(e => L.push(`Giải thích: ${e}`));
+  return L.join("\n") + "\n";
+}
+function boldSegs(t) { // **đậm**, [A]–[D] và (21) ______ tự in đậm
+  const out = []; t.split(/(\*\*[^*]+\*\*|\[[A-D]\]|\(\d{2}\)\s*_{2,}|\{\d{2}\})/).forEach(x => { if (!x) return;
+    if (/^\*\*.+\*\*$/.test(x)) out.push([x.slice(2, -2), 1]); else if (/^\[[A-D]\]$/.test(x)) out.push([x, 1]);
+    else if (/^\(\d{2}\)\s*_+$|^\{\d{2}\}$/.test(x)) out.push([`(${x.match(/\d{2}/)[0]}) ______`, 1]); else out.push([x]); });
+  return out;
+}
+function txtToExam(src) {
+  const E = [], lines = String(src).replace(/\r/g, "").replace(/ /g, " ").split("\n");
+  const P = { n: 0, en: "", vi: "", notices: [], passage: [], q8: [], q9: [], mcq: [], match: [], cloze: { text: [] } };
+  const K = { p1: [], p1why: [], q8: [], q8why: [], q9: [], q9why: [], mcq: {}, match: {}, cloze: [], clozeExp: [] };
+  let part = 0, q = 0, cur = null, para = null; const tf = v => { v = String(v || "").trim().toUpperCase(); return v === "T" || v === "TRUE" || v === "ĐÚNG" ? "T" : v === "F" || v === "FALSE" || v === "SAI" ? "F" : ""; };
+  const kv = (l, k) => { const m = l.match(new RegExp("^" + k + "\\s*:\\s*(.*)$", "i")); return m ? m[1].trim() : null; };
+  lines.forEach((raw, ln) => { const l = raw.trim(); if (!l) { para = null; return; } let v;
+    const at = `Dòng ${ln + 1}`;
+    if ((v = kv(l, "#\\s*ĐỀ")) !== null) { P.n = parseInt(v, 10) || 0; return; }
+    if ((v = kv(l, "#\\s*TÊN")) !== null) { P.en = v; return; }
+    if ((v = kv(l, "#\\s*CHỦ ĐỀ")) !== null) { P.vi = v; return; }
+    let m = l.match(/^\[\s*PHẦN\s*([1-4])\s*\]$/i); if (m) { part = +m[1]; q = 0; cur = null; para = null; return; }
+    m = l.match(/^###\s*Đoạn\s*(\d+)/i); if (m) { para = []; P.passage.push(para); para.txt = []; q = 0; return; }
+    m = l.match(/^##\s*Câu\s*(\d+)/i); if (m) { q = +m[1]; para = null;
+      if (part === 1) { cur = { items: [] }; P.notices[q - 1] = cur; K.p1[q - 1] = []; K.p1why[q - 1] = []; }
+      else if (q >= 10 && q <= 15) { cur = { n: q, q: "", opts: [] }; P.mcq.push(cur); K.mcq[q] = { key: "", exp: [], wrong: [] }; }
+      else if (q >= 16 && q <= 20) { cur = { n: q, title: "", stems: [], opts: [] }; P.match.push(cur); K.match[q] = { key: [], exp: [], distract: "" }; }
+      else cur = null; return; }
+    if (para) { para.txt.push(l); return; }
+    if (part === 1 && cur) {
+      if ((v = kv(l, "Tin nhắn từ")) !== null) { cur.msg = true; cur.from = v; return; }
+      if ((v = kv(l, "Nội dung")) !== null) { cur.text = v; return; }
+      if ((v = kv(l, "Tiêu đề")) !== null) { cur.title = v; return; }
+      if ((v = kv(l, "Phụ đề")) !== null) { cur.sub = v; return; }
+      if (/^[-•]\s+/.test(l)) { (cur.lines = cur.lines || []).push(l.replace(/^[-•]\s+/, "")); return; }
+      m = l.match(/^(\d)[.)]\s*(.+)$/); if (m) { const p = m[2].split("|"); cur.items.push(p[0].trim()); K.p1[q - 1].push(tf(p[1])); K.p1why[q - 1].push((p.slice(2).join("|") || "").trim());
+        if (!tf(p[1])) E.push(`${at}: Câu ${q} ý ${m[1]} chưa ghi | T hoặc | F`); return; }
+    }
+    if (part === 2 && (q === 8 || q === 9)) { m = l.match(/^(\d)[.)]\s*(.+)$/); if (m) { const p = m[2].split("|"); P["q" + q].push(p[0].trim()); K["q" + q].push(tf(p[1])); K["q" + q + "why"].push((p.slice(2).join("|") || "").trim());
+        if (!tf(p[1])) E.push(`${at}: Câu ${q} ý ${m[1]} chưa ghi | T hoặc | F`); return; } }
+    if (part === 2 && cur && cur.opts) {
+      if ((v = kv(l, "Hỏi")) !== null) { cur.q = v; return; }
+      if ((v = kv(l, "Câu chèn")) !== null) { cur.insert = v; return; }
+      if ((v = kv(l, "Đáp án")) !== null) { K.mcq[q].key = v.toUpperCase().replace(/[^A-D]/g, "").slice(0, 1); return; }
+      if ((v = kv(l, "Giải thích")) !== null) { K.mcq[q].exp.push(v); return; }
+      if ((v = kv(l, "Phương án sai")) !== null) { K.mcq[q].wrong.push(v); return; }
+      m = l.match(/^([A-D])[.)]\s*(.+)$/); if (m) { cur.opts["ABCD".indexOf(m[1])] = m[2].trim(); return; }
+    }
+    if (part === 3 && cur && cur.stems) {
+      if ((v = kv(l, "Yêu cầu")) !== null) { cur.title = v; return; }
+      if ((v = kv(l, "Đáp án")) !== null) { K.match[q].key = v.toUpperCase().replace(/[^A-F]/g, "").split(""); return; }
+      if ((v = kv(l, "Giải thích")) !== null) { K.match[q].exp.push(v); return; }
+      if ((v = kv(l, "Nhiễu")) !== null) { K.match[q].distract = v; return; }
+      m = l.match(/^([1-4])[.)]\s*(.+)$/); if (m) { cur.stems[+m[1] - 1] = m[2].trim(); return; }
+      m = l.match(/^([A-F])[.)]\s*(.+)$/); if (m) { cur.opts["ABCDEF".indexOf(m[1])] = m[2].trim(); return; }
+    }
+    if (part === 4) {
+      if ((v = kv(l, "Đoạn văn")) !== null) { P.cloze.text = boldSegs(v); return; }
+      if ((v = kv(l, "Đáp án")) !== null) { K.cloze = v.split("|").map(s => s.trim()); return; }
+      if ((v = kv(l, "Giải thích")) !== null) { K.clozeExp.push(v); return; }
+    }
+    E.push(`${at}: không hiểu “${l.slice(0, 60)}${l.length > 60 ? "…" : ""}”`);
+  });
+  P.passage = P.passage.map(p => boldSegs(p.txt.join(" ")));
+  P.notices.forEach((x, i) => { if (!x.msg) x.color = NCOL[i % NCOL.length]; });
+  // kiểm tra
+  if (!P.n) E.unshift("Thiếu dòng “# ĐỀ: số đề”.");
+  if (!P.en) E.unshift("Thiếu dòng “# TÊN: tên đề tiếng Anh”.");
+  for (let i = 0; i < 7; i++) { const x = P.notices[i]; if (!x) { E.push(`Phần 1 thiếu Câu ${i + 1}.`); continue; }
+    if (x.items.length !== 4) E.push(`Câu ${i + 1}: cần 4 nhận định (đang có ${x.items.length}).`);
+    if (!x.msg && !x.title) E.push(`Câu ${i + 1}: thiếu “Tiêu đề:” (hoặc “Tin nhắn từ:” nếu là tin nhắn).`); if (x.msg && !x.text) E.push(`Câu ${i + 1}: thiếu “Nội dung:”.`); }
+  P.notices = Array.from({ length: Math.max(7, P.notices.length) }, (_, i) => P.notices[i] || { title: "", items: [] });
+  if (P.notices.length > 7) E.push("Phần 1 chỉ có 7 câu.");
+  if (!P.passage.length) E.push("Phần 2 thiếu bài đọc (### Đoạn 1 …).");
+  [8, 9].forEach(q => { if (P["q" + q].length !== 4) E.push(`Câu ${q}: cần 4 nhận định (đang có ${P["q" + q].length}).`); });
+  for (let q = 10; q <= 15; q++) { const m = P.mcq.find(x => x.n === q); if (!m) { E.push(`Thiếu Câu ${q}.`); continue; }
+    if (!m.q) E.push(`Câu ${q}: thiếu “Hỏi:”.`); if ([0, 1, 2, 3].some(j => !m.opts[j])) E.push(`Câu ${q}: cần đủ 4 phương án A–D.`); if (!K.mcq[q].key) E.push(`Câu ${q}: thiếu “Đáp án:”.`); }
+  for (let q = 16; q <= 20; q++) { const m = P.match.find(x => x.n === q); if (!m) { E.push(`Thiếu Câu ${q}.`); continue; }
+    if ([0, 1, 2, 3].some(j => !m.stems[j])) E.push(`Câu ${q}: cần đủ 4 vế 1–4.`); if ([0, 1, 2, 3, 4, 5].some(j => !m.opts[j])) E.push(`Câu ${q}: cần đủ 6 phương án A–F.`);
+    if (K.match[q].key.length !== 4) E.push(`Câu ${q}: “Đáp án:” cần 4 chữ cái, vd: C D A B.`); else if (new Set(K.match[q].key).size !== 4) E.push(`Câu ${q}: mỗi chữ cái chỉ dùng một lần.`); }
+  P.mcq.sort((a, b) => a.n - b.n); P.match.sort((a, b) => a.n - b.n);
+  const gaps = (P.cloze.text || []).filter(s => /^\(\d{2}\) _+$/.test(s[0])).length;
+  if (gaps !== 5) E.push(`Phần 4: đoạn văn cần 5 chỗ trống (21) ______ … (25) ______ (đang có ${gaps}).`);
+  if (K.cloze.length !== 5 || K.cloze.some(x => !x)) E.push("Phần 4: “Đáp án:” cần 5 từ, ngăn bằng dấu |.");
+  const items = 7 * 4 + 8 + 6 + 5 * 4 + 5;
+  return { paper: P, key: K, errors: E, items, title: `Đề ${P.n} · ${P.en}` };
+}
+const EXAM_TEMPLATE_HELP = `CÁCH VIẾT TỆP ĐỀ (.txt) – mỗi mục một dòng
+• Đầu tệp:  # ĐỀ: 41   ·   # TÊN: tên tiếng Anh   ·   # CHỦ ĐỀ: tên tiếng Việt
+• [PHẦN 1] gồm ## Câu 1 … ## Câu 7. Thông báo: “Tiêu đề:”, “Phụ đề:”, các dòng “- …”.
+  Tin nhắn: “Tin nhắn từ:” và “Nội dung:”. Bốn nhận định: 1. câu | T | giải thích
+• [PHẦN 2] gồm ### Đoạn 1 … ### Đoạn 4 (bài đọc; **từ** để in đậm; [A]–[D] tự in đậm),
+  ## Câu 8, ## Câu 9 (như phần 1) và ## Câu 10 … 15: Hỏi:, (Câu chèn:), A. … D., Đáp án:, Giải thích:, Phương án sai:
+• [PHẦN 3] ## Câu 16 … 20: Yêu cầu:, 1. … 4., A. … F., Đáp án: C D A B, Giải thích:, Nhiễu:
+• [PHẦN 4] Đoạn văn: … (21) ______ … (25) ______   ·   Đáp án: từ1 | từ2 | từ3 | từ4 | từ5   ·   Giải thích:`;
+
+function keepDocForm(fn) { const v = {}; ["dTitle", "dCls", "dDesc", "dUrl"].forEach(k => { const e = $("#" + k); if (e) v[k] = e.value; }); fn(); Object.keys(v).forEach(k => { const e = $("#" + k); if (e) e.value = v[k]; }); }
+document.addEventListener("click", e => { const b = e.target.closest("#dMode button"); if (!b) return; DUP.mode = b.dataset.v; keepDocForm(renderAdmin); });
+["dragover", "dragleave", "drop"].forEach(ev => document.addEventListener(ev, e => { const d = e.target.closest && e.target.closest("#dDrop"); if (!d) return; e.preventDefault(); d.classList.toggle("on", ev === "dragover");
+  if (ev === "drop" && e.dataTransfer.files[0]) { DUP.file = e.dataTransfer.files[0]; keepDocForm(renderAdmin); } }));
+const b64of = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = () => no(new Error("Không đọc được tệp.")); r.readAsDataURL(f); });
+const dlText = (t, name) => downloadBlob(new Blob(["\ufeff" + t], { type: "text/plain;charset=utf-8" }), name);
 
 /* ---------------- các nút (data-act) ---------------- */
 const ACTS = {
@@ -678,7 +941,29 @@ const ACTS = {
   dlAcc: () => downloadBlob(makeXlsx([{ name: "Tài khoản", rows: [["STT", "Họ và tên", "Lớp", "Tên đăng nhập", "Mật khẩu"]].concat(NEWACC.map((a, i) => [i + 1, a.name, a.cls, a.username, a.password])) }]), `VSAT_tai_khoan_${today()}.xlsx`),
   printAcc: () => { const url = location.href.split("#")[0].split("?")[0];
     $("#printArea").innerHTML = NEWACC.map(a => `<div class="slip"><b>${esc(a.name)}</b> – Lớp ${esc(a.cls)}<br>Trang web: ${esc(url)}<br>Tên đăng nhập: <b>${esc(a.username)}</b><br>Mật khẩu: <b>${esc(a.password)}</b></div>`).join(""); window.print(); },
-  clearAcc: () => { NEWACC = []; renderAdmin(); }
+  clearAcc: () => { NEWACC = []; renderAdmin(); },
+  upToggle: () => { UP.open = !UP.open; renderAdmin(); },
+  upHelp: () => ask("Quy tắc viết tệp đề", `<pre style="white-space:pre-wrap;font-size:12.5px;line-height:1.5;margin:0;max-height:55vh;overflow:auto">${esc(EXAM_TEMPLATE_HELP)}</pre>`, [["Đã hiểu", "pri"]]),
+  upSample: async () => { const n = ADM.exams.length ? ADM.exams[0].n : null; if (!n) return dlText(EXAM_TEMPLATE_HELP, "Huong_dan_tep_de.txt");
+    const s = await busy(() => call("examSource", { n })); const t = examToTxt(s.paper, s.key).replace(/^# ĐỀ: .*/m, "# ĐỀ: " + (Math.max(...ADM.exams.map(x => x.n)) + 1));
+    dlText(t, `Mau_de_VSAT_(sua_tu_de_${n}).txt`); toast("Đã tải tệp mẫu – sửa nội dung rồi tải lên lại"); },
+  upCheck: () => { const t = $("#upText"); UP.text = t ? t.value : UP.text; if (!UP.text.trim()) return toast("Hãy chọn tệp hoặc dán nội dung đề"); UP.res = txtToExam(UP.text); renderAdmin(); },
+  upSave: async () => { const r = UP.res; if (!r || r.errors.length) return;
+    const send = async replace => { const o = await busy(() => call("addExam", { paper: r.paper, key: r.key, replace }));
+      toast(o.replaced ? `Đã cập nhật Đề ${o.n}` : `Đã thêm Đề ${o.n} (đang đóng – bật công tắc để giao cho HS)`); UP = { open: false, text: "", res: null }; ADM = await call("adminData"); renderAdmin(); };
+    if (ADM.exams.some(x => x.n === r.paper.n)) return ask(`Thay thế Đề ${r.paper.n}?`, "Nội dung và đáp án cũ của đề này sẽ được thay bằng tệp mới. Cài đặt (mở/đóng, lớp…) và kết quả đã nộp được giữ nguyên.", [["Huỷ", "ghost"], ["Thay thế", "pri", () => send(true)]]);
+    try { await send(false); } catch (e) {} },
+  exTxt: async b => { const s = await busy(() => call("examSource", { n: +b.dataset.n })); dlText(examToTxt(s.paper, s.key), `De_${b.dataset.n}_VSAT.txt`); },
+  exDel: b => { const x = ADM.exams.find(e => e.n === +b.dataset.n);
+    ask(`Xoá ${x.title}?`, `Đề sẽ bị xoá khỏi web (kết quả học sinh đã nộp vẫn giữ trong Google Sheet nhưng không xem lại được lời giải). <b>Nên bấm “⬇ Tệp đề” để lưu bản sao trước.</b>`, [["Huỷ", "ghost"], ["Xoá đề", "red", async () => { await busy(() => call("deleteExam", { n: x.n })); ADM.exams = ADM.exams.filter(e => e.n !== x.n); aSel.delete(x.n); toast("Đã xoá đề"); renderAdmin(); }]]); },
+  addDoc: async () => { const title = $("#dTitle").value.trim(); if (!title) return toast("Hãy nhập tiêu đề");
+    const p = { title, desc: $("#dDesc").value.trim(), classes: $("#dCls").value.split(/[,;]/).map(s => s.trim().toUpperCase()).filter(Boolean) };
+    if (DUP.mode === "file") { const f = DUP.file; if (!f) return toast("Hãy chọn tệp");
+      if (f.size > 20 * 1048576) return toast("Tệp lớn hơn 20 MB – hãy tải lên Google Drive rồi dán đường dẫn");
+      toast("Đang tải tệp lên… (có thể mất vài chục giây)"); p.file = { name: f.name, mime: f.type, b64: await b64of(f) }; }
+    else { p.url = $("#dUrl").value.trim(); if (!/^https?:\/\//i.test(p.url)) return toast("Đường dẫn phải bắt đầu bằng https://"); }
+    const d = await busy(() => call("addDoc", p)); DOCS = [d].concat(DOCS || []); DUP.file = null; renderAdmin(); toast(d.warn || "Đã đăng tài liệu"); if (d.warn) ask("Lưu ý", esc(d.warn), [["Đã hiểu", "pri"]]); },
+  delDoc: b => ask("Xoá tài liệu?", "Tài liệu sẽ biến mất khỏi trang của học sinh. Nếu là tệp đã tải lên, tệp được chuyển vào Thùng rác Google Drive.", [["Huỷ", "ghost"], ["Xoá", "pri", async () => { await busy(() => call("deleteDoc", { id: b.dataset.id })); DOCS = DOCS.filter(d => d.id !== b.dataset.id); renderAdmin(); }]])
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b || b.disabled) return; const f = ACTS[b.dataset.act]; if (f) { e.preventDefault(); Promise.resolve(f(b)).catch(() => {}); } });
 

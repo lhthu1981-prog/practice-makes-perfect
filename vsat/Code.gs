@@ -8,11 +8,12 @@
  *  4. Triển khai → Tùy chọn triển khai mới → ⚙ Ứng dụng web:
  *       Thực thi với tư cách: Tôi · Người có quyền truy cập: Bất kỳ ai → Triển khai.
  *  5. Sao chép "URL ứng dụng web" (đuôi /exec) gửi cho Claude.
+ * Bản 2 (tài liệu + tải đề lên): sau khi dán mã mới, chạy lại hàm "setup" một lần để cấp quyền Google Drive.
  * Lần sau chỉ sửa: Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai.
  */
 const ADMIN_USER = 'admin';
 const ADMIN_PASSWORD = 'doimatkhau123';   // ← ĐỔI mật khẩu quản trị trước khi chạy setup
-const SERVER_VERSION = 1;
+const SERVER_VERSION = 2;
 const SESSION_HOURS = 6;
 const TOTAL_ITEMS = 67;
 
@@ -21,8 +22,10 @@ const SCHEMA = {
   Exams:    ['n', 'Tên đề', 'Chủ đề', 'Mở cho HS', 'Lớp được làm', 'Xem đáp án', 'Số lần làm tối đa', 'Thời gian (phút)', 'paper', 'key'],
   Attempts: ['id', 'username', 'n', 'start', 'end', 'status', 'answers', 'saved'],
   Results:  ['id', 'submittedAt', 'username', 'name', 'cls', 'n', 'title', 'correct', 'score', 'p1', 'p2', 'p3', 'p4',
-             'durationSec', 'auto', 'leave', 'flags', 'wrong', 'answers', 'attemptId', 'device']
+             'durationSec', 'auto', 'leave', 'flags', 'wrong', 'answers', 'attemptId', 'device'],
+  Docs:     ['id', 'Tiêu đề', 'Mô tả', 'Loại', 'Đường dẫn', 'Lớp được xem', 'Ngày đăng', 'fileId']
 };
+const DOC_FOLDER = 'VSAT 2027 – Tài liệu';
 
 /* =============================== WEB ================================== */
 function doGet() { return out_({ ok: true, app: 'VSAT Nâng cao 2027', version: SERVER_VERSION }); }
@@ -40,7 +43,9 @@ const ACTIONS = {
   myResults: myResults_, review: review_,
   adminData: adminData_, addStudents: addStudents_, resetPassword: resetPassword_, resetClass: resetClass_,
   setUserStatus: setUserStatus_, deleteUser: deleteUser_, editUser: editUser_,
-  updateExams: updateExams_, results: results_, deleteResult: deleteResult_, revokeAll: revokeAll_
+  updateExams: updateExams_, results: results_, deleteResult: deleteResult_, revokeAll: revokeAll_,
+  examSource: examSource_, addExam: addExam_, deleteExam: deleteExam_,
+  listDocs: listDocs_, addDoc: addDoc_, deleteDoc: deleteDoc_
 };
 function api(action, p, token) {
   try {
@@ -87,7 +92,7 @@ function setup() {
   }
   Object.keys(SCHEMA).forEach(n => {
     const sh = sh_(n);
-    sh.getRange(1, 1, 1, SCHEMA[n].length).setFontWeight('bold').setBackground('#26215c').setFontColor('#ffffff');
+    sh.getRange(1, 1, 1, SCHEMA[n].length).setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff');
     sh.setFrozenRows(1);
   });
   const ex = sh_('Exams');
@@ -96,6 +101,7 @@ function setup() {
     const salt = Utilities.getUuid();
     append_('Users', { username: ADMIN_USER, name: 'Quản trị', cls: '', role: 'admin', status: 'active', hash: hash_(ADMIN_PASSWORD, salt), salt, createdAt: now_() });
   }
+  try { docFolder_(); } catch (e) { Logger.log('Chưa tạo được thư mục tài liệu: ' + e); }
   const n = rows_('Exams').filter(r => r.n).length;
   Logger.log('Xong. Có ' + n + ' đề trong trang Exams. Đăng nhập: ' + ADMIN_USER);
 }
@@ -354,4 +360,98 @@ function results_(p, token) {
 function deleteResult_(p, token) {
   requireAdmin_(token);
   return withLock_(() => { const r = rows_('Results').find(x => x.id === p.id); if (!r) throw new Error('Không tìm thấy kết quả.'); sh_('Results').deleteRow(r._row); return true; });
+}
+
+/* ======================= TẢI ĐỀ MỚI LÊN (bản 2) ======================= */
+function examSource_(p, token) { requireAdmin_(token); const E = getExam_(p.n); return { paper: JSON.parse(E.r.paper), key: JSON.parse(E.r.key), cfg: E.c }; }
+function checkExam_(paper, key) {
+  if (!paper || !key) throw new Error('Thiếu nội dung đề.');
+  const n = Number(paper.n); if (!(n > 0 && n < 10000 && n === Math.floor(n))) throw new Error('Số đề không hợp lệ.');
+  if (!paper.en) throw new Error('Thiếu tên đề.');
+  if (!(paper.notices || []).length || paper.notices.length !== 7) throw new Error('Phần 1 cần đúng 7 câu.');
+  if ((paper.passage || []).length < 1) throw new Error('Phần 2 thiếu bài đọc.');
+  let L; try { L = items_(key); } catch (e) { throw new Error('Đáp án chưa đầy đủ.'); }
+  if (L.length !== TOTAL_ITEMS) throw new Error('Đề phải có đúng ' + TOTAL_ITEMS + ' ý chấm (hiện có ' + L.length + ').');
+  if (L.some(it => !String(it.k == null ? '' : it.k).trim())) throw new Error('Có ý chưa có đáp án.');
+  const s1 = JSON.stringify(paper), s2 = JSON.stringify(key);
+  if (s1.length > 45000 || s2.length > 45000) throw new Error('Đề quá dài (mỗi ô Google Sheet tối đa 50.000 kí tự).');
+  return { n, s1, s2 };
+}
+function addExam_(p, token) {
+  requireAdmin_(token);
+  const c = checkExam_(p.paper, p.key), paper = p.paper;
+  return withLock_(() => {
+    const old = examRows_().find(r => Number(r.n) === c.n);
+    const title = 'Đề ' + c.n + ' · ' + String(paper.en).trim(), vi = String(paper.vi || '').trim();
+    if (old) {
+      if (!p.replace) throw new Error('TRUNG_DE');
+      update_('Exams', old._row, { 'Tên đề': title, 'Chủ đề': vi, paper: c.s1, key: c.s2 });
+      return { n: c.n, replaced: true };
+    }
+    append_('Exams', { n: c.n, 'Tên đề': title, 'Chủ đề': vi, 'Mở cho HS': 'Không', 'Lớp được làm': 'Tất cả', 'Xem đáp án': 'Ngay sau khi nộp',
+      'Số lần làm tối đa': 0, 'Thời gian (phút)': 60, paper: c.s1, key: c.s2 });
+    // sắp xếp lại theo số đề
+    const sh = sh_('Exams'); if (sh.getLastRow() > 2) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).sort(1);
+    return { n: c.n, replaced: false };
+  });
+}
+function deleteExam_(p, token) {
+  requireAdmin_(token);
+  return withLock_(() => { const r = examRows_().find(x => Number(x.n) === Number(p.n)); if (!r) throw new Error('Không tìm thấy đề.'); sh_('Exams').deleteRow(r._row); return true; });
+}
+
+/* ============================ TÀI LIỆU (bản 2) ============================ */
+function docFolder_() {
+  const pr = PropertiesService.getScriptProperties(), id = pr.getProperty('DOC_FOLDER');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {} }
+  const it = DriveApp.getFoldersByName(DOC_FOLDER), f = it.hasNext() ? it.next() : DriveApp.createFolder(DOC_FOLDER);
+  pr.setProperty('DOC_FOLDER', f.getId()); return f;
+}
+function docType_(name, mime, url) {
+  const s = (String(name || '') + ' ' + String(mime || '')).toLowerCase(), u = String(url || '').toLowerCase();
+  if (/youtube\.com|youtu\.be|vimeo\.com/.test(u) || /video|\.mp4|\.mov/.test(s)) return 'vid';
+  if (/pdf/.test(s) || /\.pdf(\?|$)/.test(u)) return 'pdf';
+  if (/word|\.docx?\b|opendocument\.text/.test(s) || /docs\.google\.com\/document/.test(u)) return 'doc';
+  if (/powerpoint|presentation|\.pptx?\b/.test(s) || /docs\.google\.com\/presentation/.test(u)) return 'ppt';
+  if (/excel|spreadsheet|\.xlsx?\b|\.csv/.test(s) || /docs\.google\.com\/spreadsheets/.test(u)) return 'xls';
+  if (/image|\.png|\.jpe?g|\.gif|\.webp/.test(s)) return 'img';
+  if (/audio|\.mp3|\.m4a|\.wav|\.ogg/.test(s)) return 'aud';
+  return s.trim() ? 'file' : 'link';
+}
+function docOut_(r) {
+  const cls = String(r['Lớp được xem'] || '').trim();
+  return { id: r.id, title: String(r['Tiêu đề']), desc: String(r['Mô tả'] || ''), type: String(r['Loại'] || 'link'), url: String(r['Đường dẫn']),
+    classes: !cls || /^tất cả|^all$/i.test(cls) ? [] : cls.split(/[,;]/).map(x => x.trim().toUpperCase()).filter(Boolean), createdAt: r['Ngày đăng'], file: !!r.fileId };
+}
+function listDocs_(p, token) {
+  const u = currentUser_(token);
+  return rows_('Docs').filter(r => r.id).map(docOut_)
+    .filter(d => u.role === 'admin' || !d.classes.length || d.classes.indexOf(String(u.cls).toUpperCase()) >= 0).reverse();
+}
+function addDoc_(p, token) {
+  requireAdmin_(token);
+  const title = String(p.title || '').trim(); if (!title) throw new Error('Hãy nhập tiêu đề tài liệu.');
+  let url = String(p.url || '').trim(), fileId = '', type, warn = '';
+  if (p.file && p.file.b64) {
+    const bytes = Utilities.base64Decode(p.file.b64);
+    if (bytes.length > 20 * 1024 * 1024) throw new Error('Tệp quá lớn (tối đa 20 MB). Hãy tải lên Google Drive rồi dán đường dẫn.');
+    const f = docFolder_().createFile(Utilities.newBlob(bytes, p.file.mime || 'application/octet-stream', String(p.file.name || title).slice(0, 120)));
+    try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+    catch (e) { warn = 'Tài khoản Google của trường không cho chia sẻ công khai – học sinh cần đăng nhập Google của trường để mở tệp.'; }
+    url = f.getUrl(); fileId = f.getId(); type = docType_(p.file.name, p.file.mime, '');
+  } else {
+    if (!/^https?:\/\//i.test(url)) throw new Error('Đường dẫn phải bắt đầu bằng http:// hoặc https://');
+    type = docType_('', '', url);
+  }
+  const cls = [].concat(p.classes || []).map(x => String(x).trim().toUpperCase()).filter(Boolean);
+  const d = { id: 'D' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), 'Tiêu đề': title, 'Mô tả': String(p.desc || '').trim(), 'Loại': type,
+    'Đường dẫn': url, 'Lớp được xem': cls.length ? cls.join(', ') : 'Tất cả', 'Ngày đăng': now_(), fileId };
+  append_('Docs', d);
+  const o = docOut_(d); o.warn = warn; return o;
+}
+function deleteDoc_(p, token) {
+  requireAdmin_(token);
+  return withLock_(() => { const r = rows_('Docs').find(x => x.id === p.id); if (!r) throw new Error('Không tìm thấy tài liệu.');
+    if (r.fileId) { try { DriveApp.getFileById(r.fileId).setTrashed(true); } catch (e) {} }
+    sh_('Docs').deleteRow(r._row); return true; });
 }
