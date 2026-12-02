@@ -91,7 +91,24 @@ textarea.inp{width:100%;height:150px;padding:10px;font-family:inherit;resize:ver
 body.ig-on .pane{-webkit-user-select:none;user-select:none}
 body.ig-on .pane input{-webkit-user-select:text;user-select:text}
 /* ================= GIAO DIỆN MỚI: xanh dương – đỏ – vàng (theo banner) ================= */
-body{background:linear-gradient(180deg,#eaf1ff 0,#f5f8ff 320px,#f6f8fd 100%)}
+html{background:#eef4ff}
+body{background:transparent}
+/* ---- nền động ---- */
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(160deg,#e6efff 0%,#f4f8ff 42%,#fff8e8 100%)}
+.bgfx:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(29,63,168,.10) 1.2px,transparent 1.3px);background-size:24px 24px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.bgfx .bl{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:blob 22s ease-in-out infinite alternate}
+.bgfx .b1{width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:#7aa5ff}
+.bgfx .b2{width:34vmax;height:34vmax;right:-10vmax;top:18vh;background:#ff9b9b;opacity:.38;animation-duration:26s;animation-delay:-6s}
+.bgfx .b3{width:40vmax;height:40vmax;left:24vw;bottom:-20vmax;background:#ffd45c;opacity:.45;animation-duration:30s;animation-delay:-12s}
+@keyframes blob{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6vw,4vh) scale(1.12)}100%{transform:translate(-4vw,8vh) scale(.94)}}
+.bgfx .ring{position:absolute;border-radius:50%;border:2px dashed rgba(29,63,168,.16);animation:spin 80s linear infinite}
+.bgfx .r1{width:340px;height:340px;right:-90px;top:-90px}
+.bgfx .r2{width:220px;height:220px;left:-70px;bottom:12vh;border-color:rgba(217,45,45,.16);animation-direction:reverse;animation-duration:60s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bgfx .w{position:absolute;bottom:-60px;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;white-space:nowrap;color:var(--c,#1d3fa8);opacity:0;animation:rise var(--d,26s) linear infinite;animation-delay:var(--l,0s)}
+@keyframes rise{0%{transform:translateY(0) rotate(var(--r,-8deg));opacity:0}10%{opacity:var(--o,.18)}85%{opacity:var(--o,.18)}100%{transform:translateY(-115vh) rotate(calc(var(--r,-8deg) * -1));opacity:0}}
+body.ig-on .bgfx{display:none}
+@media (prefers-reduced-motion:reduce){.bgfx *{animation:none!important}.bgfx .w{opacity:.12;bottom:auto;top:var(--t,30%)}}
 .banner{background:url(data:image/jpeg;base64,__BANNER__) center/cover no-repeat}
 .grad{background:linear-gradient(90deg,#1d3fa8,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn.pri{background:linear-gradient(135deg,#2557d6,#1d3fa8);color:#fff;box-shadow:0 6px 16px rgba(37,87,214,.28)}
@@ -99,7 +116,7 @@ body{background:linear-gradient(180deg,#eaf1ff 0,#f5f8ff 320px,#f6f8fd 100%)}
 .btn.red{background:linear-gradient(135deg,#f0504f,#d92d2d);color:#fff}
 .btn.ghost{background:#e9eefb}
 /* ---- đăng nhập ---- */
-#login{background:radial-gradient(90% 70% at 0% 0%,#cfe0ff 0,transparent 60%),radial-gradient(80% 60% at 100% 100%,#ffe7a6 0,transparent 55%),linear-gradient(160deg,#eef4ff,#f8fbff)}
+#login{background:transparent}
 .lwrap{width:min(1120px,100%);display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center}
 .lhero .banner{aspect-ratio:821/463;border-radius:26px;box-shadow:0 24px 60px rgba(29,63,168,.28);border:5px solid #fff}
 .lfeat{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -184,6 +201,7 @@ body{background:linear-gradient(180deg,#eaf1ff 0,#f5f8ff 320px,#f6f8fd 100%)}
 </style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"><i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i><i class="ring r1"></i><i class="ring r2"></i><span class="w" style="left:6%;font-size:20px;--l:0s;--d:24s;--c:#1d3fa8;--r:-8deg;--t:12%">Hello!</span><span class="w" style="left:18%;font-size:34px;--l:-9s;--d:30s;--c:#d92d2d;--r:6deg;--t:40%">VSAT</span><span class="w" style="left:30%;font-size:28px;--l:-3s;--d:22s;--c:#e79b00;--r:-12deg;--t:22%">A+</span><span class="w" style="left:44%;font-size:22px;--l:-15s;--d:28s;--c:#1d3fa8;--r:4deg;--t:62%">Reading</span><span class="w" style="left:58%;font-size:36px;--l:-6s;--d:26s;--c:#d92d2d;--r:-6deg;--t:30%">150</span><span class="w" style="left:70%;font-size:20px;--l:-18s;--d:32s;--c:#16a34a;--r:8deg;--t:75%">✓ True</span><span class="w" style="left:82%;font-size:30px;--l:-11s;--d:24s;--c:#1d3fa8;--r:-10deg;--t:50%">ABC</span><span class="w" style="left:92%;font-size:34px;--l:-4s;--d:20s;--c:#e79b00;--r:10deg;--t:18%">✎</span><span class="w" style="left:10%;font-size:18px;--l:-20s;--d:34s;--c:#6d28d9;--r:-4deg;--t:85%">English</span><span class="w" style="left:64%;font-size:24px;--l:-24s;--d:29s;--c:#e79b00;--r:12deg;--t:8%">2027</span><span class="w" style="left:36%;font-size:18px;--l:-13s;--d:31s;--c:#d92d2d;--r:-5deg;--t:90%">Grammar</span><span class="w" style="left:76%;font-size:30px;--l:-27s;--d:27s;--c:#1d3fa8;--r:0deg;--t:58%">📚</span></div>
 
 <!-- ============ ĐĂNG NHẬP ============ -->
 <section id="login" class="screen">
