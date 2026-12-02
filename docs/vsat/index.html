@@ -411,6 +411,25 @@ body.ig-on .bgfx{display:none}
 .payq .kv{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;text-align:left;font-size:14px;background:#f6f9ff;border-radius:12px;padding:10px 12px}
 .payq .kv span{color:var(--muted)}.payq .kv b{word-break:break-all}
 .pill.fee{background:#fff;color:var(--red)}
+.paybox{margin:10px 14px 0;padding:10px;border-radius:14px;background:#fff7f7;border:1.5px dashed #f3a5a5;display:grid;justify-items:center;gap:6px;text-align:center}
+.paybox .fee{font-size:14px;color:var(--ink2)}.paybox .fee b{font-family:"Baloo 2",system-ui,sans-serif;font-size:22px;color:var(--red)}
+.qrmini{background:#fff;border:2px solid #1d3fa8;border-radius:12px;padding:5px;line-height:0;cursor:zoom-in}
+.qrmini svg{width:150px;height:150px;max-width:100%}
+.paybox .memo{font-size:12px;color:var(--muted);word-break:break-all}.paybox .memo b{color:var(--ink)}
+.paybox .btn{width:100%;height:40px;font-size:14px}
+.waitpay{font-size:13px;font-weight:700;color:#8a5a00;background:#fff4cf;border-radius:10px;padding:6px 8px}
+@media (max-width:520px){.grid .feecard{grid-column:1/-1}}
+.asgAll{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#f3f7ff;border-radius:10px}.asgAll small{color:var(--muted)}
+.asgH{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--green);margin:12px 0 6px}.asgH small{text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600}
+.asgCls{display:flex;flex-wrap:wrap;gap:6px}
+.chipc{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);font-weight:700;font-size:14px;cursor:pointer;background:#fff}
+.chipc.on{background:#e7eeff;border-color:#2557d6;color:#1d3fa8}.chipc input{display:none}
+.asgQ{width:100%;height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;margin-bottom:6px}
+.asgList{max-height:min(42vh,340px);overflow:auto;border:1px solid var(--line);border-radius:12px}
+.asgList label{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.asgList label.via{opacity:.6}.asgList input{width:20px;height:20px;accent-color:#1d3fa8;flex:none}
+.asgList b{display:block;font-size:14.5px}.asgList small{color:var(--muted);font-size:12px}
+.asgSum{margin-top:10px;font-size:14px}
 #homeSeg{display:flex;overflow-x:auto;scrollbar-width:none}#homeSeg button{flex:1 0 auto;white-space:nowrap;padding:8px 12px}
 @media (min-width:761px){.chat .ch [data-act=backThreads]{display:none}}
 .field select{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
@@ -637,7 +656,7 @@ body.ig-on .bgfx{display:none}
 <script>
 /* ======================== CẤU HÌNH ======================== */
 const API_URL = "https://script.google.com/macros/s/AKfycbyoyTyOK0FWSIXIQyUmJNdKxNqs14Q4UXcKntWGXau6nWwaLVg83UhLSII35SEmagpUug/exec";
-const APP_VER = "3.1";
+const APP_VER = "3.2";
 /* ========================================================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -705,7 +724,7 @@ function docCard(d, admin) { const [c, t] = DICON[d.type] || DICON.file;
     ${admin ? `<span class="row" style="display:flex;gap:6px;margin-top:8px"><a class="mini green" href="${esc(d.url)}" target="_blank" rel="noopener">Mở</a><button class="mini red" data-act="delDoc" data-id="${esc(d.id)}">Xoá</button></span>` : ""}</span></${admin ? "div" : "a"}>`; }
 async function loadHome() {
   $("#homeBody").innerHTML = `<div class="empty-box">Đang tải…</div>`;
-  try { [EXLIST, MYRES] = await Promise.all([call("listExams"), call("myResults")]); } catch (e) { $("#homeBody").innerHTML = `<div class="empty-box">${esc(e.message)}</div>`; return; }
+  try { [EXLIST, MYRES] = await Promise.all([call("listExams"), call("myResults")]); if (!PAYINFO && EXLIST.some(x => x.fee && !(x.pay && x.pay.paid))) PAYINFO = await call("payInfo").catch(() => null); } catch (e) { $("#homeBody").innerHTML = `<div class="empty-box">${esc(e.message)}</div>`; return; }
   $("#sDone").textContent = MYRES.length;
   $("#sBest").textContent = MYRES.length ? Math.max(...MYRES.map(r => r.score)) : "–";
   $("#sAvg").textContent = MYRES.length ? Math.round(MYRES.reduce((a, r) => a + r.score, 0) / MYRES.length) : "–";
@@ -720,12 +739,12 @@ function renderHome() {
       const left = x.max ? Math.max(0, x.max - x.tries) : null;
       const pill = x.active ? `<span class="pill gold">Đang làm</span>` : x.tries ? `<span class="pill ok">${x.best}/150</span>` : `<span class="pill">Chưa làm</span>`;
       const can = x.active || left === null || left > 0, needPay = x.fee && !(x.pay && x.pay.paid);
-      const payBtn = !needPay ? "" : x.pay && x.pay.status === "cho" ? `<button class="btn gold" data-act="pay" data-n="${x.n}">⏳ Chờ GV xác nhận</button>` : `<button class="btn red" data-act="pay" data-n="${x.n}">💳 Thanh toán ${fmtVND(x.fee)}</button>`;
-      return `<div class="ecard"><div class="top"><span class="num"><small>ĐỀ</small>${x.n}</span>${needPay ? `<span class="pill fee">${fmtVND(x.fee)}</span>` : pill}</div><span class="en">${esc(x.title.replace(/^Đề \d+ · /, ""))}</span><span class="vi">${esc(x.vi)}</span>
+      return `<div class="ecard ${needPay ? "feecard" : ""}"><div class="top"><span class="num"><small>ĐỀ</small>${x.n}</span>${needPay ? `<span class="pill fee">${fmtVND(x.fee)}</span>` : pill}</div><span class="en">${esc(x.title.replace(/^Đề \d+ · /, ""))}</span><span class="vi">${esc(x.vi)}</span>
         <div class="meta"><span>⏱ ${x.minutes} phút</span><span>Lượt: ${x.tries}${x.max ? "/" + x.max : ""}</span></div>
         ${x.pay && x.pay.status === "tuchoi" && needPay ? `<div class="meta" style="color:var(--red)">Lần chuyển trước chưa được xác nhận – em kiểm tra lại hoặc nhắn GV.</div>` : ""}
-        <div class="act">${needPay ? payBtn : can ? `<button class="btn ${x.active ? "gold" : "pri"}" data-act="start" data-n="${x.n}">${x.active ? "Làm tiếp" : x.tries ? "Làm lại" : "Bắt đầu"}</button>` : `<button class="btn ghost" disabled>Hết lượt</button>`}
-        ${x.last ? `<button class="btn line" data-act="seeLast" data-n="${x.n}">Kết quả</button>` : ""}</div></div>`; }).join("")}</div>`;
+        ${needPay ? payBox(x) : ""}
+        <div class="act">${needPay ? "" : can ? `<button class="btn ${x.active ? "gold" : "pri"}" data-act="start" data-n="${x.n}">${x.active ? "Làm tiếp" : x.tries ? "Làm lại" : "Bắt đầu"}</button>` : `<button class="btn ghost" disabled>Hết lượt</button>`}
+        ${x.last && !needPay ? `<button class="btn line" data-act="seeLast" data-n="${x.n}">Kết quả</button>` : ""}</div></div>`; }).join("")}</div>`;
   } else if (homeTab === "chat") {
     $("#homeBody").innerHTML = chatBox(null);
     renderChat();
@@ -1028,14 +1047,14 @@ function renderAdmin() {
           <label class="btn ghost" style="cursor:pointer">📂 Chọn tệp .txt<input type="file" id="upFile" accept=".txt,text/plain" hidden></label></div>
         <textarea class="inp" id="upText" style="min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:13px" placeholder="# ĐỀ: 41&#10;# TÊN: …&#10;# CHỦ ĐỀ: …&#10;&#10;[PHẦN 1]&#10;## Câu 1&#10;…">${esc(UP.text)}</textarea>
         <div class="toolbar" style="margin:10px 0 0"><button class="btn pri" data-act="upCheck">🔎 Kiểm tra đề</button></div>${upPreview()}` : `<p class="hint" style="margin:0">Đưa đề mới (Đề 41, 42…) lên web hoặc sửa nội dung đề đã có. Đáp án được giữ kín trên máy chủ, học sinh không xem được trước khi nộp.</p>`}</div>
-      <div class="panel"><h3>Đề thi (${ex.length} đề · đang mở ${nOpen})</h3><p class="hint">Bật công tắc để mở đề cho học sinh. Ô “Lớp” để trống = tất cả các lớp; nhiều lớp ngăn bằng dấu phẩy (vd: 12A1, 12A2). Đánh dấu ô vuông để làm nhiều đề cùng lúc.</p>
+      <div class="panel"><h3>Đề thi (${ex.length} đề · đang mở ${nOpen})</h3><p class="hint">Bật công tắc để mở đề. Bấm <b>👥 Giao đề</b> để chọn <b>từng học sinh</b> (theo tên) hoặc cả lớp được làm – không chọn ai = tất cả học sinh. Ô <b>Phí (đ)</b> &gt; 0 thì học sinh phải quét QR trả phí trước khi làm. Đánh dấu ô vuông để làm nhiều đề cùng lúc.</p>
       <div class="toolbar"><label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="selAll" ${aSel.size === ex.length ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--green)">Chọn tất cả</label>
         <button class="btn ghost" data-act="bulk" data-f="open1">Mở</button><button class="btn ghost" data-act="bulk" data-f="open0">Đóng</button>
         <button class="btn ghost" data-act="bulk" data-f="show1">Cho xem đáp án</button><button class="btn ghost" data-act="bulk" data-f="show0">Ẩn đáp án</button>
-        <button class="btn ghost" data-act="bulk" data-f="cls">Đặt lớp…</button><span class="hint" style="margin:0">Đã chọn ${aSel.size}</span></div>
+        <button class="btn ghost" data-act="bulk" data-f="cls">👥 Giao đề…</button><span class="hint" style="margin:0">Đã chọn ${aSel.size}</span></div>
       ${ex.map(x => `<div class="exrow"><input type="checkbox" data-sel="${x.n}" ${aSel.has(x.n) ? "checked" : ""}><div class="t"><b>${esc(x.title)}</b><small>${esc(x.vi)} · ${x.done} lượt nộp${x.avg != null ? " · TB " + x.avg + "/150" : ""}</small></div>
         <button class="sw ${x.open ? "on" : ""}" data-act="toggleOpen" data-n="${x.n}" aria-label="Mở/đóng đề"></button>
-        <div class="cfg"><label>Lớp <input data-f="classes" data-n="${x.n}" value="${esc(x.classes.join(", "))}" placeholder="Tất cả" style="width:130px"></label>
+        <div class="cfg"><button class="mini ${x.classes.length || (x.students || []).length ? "green" : ""}" data-act="assign" data-n="${x.n}" title="Chọn học sinh / lớp được làm đề này">👥 Giao: ${esc(assignSum(x))}</button>
           <label>Đáp án <select data-f="show" data-n="${x.n}"><option value="ngay" ${x.show === "ngay" ? "selected" : ""}>Xem ngay</option><option value="gv" ${x.show !== "ngay" ? "selected" : ""}>GV mở sau</option></select></label>
           <label>Lượt <input type="number" min="0" data-f="max" data-n="${x.n}" value="${x.max}" style="width:58px" title="0 = không giới hạn"></label>
           <label>Phút <input type="number" min="5" data-f="minutes" data-n="${x.n}" value="${x.minutes}" style="width:62px"></label>
@@ -1353,17 +1372,20 @@ function qrSVG(text) { try { const q = qrcode(0, "M"); q.addData(text); q.make()
 let PAYINFO = null;
 async function openPay(n) {
   const x = EXLIST.find(e => e.n === n); if (!x) return;
-  const [st, info] = await busy(() => Promise.all([call("payRequest", { n }), PAYINFO ? Promise.resolve(PAYINFO) : call("payInfo")])); PAYINFO = info;
-  x.pay = st; renderHome(); if (st.paid) return toast("Đề đã được mở – chúc em làm bài tốt!");
+  if (!PAYINFO) PAYINFO = await busy(() => call("payInfo")); const info = PAYINFO;
   if (!info.qr) return ask("Chưa có mã thanh toán", "Giáo viên chưa cài mã QR chuyển khoản. Em hãy nhắn giáo viên ở mục 💬 Hỏi GV.", [["Đóng", "pri"]]);
-  const b = bankOf(info.qr) || {}, code = vietqr(info.qr, st.amount, st.memo);
-  ask(`Thanh toán Đề ${n}`, `<div class="payq"><div class="qr">${qrSVG(code)}</div><div class="amt">${fmtVND(st.amount)}</div>
+  const memo = (x.pay && x.pay.memo) || payMemo(n), b = bankOf(info.qr) || {}, code = vietqr(info.qr, x.fee, memo), wait = x.pay && x.pay.status === "cho";
+  ask(`Thanh toán Đề ${n}`, `<div class="payq"><div class="qr">${qrSVG(code)}</div><div class="amt">${fmtVND(x.fee)}</div>
     <div class="hint" style="margin:0">Mở app ngân hàng → <b>Quét QR</b>. Số tiền và nội dung đã điền sẵn, em <b>không sửa nội dung</b> nhé.</div>
     <div class="kv"><span>Ngân hàng</span><b>${esc(b.bank || "")}</b><i></i><span>Số TK</span><b>${esc(b.acc || "")}</b><button class="mini" data-copy="${esc(b.acc || "")}">Chép</button>
-      ${info.name ? `<span>Chủ TK</span><b>${esc(info.name)}</b><i></i>` : ""}<span>Nội dung</span><b>${esc(st.memo)}</b><button class="mini" data-copy="${esc(st.memo)}">Chép</button></div>
+      ${info.name ? `<span>Chủ TK</span><b>${esc(info.name)}</b><i></i>` : ""}<span>Nội dung</span><b>${esc(memo)}</b><button class="mini" data-copy="${esc(memo)}">Chép</button></div>
     ${info.note ? `<div class="hint" style="margin:0">${esc(info.note)}</div>` : ""}
-    <div class="hint" style="margin:0">Sau khi giáo viên xác nhận đã nhận tiền, nút <b>Bắt đầu</b> sẽ hiện ra (bấm ↻ hoặc tải lại trang để cập nhật).</div></div>`, [["Đóng", "ghost"], ["↻ Kiểm tra", "pri", () => loadHome()]]);
+    <div class="hint" style="margin:0">Chuyển xong em bấm <b>“Em đã chuyển khoản”</b>. Khi giáo viên xác nhận, nút <b>Bắt đầu</b> sẽ hiện ra.</div></div>`,
+    wait ? [["Đóng", "ghost"], ["↻ Kiểm tra", "pri", () => loadHome()]] : [["Đóng", "ghost"], ["✅ Em đã chuyển khoản", "red", () => markPaid(n)]]);
 }
+async function markPaid(n) { const x = EXLIST.find(e => e.n === n);
+  const st = await busy(() => call("payRequest", { n })); x.pay = st; renderHome(); pollBadges();
+  toast(st.paid ? "Đề đã được mở – chúc em làm bài tốt!" : "Đã báo giáo viên – chờ xác nhận nhé"); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-copy]"); if (!b) return; e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy).then(() => toast("Đã chép: " + b.dataset.copy), () => {}); });
 /* ---- cài đặt ---- */
 let SET = null;
@@ -1430,6 +1452,48 @@ $("#regForm").onsubmit = async e => { e.preventDefault();
       <button type="button" class="btn pri" style="width:100%" data-act="toLogin">Về trang đăng nhập</button></div>`;
   } catch (x) { err(x.message); } finally { btn.disabled = false; btn.textContent = "Gửi đăng ký"; } };
 
+/* ---- giao đề cho học sinh / lớp ---- */
+function assignSum(x) { const c = x.classes || [], u = x.students || []; if (!c.length && !u.length) return "Tất cả HS";
+  return [c.length ? "Lớp " + c.join(", ") : "", u.length ? u.length + " học sinh" : ""].filter(Boolean).join(" + "); }
+let ASG = null;
+function openAssign(ns) {
+  const ex = ADM.exams.filter(x => ns.includes(x.n)), first = ex[0] || {};
+  ASG = { ns, classes: new Set(first.classes || []), students: new Set(first.students || []), q: "" };
+  ask(ns.length > 1 ? `Giao ${ns.length} đề đã chọn` : `Giao ${first.title}`, `<div id="asgBox"></div>`, [["Huỷ", "ghost"], ["Lưu", "pri", async () => {
+    const fields = { classes: [...ASG.classes], students: [...ASG.students] };
+    await saveExams(ns, fields); }]], true);
+  drawAssign(); setTimeout(() => { const i = $("#asgQ"); if (i) i.focus(); }, 60);
+}
+function drawAssign() {
+  const box = $("#asgBox"); if (!box) return; const q = slugVN(ASG.q);
+  const studs = ADM.users.filter(u => u.status === "active").sort((a, b) => String(a.cls).localeCompare(String(b.cls), "vi", { numeric: true }) || lastName(a.name).localeCompare(lastName(b.name), "vi"));
+  const cls = classes(), shown = studs.filter(u => !q || slugVN(u.name + " " + u.username + " " + u.cls).includes(q));
+  const all = !ASG.classes.size && !ASG.students.size;
+  box.innerHTML = `<label class="asgAll"><input type="checkbox" data-asg="all" ${all ? "checked" : ""}> <b>Tất cả học sinh</b> <small>(bỏ chọn hết lớp và học sinh)</small></label>
+    <div class="asgH">Cả lớp</div><div class="asgCls">${cls.map(c => `<label class="chipc ${ASG.classes.has(c) ? "on" : ""}"><input type="checkbox" data-asg="cls" value="${esc(c)}" ${ASG.classes.has(c) ? "checked" : ""}>${esc(c)}</label>`).join("") || `<span class="hint">Chưa có lớp</span>`}</div>
+    <div class="asgH">Chọn từng học sinh <small>(đã chọn ${ASG.students.size})</small></div>
+    <input id="asgQ" class="asgQ" placeholder="🔎 Gõ tên học sinh để tìm…" value="${esc(ASG.q)}">
+    <div class="asgList">${shown.map(u => { const viaCls = ASG.classes.has(String(u.cls).toUpperCase());
+      return `<label class="${viaCls ? "via" : ""}"><input type="checkbox" data-asg="u" value="${esc(u.username)}" ${ASG.students.has(u.username) || viaCls ? "checked" : ""} ${viaCls ? "disabled" : ""}><span><b>${esc(u.name)}</b><small>${esc(u.cls)} · ${esc(u.username)}${viaCls ? " · đã giao theo lớp" : ""}</small></span></label>`; }).join("") || `<p class="hint">Không tìm thấy học sinh.</p>`}</div>
+    <div class="asgSum">➜ Đề sẽ giao cho: <b>${esc(assignSum({ classes: [...ASG.classes], students: [...ASG.students] }))}</b></div>`;
+}
+document.addEventListener("change", e => { const t = e.target; if (!t.dataset || !t.dataset.asg || !ASG) return;
+  if (t.dataset.asg === "all" && t.checked) { ASG.classes.clear(); ASG.students.clear(); }
+  if (t.dataset.asg === "cls") t.checked ? ASG.classes.add(t.value) : ASG.classes.delete(t.value);
+  if (t.dataset.asg === "u") t.checked ? ASG.students.add(t.value) : ASG.students.delete(t.value);
+  drawAssign(); });
+document.addEventListener("input", e => { if (e.target.id !== "asgQ") return; ASG.q = e.target.value; const pos = e.target.selectionStart; drawAssign(); const i = $("#asgQ"); i.focus(); i.setSelectionRange(pos, pos); });
+/* ---- QR trên thẻ đề ---- */
+const payMemo = n => ("VSAT" + n + " " + String(ME.username).toUpperCase()).replace(/[^A-Z0-9 ]/g, "").slice(0, 25);
+function payBox(x) {
+  const memo = (x.pay && x.pay.memo) || payMemo(x.n), wait = x.pay && x.pay.status === "cho";
+  if (!PAYINFO || !PAYINFO.qr) return `<div class="paybox"><div class="fee">Phí: <b>${fmtVND(x.fee)}</b></div><div class="hint" style="margin:0">Giáo viên chưa cài mã QR – em nhắn GV ở mục 💬 Hỏi GV.</div></div>`;
+  return `<div class="paybox"><div class="fee">Phí: <b>${fmtVND(x.fee)}</b></div>
+    <button class="qrmini" data-act="pay" data-n="${x.n}" title="Bấm để phóng to">${qrSVG(vietqr(PAYINFO.qr, x.fee, memo))}</button>
+    <div class="memo">Nội dung CK: <b>${esc(memo)}</b></div>
+    ${wait ? `<div class="waitpay">⏳ Đã báo chuyển khoản – chờ GV xác nhận</div>` : `<button class="btn red" data-act="paid" data-n="${x.n}">✅ Em đã chuyển khoản</button>`}</div>`;
+}
+
 /* ---------------- các nút (data-act) ---------------- */
 const ACTS = {
   logout: () => ask("Đăng xuất?", "Em sẽ cần đăng nhập lại để làm bài.", [["Huỷ", "ghost"], ["Đăng xuất", "pri", async () => { try { await call("logout"); } catch (e) {} sessionOut(); }]]),
@@ -1442,7 +1506,8 @@ const ACTS = {
   toggleOpen: b => { const x = ADM.exams.find(e => e.n === +b.dataset.n); saveExams([x.n], { open: !x.open }); },
   bulk: b => { const ns = [...aSel]; if (!ns.length) return toast("Hãy đánh dấu ít nhất một đề");
     const f = b.dataset.f;
-    if (f === "cls") return ask("Đặt lớp cho các đề đã chọn", `<div class="field"><label>Các lớp (ngăn bằng dấu phẩy, để trống = tất cả)</label><input id="bulkCls" placeholder="12A1, 12A2"></div>`, [["Huỷ", "ghost"], ["Lưu", "pri", () => saveExams(ns, { classes: $("#bulkCls").value.split(/[,;]/).map(s => s.trim().toUpperCase()).filter(Boolean) })]], true);
+    if (f === "cls") return openAssign(ns);
+    if (f === "clsOld") return ask("Đặt lớp cho các đề đã chọn", `<div class="field"><label>Các lớp (ngăn bằng dấu phẩy, để trống = tất cả)</label><input id="bulkCls" placeholder="12A1, 12A2"></div>`, [["Huỷ", "ghost"], ["Lưu", "pri", () => saveExams(ns, { classes: $("#bulkCls").value.split(/[,;]/).map(s => s.trim().toUpperCase()).filter(Boolean) })]], true);
     saveExams(ns, f === "open1" ? { open: true } : f === "open0" ? { open: false } : f === "show1" ? { show: "ngay" } : { show: "gv" }); },
   addStudents: async () => {
     const rows = $("#newList").value.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => { const p = l.split(/\s*[|\t;]\s*/); return { name: p[0], cls: p[1] || "" }; });
@@ -1477,6 +1542,8 @@ const ACTS = {
     $("#printArea").innerHTML = NEWACC.map(a => `<div class="slip"><b>${esc(a.name)}</b> – Lớp ${esc(a.cls)}<br>Trang web: ${esc(url)}<br>Tên đăng nhập: <b>${esc(a.username)}</b><br>Mật khẩu: <b>${esc(a.password)}</b></div>`).join(""); window.print(); },
   clearAcc: () => { NEWACC = []; renderAdmin(); },
   pay: b => openPay(+b.dataset.n),
+  paid: b => ask("Em đã chuyển khoản xong?", `Giáo viên sẽ đối chiếu nội dung <b>${esc((EXLIST.find(e => e.n === +b.dataset.n).pay || {}).memo || payMemo(+b.dataset.n))}</b> với tài khoản ngân hàng rồi mở đề cho em.`, [["Chưa", "ghost"], ["Đúng, em đã chuyển", "red", () => markPaid(+b.dataset.n)]]),
+  assign: b => openAssign([+b.dataset.n]),
   openReg: () => loginTab("reg"),
   toLogin: () => { loginTab("login"); $("#lgP").focus(); },
   approveOne: async b => { await busy(() => call("approve", { usernames: [b.dataset.u] })); ADM.users.forEach(u => { if (u.username === b.dataset.u) u.status = "active"; }); toast("Đã duyệt"); renderAdmin(); pollBadges(); },

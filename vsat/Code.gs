@@ -19,7 +19,7 @@ const TOTAL_ITEMS = 67;
 
 const SCHEMA = {
   Users:    ['username', 'name', 'cls', 'role', 'status', 'hash', 'salt', 'createdAt', 'lastLogin', 'dob', 'phone', 'school'],
-  Exams:    ['n', 'Tên đề', 'Chủ đề', 'Mở cho HS', 'Lớp được làm', 'Xem đáp án', 'Số lần làm tối đa', 'Thời gian (phút)', 'paper', 'key', 'Phí (đ)'],
+  Exams:    ['n', 'Tên đề', 'Chủ đề', 'Mở cho HS', 'Lớp được làm', 'Xem đáp án', 'Số lần làm tối đa', 'Thời gian (phút)', 'paper', 'key', 'Phí (đ)', 'Học sinh được giao'],
   Attempts: ['id', 'username', 'n', 'start', 'end', 'status', 'answers', 'saved'],
   Results:  ['id', 'submittedAt', 'username', 'name', 'cls', 'n', 'title', 'correct', 'score', 'p1', 'p2', 'p3', 'p4',
              'durationSec', 'auto', 'leave', 'flags', 'wrong', 'answers', 'attemptId', 'device'],
@@ -75,12 +75,20 @@ function rows_(name) {
   const h = v[0].map(String);
   return v.slice(1).map((r, i) => { const o = { _row: i + 2 }; h.forEach((k, j) => o[k] = r[j] === null || r[j] === undefined ? '' : r[j]); return o; });
 }
+// Tiêu đề cột; tự thêm cột còn thiếu (khi thầy/cô dán mã mới mà chưa chạy setup)
+const HDR_ = {};
+function hdr_(name, sh) {
+  if (HDR_[name]) return HDR_[name];
+  const h = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);
+  (SCHEMA[name] || []).forEach(k => { if (h.indexOf(k) < 0) { sh.getRange(1, h.length + 1).setValue(k); h.push(k); } });
+  return HDR_[name] = h;
+}
 function append_(name, obj) {
-  const sh = sh_(name), h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  const sh = sh_(name), h = hdr_(name, sh);
   sh.appendRow(h.map(k => obj[k] === undefined ? '' : txt_(obj[k])));
 }
 function update_(name, row, obj) {
-  const sh = sh_(name), h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  const sh = sh_(name), h = hdr_(name, sh);
   Object.keys(obj).forEach(k => { const c = h.indexOf(k); if (c >= 0) sh.getRange(row, c + 1).setValue(txt_(obj[k])); });
 }
 // Chuỗi được thêm dấu ' ở đầu để Google Sheet giữ nguyên dạng chữ (không tự đổi thành ngày/số)
@@ -181,9 +189,15 @@ function cfg_(r) {
   const show = /^\s*ngay/i.test(String(r['Xem đáp án'])) ? 'ngay' : 'gv';
   return { n: Number(r.n), title: String(r['Tên đề']), vi: String(r['Chủ đề']), open,
     classes: !cls || /^tất cả|^all$/i.test(cls) ? [] : cls.split(/[,;]/).map(s => s.trim().toUpperCase()).filter(Boolean),
+    students: String(r['Học sinh được giao'] || '').split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean),
     show, max: Number(r['Số lần làm tối đa']) || 0, minutes: Number(r['Thời gian (phút)']) || 60, fee: Math.max(0, Number(r['Phí (đ)']) || 0) };
 }
-function canSee_(u, c) { return u.role === 'admin' || u.role === 'teacher' || (c.open && (!c.classes.length || c.classes.indexOf(String(u.cls).toUpperCase()) >= 0)); }
+function canSee_(u, c) {
+  if (u.role === 'admin' || u.role === 'teacher') return true;
+  if (!c.open) return false;
+  if (!c.classes.length && !c.students.length) return true; // giao cho tất cả
+  return c.classes.indexOf(String(u.cls).toUpperCase()) >= 0 || c.students.indexOf(String(u.username).toLowerCase()) >= 0;
+}
 function getExam_(n) {
   const r = examRows_().find(x => Number(x.n) === Number(n)); if (!r) throw new Error('Không tìm thấy đề ' + n + '.');
   return { r, c: cfg_(r) };
@@ -194,7 +208,7 @@ function listExams_(p, token) {
   const pays = rows_('Payments').filter(x => x.username === u.username);
   return examRows_().map(r => cfg_(r)).filter(c => canSee_(u, c)).map(c => {
     const mine = res.filter(x => Number(x.n) === c.n), a = att.find(x => Number(x.n) === c.n && new Date(x.end) > new Date());
-    return { n: c.n, title: c.title, vi: c.vi, minutes: c.minutes, max: c.max, open: c.open, classes: c.classes, show: c.show,
+    return { n: c.n, title: c.title, vi: c.vi, minutes: c.minutes, max: c.max, open: c.open, show: c.show,
       tries: mine.length, best: mine.length ? Math.max.apply(null, mine.map(x => Number(x.score))) : null,
       last: mine.length ? mine[mine.length - 1].id : null, active: a ? { id: a.id, end: a.end } : null,
       fee: c.fee, pay: c.fee ? payState_(pays, c.n) : null };
@@ -378,6 +392,7 @@ function updateExams_(p, token) {
       if ('show' in f) o['Xem đáp án'] = f.show === 'ngay' ? 'Ngay sau khi nộp' : 'Giáo viên mở sau';
       if ('max' in f) o['Số lần làm tối đa'] = Number(f.max) || 0;
       if ('minutes' in f) o['Thời gian (phút)'] = Math.max(5, Number(f.minutes) || 60);
+      if ('students' in f) o['Học sinh được giao'] = [].concat(f.students || []).map(x => String(x).trim().toLowerCase()).filter(Boolean).join(', ');
       if ('fee' in f) o['Phí (đ)'] = Math.max(0, Math.round(Number(f.fee) || 0));
       update_('Exams', r._row, o); k++; });
     return k; });
