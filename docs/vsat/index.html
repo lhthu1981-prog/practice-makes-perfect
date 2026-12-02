@@ -378,7 +378,14 @@ body.ig-on .bgfx{display:none}
 /* ---- bản 3: huy hiệu, chat, thanh toán ---- */
 .bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;margin-left:6px;line-height:1}
 .bdg:empty,.bdg[data-n="0"]{display:none}
-.reglink{display:block;margin-top:12px;text-align:center;font-weight:700;color:var(--green2);font-size:15px}
+.ltabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eef3ff;border-radius:14px;padding:4px;margin:14px 0 12px}
+.ltabs button{height:42px;border-radius:11px;font-weight:800;font-size:15px;color:var(--ink2)}
+.ltabs button.on{background:#fff;color:var(--green);box-shadow:0 2px 8px rgba(29,63,168,.15)}
+.ltabs button[data-lt=reg].on{color:var(--red)}
+.rg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#regForm .field{margin-bottom:10px}
+.regok{text-align:center;padding:8px 0}.regok .un{font-family:"Baloo 2",system-ui,sans-serif;font-size:30px;font-weight:800;color:var(--green);margin:6px 0;letter-spacing:.02em}
+.reglink{text-decoration:none;display:block;margin-top:12px;text-align:center;font-weight:700;color:var(--green2);font-size:15px}
 .reglink b{color:var(--red)}
 .chat{background:#fff;border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;flex-direction:column;height:min(70vh,640px);overflow:hidden}
 .chat .ch{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#f3f7ff,#fff)}
@@ -511,17 +518,35 @@ body.ig-on .bgfx{display:none}
       <div class="banner" role="img" aria-label="Học sinh ôn thi VSAT Tiếng Anh 2027"></div>
       <div class="lfeat"><span>📚 Đề luyện nâng cao</span><span>⏱ 60 phút / đề</span><span>🎯 Chấm thang 150</span><span>💡 Lời giải chi tiết</span></div>
     </div>
-  <form class="lcard" id="loginForm" autocomplete="on">
+  <div class="lcard">
     <span class="tag">Kỳ thi đánh giá đầu vào · VSAT</span>
     <h1>LUYỆN ĐỀ <span class="grad">TIẾNG ANH</span><br><span class="y">VSAT 2027</span></h1>
-    <p class="sub">Đăng nhập bằng tài khoản giáo viên đã cấp để làm bài và xem kết quả.</p>
+    <div class="ltabs" id="ltabs" role="tablist"><button type="button" class="on" data-lt="login">🔑 Đăng nhập</button><button type="button" data-lt="reg">📝 Đăng ký</button></div>
+  <form id="loginForm" autocomplete="on">
+    <p class="sub">Đăng nhập bằng tài khoản đã được giáo viên cấp hoặc duyệt.</p>
     <div class="err hide" id="loginErr"></div>
     <div class="field"><label for="lgU">Tên đăng nhập</label><input id="lgU" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd: annv12a1" required></div>
     <div class="field"><label for="lgP">Mật khẩu</label><div class="pwwrap"><input id="lgP" type="password" autocomplete="current-password" placeholder="••••••" required><button type="button" id="lgShow">Hiện</button></div></div>
     <button class="btn pri" type="submit" id="lgBtn">Đăng nhập</button>
-    <a href="#" class="reglink hide" id="regLink" data-act="openReg">Chưa có tài khoản? <b>Đăng ký ngay</b></a>
+    <a href="#" class="reglink" data-act="openReg">Chưa có tài khoản? <b>Đăng ký ngay</b></a>
     <div class="note">Quên mật khẩu? Hãy nhờ giáo viên cấp lại.</div>
   </form>
+  <form id="regForm" class="hide" autocomplete="on" novalidate>
+    <p class="sub">Điền thông tin bên dưới. Giáo viên sẽ <b>kiểm tra và duyệt</b> tài khoản, sau đó em đăng nhập để luyện đề.</p>
+    <div class="err hide" id="regErr"></div>
+    <div id="regBody">
+      <div class="field"><label for="rgN">Họ và tên (có dấu) *</label><input id="rgN" autocomplete="name" placeholder="Nguyễn Văn An"></div>
+      <div class="rg2"><div class="field"><label for="rgD">Ngày sinh *</label><input id="rgD" type="date" min="2000-01-01" max="2015-12-31"></div>
+        <div class="field"><label for="rgC">Lớp *</label><span id="rgCwrap"><input id="rgC" placeholder="12A1" autocapitalize="characters"></span></div></div>
+      <div class="field"><label for="rgS">Trường</label><input id="rgS" placeholder="VD: THPT Ba Chúc"></div>
+      <div class="field"><label for="rgT">Số điện thoại (của em hoặc phụ huynh) *</label><input id="rgT" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09xx xxx xxx"></div>
+      <div class="rg2"><div class="field"><label for="rgP">Mật khẩu *</label><input id="rgP" type="password" autocomplete="new-password" placeholder="ít nhất 6 kí tự"></div>
+        <div class="field"><label for="rgP2">Nhập lại mật khẩu *</label><input id="rgP2" type="password" autocomplete="new-password"></div></div>
+      <button class="btn red" type="submit" id="rgBtn" style="width:100%">Gửi đăng ký</button>
+      <div class="note">Tên đăng nhập được tạo tự động từ họ tên và lớp.</div>
+    </div>
+  </form>
+  </div>
   </div>
 </section>
 
@@ -1023,7 +1048,7 @@ function renderAdmin() {
       .sort((a, b) => String(a.cls).localeCompare(String(b.cls), "vi", { numeric: true }) || lastName(a.name).localeCompare(lastName(b.name), "vi") || a.name.localeCompare(b.name, "vi"));
     const pendHTML = pend.length ? `<div class="panel" style="border:2px solid #f5b301"><h3>⏳ Học sinh tự đăng ký – chờ duyệt (${pend.length})</h3><p class="hint">Kiểm tra đúng họ tên, lớp rồi bấm <b>Duyệt</b>. Học sinh đăng nhập bằng tên đăng nhập bên dưới và mật khẩu các em tự đặt.</p>
       <div class="toolbar"><button class="btn pri" data-act="approveAll">✓ Duyệt tất cả (${pend.length})</button></div>
-      ${pend.map(u => `<div class="pendrow"><div class="t"><b>${esc(u.name)}</b> · Lớp ${esc(u.cls)}<small><code>${esc(u.username)}</code> · đăng ký ${fmtT(u.createdAt)}</small></div>
+      ${pend.map(u => `<div class="pendrow"><div class="t"><b>${esc(u.name)}</b> · Lớp ${esc(u.cls)}${u.school ? " · " + esc(u.school) : ""}<small>🎂 ${esc(fmtDob(u.dob))}${u.phone ? ` · 📞 <a href="tel:${esc(u.phone)}">${esc(u.phone)}</a>` : ""}</small><small><code>${esc(u.username)}</code> · đăng ký ${fmtT(u.createdAt)}</small></div>
         <button class="mini green" data-act="approveOne" data-u="${esc(u.username)}">✓ Duyệt</button><button class="mini red" data-act="rejectOne" data-u="${esc(u.username)}">✗ Từ chối</button></div>`).join("")}</div>` : "";
     $("#adminBody").innerHTML = vb + pendHTML + `<div class="panel"><h3>➕ Tạo tài khoản học sinh</h3><p class="hint">Dán danh sách, mỗi dòng: <b>Họ và tên | Lớp</b> (có thể sao chép 2 cột từ Excel). Tên đăng nhập và mật khẩu 6 số được tạo tự động – <b>chỉ xem được lúc vừa tạo</b>, hãy tải về hoặc in phiếu ngay.</p>
       <textarea class="inp" id="newList" placeholder="Nguyễn Văn An | 12A1&#10;Lê Thị Bình | 12A1"></textarea>
@@ -1034,7 +1059,7 @@ function renderAdmin() {
         ${stFilter.cls ? `<button class="btn ghost" data-act="resetClass">🔑 Cấp lại MK cả lớp</button><button class="btn ghost" data-act="lockClass" data-v="locked">🔒 Khoá cả lớp</button><button class="btn ghost" data-act="lockClass" data-v="active">🔓 Mở khoá cả lớp</button>` : ""}
         ${ME.role === "admin" ? `<button class="btn ghost" data-act="revokeAll" title="Mọi thiết bị đang đăng nhập phải đăng nhập lại">⏏ Đăng xuất mọi thiết bị</button>` : ""}</div>
       <div class="tblwrap"><table class="tbl"><thead><tr><th>Họ và tên</th><th>Lớp</th><th>Tên đăng nhập</th><th>Đăng nhập gần nhất</th><th></th></tr></thead><tbody>
-      ${list.map(u => `<tr class="${u.status !== "active" ? "locked" : ""}"><td><b>${esc(u.name)}</b>${u.status !== "active" ? ` <span class="pill red">Đã khoá</span>` : ""}</td><td>${esc(u.cls)}</td><td><code>${esc(u.username)}</code></td><td>${u.lastLogin ? fmtT(u.lastLogin) : "—"}</td>
+      ${list.map(u => `<tr class="${u.status !== "active" ? "locked" : ""}"><td><b>${esc(u.name)}</b>${u.status !== "active" ? ` <span class="pill red">Đã khoá</span>` : ""}${u.phone ? `<br><small style="color:var(--muted)">📞 ${esc(u.phone)}${u.dob ? " · " + esc(fmtDob(u.dob)) : ""}</small>` : ""}</td><td>${esc(u.cls)}</td><td><code>${esc(u.username)}</code></td><td>${u.lastLogin ? fmtT(u.lastLogin) : "—"}</td>
         <td style="white-space:nowrap"><button class="mini" data-act="resetPw" data-u="${esc(u.username)}">Đặt lại MK</button> <button class="mini" data-act="editUser" data-u="${esc(u.username)}">Sửa</button>
         <button class="mini ${u.status === "active" ? "red" : "green"}" data-act="lockOne" data-u="${esc(u.username)}" data-v="${u.status === "active" ? "locked" : "active"}">${u.status === "active" ? "Khoá" : "Mở khoá"}</button>
         <button class="mini" data-act="chatWith" data-u="${esc(u.username)}">💬</button> <button class="mini red" data-act="delUser" data-u="${esc(u.username)}">Xoá</button></td></tr>`).join("") || `<tr><td colspan="5" class="hint">Chưa có học sinh.</td></tr>`}</tbody></table></div></div>`;
@@ -1239,6 +1264,7 @@ const b64of = f => new Promise((ok, no) => { const r = new FileReader(); r.onloa
 const dlText = (t, name) => downloadBlob(new Blob(["\ufeff" + t], { type: "text/plain;charset=utf-8" }), name);
 
 /* ======================== BẢN 3 ======================== */
+const fmtDob = d => { const m = String(d || "").match(/^(\d{4})-(\d\d)-(\d\d)/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(d || "—"); };
 const fmtVND = v => Number(v || 0).toLocaleString("vi-VN") + "đ";
 /* ---- huy hiệu (tin nhắn mới, chờ duyệt, chờ xác nhận) ---- */
 let BADGE = {}, badgeT = null;
@@ -1367,7 +1393,33 @@ document.addEventListener("change", async e => { if (e.target.id !== "qrImg" || 
   } catch (err) { toast(err.message || "Không đọc được ảnh"); } });
 /* ---- đăng ký ---- */
 let REG = null;
-async function checkReg() { try { REG = await call("regInfo"); } catch (e) { REG = null; } $("#regLink").classList.toggle("hide", !(REG && REG.open)); }
+async function checkReg() {
+  try { REG = await call("regInfo"); } catch (e) { REG = { err: true }; }
+  if (REG.classes && REG.classes.length) $("#rgCwrap").innerHTML = `<select id="rgC"><option value="">– Chọn lớp –</option>${REG.classes.map(c => `<option>${esc(c)}</option>`).join("")}</select>`;
+  regState();
+}
+function regState() { const e = $("#regErr"); if (!REG) return;
+  const msg = REG.err ? "Chức năng đăng ký chưa sẵn sàng (giáo viên cần cập nhật máy chủ). Em hãy thử lại sau." : !REG.open ? "Hiện giáo viên đang tạm đóng đăng ký. Em hãy liên hệ giáo viên để được cấp tài khoản." : "";
+  e.textContent = msg; e.classList.toggle("hide", !msg); $("#rgBtn").disabled = !!msg; }
+function loginTab(t) { document.querySelectorAll("#ltabs button").forEach(b => b.classList.toggle("on", b.dataset.lt === t));
+  $("#loginForm").classList.toggle("hide", t !== "login"); $("#regForm").classList.toggle("hide", t !== "reg"); if (t === "reg") { if (!REG || REG.err) checkReg(); else regState(); } }
+$("#ltabs").onclick = e => { const b = e.target.closest("button"); if (b) loginTab(b.dataset.lt); };
+$("#regForm").onsubmit = async e => { e.preventDefault();
+  const v = id => $(id).value.trim(), err = m => { $("#regErr").textContent = m; $("#regErr").classList.remove("hide"); $("#regErr").scrollIntoView({ block: "center", behavior: "smooth" }); };
+  $("#regErr").classList.add("hide");
+  const p = { name: v("#rgN"), dob: v("#rgD"), cls: v("#rgC").toUpperCase(), school: v("#rgS"), phone: v("#rgT").replace(/[\s.-]/g, ""), password: $("#rgP").value };
+  if (p.name.split(/\s+/).length < 2) return err("Hãy nhập đầy đủ họ và tên.");
+  if (!p.dob) return err("Hãy chọn ngày sinh.");
+  if (!p.cls) return err("Hãy nhập/chọn lớp.");
+  if (!/^0\d{9,10}$/.test(p.phone)) return err("Số điện thoại chưa đúng (10–11 số, bắt đầu bằng 0).");
+  if (p.password.length < 6) return err("Mật khẩu cần ít nhất 6 kí tự.");
+  if (p.password !== $("#rgP2").value) return err("Hai mật khẩu chưa khớp.");
+  const btn = $("#rgBtn"); btn.disabled = true; btn.textContent = "Đang gửi…";
+  try { const r = await call("register", p); $("#lgU").value = r.username;
+    $("#regBody").innerHTML = `<div class="regok"><div style="font-size:44px">🎉</div><b>Đăng ký thành công!</b><p class="hint" style="margin:6px 0 0">Tên đăng nhập của em là</p><div class="un">${esc(r.username)}</div>
+      <p class="hint">Em hãy <b>ghi lại / chụp màn hình</b> tên đăng nhập này. Tài khoản đang <b>chờ giáo viên duyệt</b>; khi được duyệt, em đăng nhập bằng tên này và mật khẩu vừa đặt.</p>
+      <button type="button" class="btn pri" style="width:100%" data-act="toLogin">Về trang đăng nhập</button></div>`;
+  } catch (x) { err(x.message); } finally { btn.disabled = false; btn.textContent = "Gửi đăng ký"; } };
 
 /* ---------------- các nút (data-act) ---------------- */
 const ACTS = {
@@ -1416,17 +1468,8 @@ const ACTS = {
     $("#printArea").innerHTML = NEWACC.map(a => `<div class="slip"><b>${esc(a.name)}</b> – Lớp ${esc(a.cls)}<br>Trang web: ${esc(url)}<br>Tên đăng nhập: <b>${esc(a.username)}</b><br>Mật khẩu: <b>${esc(a.password)}</b></div>`).join(""); window.print(); },
   clearAcc: () => { NEWACC = []; renderAdmin(); },
   pay: b => openPay(+b.dataset.n),
-  openReg: () => { if (!REG || !REG.open) return toast("Hiện chưa mở đăng ký");
-    ask("Đăng ký tài khoản", `<div class="field"><label>Họ và tên (có dấu)</label><input id="rgN" autocomplete="name" placeholder="Nguyễn Văn An"></div>
-      <div class="field" style="margin-top:8px"><label>Lớp</label>${REG.classes.length ? `<select id="rgC"><option value="">– Chọn lớp –</option>${REG.classes.map(c => `<option>${esc(c)}</option>`).join("")}</select>` : `<input id="rgC" placeholder="12A1" style="text-transform:uppercase">`}</div>
-      <div class="field" style="margin-top:8px"><label>Mật khẩu (ít nhất 6 kí tự)</label><input id="rgP" type="password" autocomplete="new-password"></div>
-      <div class="field" style="margin-top:8px"><label>Nhập lại mật khẩu</label><input id="rgP2" type="password" autocomplete="new-password"></div>
-      <p class="hint" style="margin:8px 0 0">Tên đăng nhập được tạo tự động. Tài khoản cần giáo viên <b>duyệt</b> trước khi dùng.</p>`,
-      [["Huỷ", "ghost"], ["Đăng ký", "pri", async () => {
-        if ($("#rgP").value !== $("#rgP2").value) { toast("Hai mật khẩu chưa khớp"); throw new Error("x"); }
-        const r = await busy(() => call("register", { name: $("#rgN").value, cls: $("#rgC").value, password: $("#rgP").value }));
-        $("#lgU").value = r.username;
-        setTimeout(() => ask("Đăng ký thành công 🎉", `Tên đăng nhập của em là<div style="font-size:26px;font-weight:800;color:var(--green);margin:8px 0;font-family:'Baloo 2',sans-serif">${esc(r.username)}</div>Em hãy <b>ghi lại</b> tên đăng nhập này. Tài khoản đang <b>chờ giáo viên duyệt</b> – sau khi được duyệt, em đăng nhập bằng tên này và mật khẩu vừa đặt.`, [["Đã ghi lại", "pri"]]), 60); }]], true); },
+  openReg: () => loginTab("reg"),
+  toLogin: () => { loginTab("login"); $("#lgP").focus(); },
   approveOne: async b => { await busy(() => call("approve", { usernames: [b.dataset.u] })); ADM.users.forEach(u => { if (u.username === b.dataset.u) u.status = "active"; }); toast("Đã duyệt"); renderAdmin(); pollBadges(); },
   rejectOne: b => ask("Từ chối đăng ký?", `Tài khoản <b>${esc(b.dataset.u)}</b> sẽ bị xoá.`, [["Huỷ", "ghost"], ["Từ chối", "red", async () => { await busy(() => call("approve", { usernames: [b.dataset.u], approve: false })); ADM.users = ADM.users.filter(u => u.username !== b.dataset.u); renderAdmin(); pollBadges(); }]]),
   approveAll: async () => { const us = ADM.users.filter(u => u.status === "pending").map(u => u.username); const k = await busy(() => call("approve", { usernames: us })); ADM.users.forEach(u => { if (us.includes(u.username)) u.status = "active"; }); toast(`Đã duyệt ${k} tài khoản`); renderAdmin(); pollBadges(); },

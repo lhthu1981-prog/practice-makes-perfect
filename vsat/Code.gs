@@ -18,7 +18,7 @@ const SESSION_HOURS = 6;
 const TOTAL_ITEMS = 67;
 
 const SCHEMA = {
-  Users:    ['username', 'name', 'cls', 'role', 'status', 'hash', 'salt', 'createdAt', 'lastLogin'],
+  Users:    ['username', 'name', 'cls', 'role', 'status', 'hash', 'salt', 'createdAt', 'lastLogin', 'dob', 'phone', 'school'],
   Exams:    ['n', 'Tên đề', 'Chủ đề', 'Mở cho HS', 'Lớp được làm', 'Xem đáp án', 'Số lần làm tối đa', 'Thời gian (phút)', 'paper', 'key', 'Phí (đ)'],
   Attempts: ['id', 'username', 'n', 'start', 'end', 'status', 'answers', 'saved'],
   Results:  ['id', 'submittedAt', 'username', 'name', 'cls', 'n', 'title', 'correct', 'score', 'p1', 'p2', 'p3', 'p4',
@@ -298,7 +298,8 @@ function review_(p, token) {
 /* ============================== ADMIN ================================= */
 function adminData_(p, token) {
   const me = staff_(token), all = rows_('Users');
-  const users = all.filter(u => u.role === 'student' && inScope_(me, u.cls)).map(u => ({ username: u.username, name: u.name, cls: u.cls, status: u.status, lastLogin: u.lastLogin, createdAt: u.createdAt }));
+  const users = all.filter(u => u.role === 'student' && inScope_(me, u.cls)).map(u => ({ username: u.username, name: u.name, cls: u.cls, status: u.status, lastLogin: u.lastLogin, createdAt: u.createdAt,
+    dob: u.dob instanceof Date ? Utilities.formatDate(u.dob, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd') : String(u.dob || ''), phone: String(u.phone || ''), school: String(u.school || '') }));
   const teachers = me.role === 'admin' ? all.filter(u => u.role === 'teacher').map(u => ({ username: u.username, name: u.name, classes: clsList_(u.cls), status: u.status, lastLogin: u.lastLogin })) : [];
   const res = rows_('Results');
   const exams = examRows_().map(r => { const c = cfg_(r); const rr = res.filter(x => Number(x.n) === c.n);
@@ -489,7 +490,7 @@ function deleteDoc_(p, token) {
 
 /* ================= BẢN 3: ĐĂNG KÝ · DUYỆT · GIÁO VIÊN LỚP ================= */
 function prop_(k, d) { const v = PropertiesService.getScriptProperties().getProperty(k); return v === null ? d : v; }
-function regInfo_() { return { open: prop_('REG_OPEN', '0') === '1', classes: clsList_(prop_('REG_CLASSES', '')) }; }
+function regInfo_() { return { open: prop_('REG_OPEN', '1') === '1', classes: clsList_(prop_('REG_CLASSES', '')) }; }
 function register_(p) {
   const R = regInfo_(); if (!R.open) throw new Error('Hiện giáo viên chưa mở đăng ký. Em hãy nhờ giáo viên cấp tài khoản.');
   const name = String(p.name || '').trim().replace(/\s+/g, ' '), cls = String(p.cls || '').trim().toUpperCase(), pw = String(p.password || '');
@@ -497,13 +498,16 @@ function register_(p) {
   if (!/^[0-9A-Z]{2,8}$/.test(cls)) throw new Error('Lớp không hợp lệ (vd: 12A1).');
   if (R.classes.length && R.classes.indexOf(cls) < 0) throw new Error('Lớp ' + cls + ' chưa được mở đăng ký.');
   if (pw.length < 6) throw new Error('Mật khẩu cần ít nhất 6 kí tự.');
+  const dob = String(p.dob || '').trim(), phone = String(p.phone || '').replace(/[\s.-]/g, ''), school = String(p.school || '').trim().slice(0, 80);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) throw new Error('Hãy chọn ngày sinh.');
+  if (!/^0\d{9,10}$/.test(phone)) throw new Error('Số điện thoại chưa đúng.');
   return withLock_(() => {
     const all = rows_('Users');
     if (all.filter(u => u.status === 'pending').length >= 300) throw new Error('Đang có quá nhiều tài khoản chờ duyệt. Em hãy thử lại sau.');
     if (all.some(u => slug_(u.name) === slug_(name) && String(u.cls).toUpperCase() === cls)) throw new Error('Lớp ' + cls + ' đã có tài khoản tên “' + name + '”. Nếu quên mật khẩu, em hãy nhờ giáo viên cấp lại.');
     const taken = {}; all.forEach(u => taken[String(u.username).toLowerCase()] = 1);
     const un = makeUsername_(name, cls, taken), salt = Utilities.getUuid();
-    append_('Users', { username: un, name, cls, role: 'student', status: 'pending', hash: hash_(pw, salt), salt, createdAt: now_(), lastLogin: '' });
+    append_('Users', { username: un, name, cls, role: 'student', status: 'pending', hash: hash_(pw, salt), salt, createdAt: now_(), lastLogin: '', dob, phone, school });
     return { username: un, name, cls };
   });
 }
@@ -535,7 +539,7 @@ function editTeacher_(p, token) {
 }
 function getSettings_(p, token) {
   requireAdmin_(token);
-  return { regOpen: prop_('REG_OPEN', '0') === '1', regClasses: prop_('REG_CLASSES', ''), payQr: prop_('PAY_QR', ''), payName: prop_('PAY_NAME', ''), payNote: prop_('PAY_NOTE', '') };
+  return { regOpen: prop_('REG_OPEN', '1') === '1', regClasses: prop_('REG_CLASSES', ''), payQr: prop_('PAY_QR', ''), payName: prop_('PAY_NAME', ''), payNote: prop_('PAY_NOTE', '') };
 }
 function saveSettings_(p, token) {
   requireAdmin_(token); const pr = PropertiesService.getScriptProperties();
