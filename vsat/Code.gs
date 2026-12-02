@@ -501,12 +501,19 @@ function register_(p) {
   const dob = String(p.dob || '').trim(), phone = String(p.phone || '').replace(/[\s.-]/g, ''), school = String(p.school || '').trim().slice(0, 80);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) throw new Error('Hãy chọn ngày sinh.');
   if (!/^0\d{9,10}$/.test(phone)) throw new Error('Số điện thoại chưa đúng.');
+  if (!school) throw new Error('Hãy nhập tên trường.');
   return withLock_(() => {
     const all = rows_('Users');
     if (all.filter(u => u.status === 'pending').length >= 300) throw new Error('Đang có quá nhiều tài khoản chờ duyệt. Em hãy thử lại sau.');
     if (all.some(u => slug_(u.name) === slug_(name) && String(u.cls).toUpperCase() === cls)) throw new Error('Lớp ' + cls + ' đã có tài khoản tên “' + name + '”. Nếu quên mật khẩu, em hãy nhờ giáo viên cấp lại.');
     const taken = {}; all.forEach(u => taken[String(u.username).toLowerCase()] = 1);
-    const un = makeUsername_(name, cls, taken), salt = Utilities.getUuid();
+    let un; const want = String(p.username || '').trim().toLowerCase();
+    if (want) {
+      if (!/^[a-z0-9._]{4,20}$/.test(want)) throw new Error('Tên đăng nhập 4–20 kí tự, chỉ gồm chữ thường không dấu, số, dấu chấm hoặc gạch dưới.');
+      if (taken[want] || want === ADMIN_USER) throw new Error('Tên đăng nhập “' + want + '” đã có người dùng. Em hãy chọn tên khác (vd: thêm năm sinh).');
+      un = want;
+    } else un = makeUsername_(name, cls, taken);
+    const salt = Utilities.getUuid();
     append_('Users', { username: un, name, cls, role: 'student', status: 'pending', hash: hash_(pw, salt), salt, createdAt: now_(), lastLogin: '', dob, phone, school });
     return { username: un, name, cls };
   });

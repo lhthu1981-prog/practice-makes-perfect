@@ -271,12 +271,13 @@ body.ig-on .bgfx{display:none}
       <div class="field"><label for="rgN">Họ và tên (có dấu) *</label><input id="rgN" autocomplete="name" placeholder="Nguyễn Văn An"></div>
       <div class="rg2"><div class="field"><label for="rgD">Ngày sinh *</label><input id="rgD" type="date" min="2000-01-01" max="2015-12-31"></div>
         <div class="field"><label for="rgC">Lớp *</label><span id="rgCwrap"><input id="rgC" placeholder="12A1" autocapitalize="characters"></span></div></div>
-      <div class="field"><label for="rgS">Trường</label><input id="rgS" placeholder="VD: THPT Ba Chúc"></div>
+      <div class="field"><label for="rgU">Tên đăng nhập (em tự đặt) *</label><input id="rgU" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd: quanlm12a1" maxlength="20"><small class="hint" style="display:block;margin-top:4px">4–20 kí tự: chữ thường không dấu, số, dấu chấm hoặc gạch dưới.</small></div>
+      <div class="field"><label for="rgS">Trường *</label><input id="rgS" placeholder="VD: THPT Ba Chúc"></div>
       <div class="field"><label for="rgT">Số điện thoại (của em hoặc phụ huynh) *</label><input id="rgT" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09xx xxx xxx"></div>
       <div class="rg2"><div class="field"><label for="rgP">Mật khẩu *</label><input id="rgP" type="password" autocomplete="new-password" placeholder="ít nhất 6 kí tự"></div>
         <div class="field"><label for="rgP2">Nhập lại mật khẩu *</label><input id="rgP2" type="password" autocomplete="new-password"></div></div>
       <button class="btn red" type="submit" id="rgBtn" style="width:100%">Gửi đăng ký</button>
-      <div class="note">Tên đăng nhập được tạo tự động từ họ tên và lớp.</div>
+      <div class="note">Thông tin được gửi đến giáo viên quản lí lớp và quản trị để duyệt.</div>
     </div>
   </form>
   </div>
@@ -369,7 +370,7 @@ body.ig-on .bgfx{display:none}
 <script>
 /* ======================== CẤU HÌNH ======================== */
 const API_URL = "__API_URL__";
-const APP_VER = "2.0";
+const APP_VER = "3.1";
 /* ========================================================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1136,14 +1137,22 @@ function regState() { const e = $("#regErr"); if (!REG) return;
   e.textContent = msg; e.classList.toggle("hide", !msg); $("#rgBtn").disabled = !!msg; }
 function loginTab(t) { document.querySelectorAll("#ltabs button").forEach(b => b.classList.toggle("on", b.dataset.lt === t));
   $("#loginForm").classList.toggle("hide", t !== "login"); $("#regForm").classList.toggle("hide", t !== "reg"); if (t === "reg") { if (!REG || REG.err) checkReg(); else regState(); } }
+const slugVN = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+let rgUTouched = false;
+function suggestU() { if (rgUTouched) return; const w = slugVN($("#rgN").value).split(/\s+/).filter(Boolean); if (!w.length) return;
+  $("#rgU").value = (w[w.length - 1] + w.slice(0, -1).map(x => x[0]).join("") + slugVN(($("#rgC") || {}).value || "").replace(/\s/g, "")).slice(0, 20); }
+document.addEventListener("input", e => { if (e.target.id === "rgU") { rgUTouched = true; e.target.value = e.target.value.toLowerCase().replace(/\s/g, ""); } if (e.target.id === "rgN" || e.target.id === "rgC") suggestU(); });
+document.addEventListener("change", e => { if (e.target.id === "rgC") suggestU(); });
 $("#ltabs").onclick = e => { const b = e.target.closest("button"); if (b) loginTab(b.dataset.lt); };
 $("#regForm").onsubmit = async e => { e.preventDefault();
   const v = id => $(id).value.trim(), err = m => { $("#regErr").textContent = m; $("#regErr").classList.remove("hide"); $("#regErr").scrollIntoView({ block: "center", behavior: "smooth" }); };
   $("#regErr").classList.add("hide");
-  const p = { name: v("#rgN"), dob: v("#rgD"), cls: v("#rgC").toUpperCase(), school: v("#rgS"), phone: v("#rgT").replace(/[\s.-]/g, ""), password: $("#rgP").value };
+  const p = { username: v("#rgU").toLowerCase(), name: v("#rgN"), dob: v("#rgD"), cls: v("#rgC").toUpperCase(), school: v("#rgS"), phone: v("#rgT").replace(/[\s.-]/g, ""), password: $("#rgP").value };
   if (p.name.split(/\s+/).length < 2) return err("Hãy nhập đầy đủ họ và tên.");
   if (!p.dob) return err("Hãy chọn ngày sinh.");
   if (!p.cls) return err("Hãy nhập/chọn lớp.");
+  if (!/^[a-z0-9._]{4,20}$/.test(p.username)) return err("Tên đăng nhập 4–20 kí tự, chỉ gồm chữ thường không dấu, số, dấu chấm hoặc gạch dưới.");
+  if (!p.school) return err("Hãy nhập tên trường.");
   if (!/^0\d{9,10}$/.test(p.phone)) return err("Số điện thoại chưa đúng (10–11 số, bắt đầu bằng 0).");
   if (p.password.length < 6) return err("Mật khẩu cần ít nhất 6 kí tự.");
   if (p.password !== $("#rgP2").value) return err("Hai mật khẩu chưa khớp.");
