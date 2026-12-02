@@ -8,22 +8,24 @@
  *  4. Triển khai → Tùy chọn triển khai mới → ⚙ Ứng dụng web:
  *       Thực thi với tư cách: Tôi · Người có quyền truy cập: Bất kỳ ai → Triển khai.
  *  5. Sao chép "URL ứng dụng web" (đuôi /exec) gửi cho Claude.
- * Bản 2 (tài liệu + tải đề lên): sau khi dán mã mới, chạy lại hàm "setup" một lần để cấp quyền Google Drive.
+ * Mỗi lần dán mã mới (bản 2, 3…): chạy lại hàm "setup" một lần (thêm cột/trang tính mới, cấp quyền Google Drive).
  * Lần sau chỉ sửa: Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai.
  */
 const ADMIN_USER = 'admin';
 const ADMIN_PASSWORD = 'doimatkhau123';   // ← ĐỔI mật khẩu quản trị trước khi chạy setup
-const SERVER_VERSION = 2;
+const SERVER_VERSION = 3;
 const SESSION_HOURS = 6;
 const TOTAL_ITEMS = 67;
 
 const SCHEMA = {
   Users:    ['username', 'name', 'cls', 'role', 'status', 'hash', 'salt', 'createdAt', 'lastLogin'],
-  Exams:    ['n', 'Tên đề', 'Chủ đề', 'Mở cho HS', 'Lớp được làm', 'Xem đáp án', 'Số lần làm tối đa', 'Thời gian (phút)', 'paper', 'key'],
+  Exams:    ['n', 'Tên đề', 'Chủ đề', 'Mở cho HS', 'Lớp được làm', 'Xem đáp án', 'Số lần làm tối đa', 'Thời gian (phút)', 'paper', 'key', 'Phí (đ)'],
   Attempts: ['id', 'username', 'n', 'start', 'end', 'status', 'answers', 'saved'],
   Results:  ['id', 'submittedAt', 'username', 'name', 'cls', 'n', 'title', 'correct', 'score', 'p1', 'p2', 'p3', 'p4',
              'durationSec', 'auto', 'leave', 'flags', 'wrong', 'answers', 'attemptId', 'device'],
-  Docs:     ['id', 'Tiêu đề', 'Mô tả', 'Loại', 'Đường dẫn', 'Lớp được xem', 'Ngày đăng', 'fileId']
+  Docs:     ['id', 'Tiêu đề', 'Mô tả', 'Loại', 'Đường dẫn', 'Lớp được xem', 'Ngày đăng', 'fileId'],
+  Messages: ['id', 'at', 'student', 'from', 'fromName', 'role', 'text', 'seenStaff', 'seenStudent'],
+  Payments: ['id', 'at', 'username', 'name', 'cls', 'n', 'amount', 'memo', 'status', 'by', 'doneAt']
 };
 const DOC_FOLDER = 'VSAT 2027 – Tài liệu';
 
@@ -45,7 +47,11 @@ const ACTIONS = {
   setUserStatus: setUserStatus_, deleteUser: deleteUser_, editUser: editUser_,
   updateExams: updateExams_, results: results_, deleteResult: deleteResult_, revokeAll: revokeAll_,
   examSource: examSource_, addExam: addExam_, deleteExam: deleteExam_,
-  listDocs: listDocs_, addDoc: addDoc_, deleteDoc: deleteDoc_
+  listDocs: listDocs_, addDoc: addDoc_, deleteDoc: deleteDoc_,
+  regInfo: regInfo_, register: register_, approve: approve_, addTeacher: addTeacher_, editTeacher: editTeacher_,
+  getSettings: getSettings_, saveSettings: saveSettings_, badges: badges_,
+  chatThreads: chatThreads_, chatGet: chatGet_, chatSend: chatSend_,
+  payInfo: payInfo_, payRequest: payRequest_, payments: payments_, paySet: paySet_, payGrant: payGrant_
 };
 function api(action, p, token) {
   try {
@@ -92,6 +98,8 @@ function setup() {
   }
   Object.keys(SCHEMA).forEach(n => {
     const sh = sh_(n);
+    const h = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);
+    SCHEMA[n].filter(k => h.indexOf(k) < 0).forEach(k => { const c = sh.getLastColumn() + 1; sh.getRange(1, c).setValue(k).setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff'); });
     sh.getRange(1, 1, 1, SCHEMA[n].length).setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff');
     sh.setFrozenRows(1);
   });
@@ -123,6 +131,7 @@ function login_(p) {
   if (!un || !pw) throw new Error('Hãy nhập tên đăng nhập và mật khẩu.');
   const u = rows_('Users').find(x => String(x.username).toLowerCase() === un);
   if (!u || hash_(pw, u.salt) !== u.hash) throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
+  if (u.status === 'pending') throw new Error('Tài khoản đang chờ giáo viên duyệt. Em hãy quay lại sau nhé.');
   if (u.status !== 'active') throw new Error('Tài khoản đang bị khoá. Hãy liên hệ giáo viên.');
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   CacheService.getScriptCache().put('t_' + token, JSON.stringify({ u: u.username, e: epoch_() }), SESSION_HOURS * 3600);
@@ -139,7 +148,16 @@ function currentUser_(token) {
   if (!u || u.status !== 'active') throw new Error('PHIEN_HET_HAN');
   return u;
 }
-function requireAdmin_(token) { const u = currentUser_(token); if (u.role !== 'admin') throw new Error('Chỉ giáo viên mới dùng được chức năng này.'); return u; }
+function clsList_(s) { return String(s || '').split(/[,;]/).map(x => x.trim().toUpperCase()).filter(Boolean); }
+// Giáo viên (admin: mọi lớp; teacher: các lớp được giao)
+function staff_(token) {
+  const u = currentUser_(token);
+  if (u.role === 'admin') { u.scope = null; return u; }
+  if (u.role === 'teacher') { u.scope = clsList_(u.cls); return u; }
+  throw new Error('Chỉ giáo viên mới dùng được chức năng này.');
+}
+function inScope_(u, cls) { return !u.scope || u.scope.indexOf(String(cls || '').toUpperCase()) >= 0; }
+function requireAdmin_(token) { const u = currentUser_(token); if (u.role !== 'admin') throw new Error('Chỉ tài khoản quản trị mới dùng được chức năng này.'); return u; }
 function me_(p, token) { return pub_(currentUser_(token)); }
 function logout_(p, token) { if (token) CacheService.getScriptCache().remove('t_' + token); return true; }
 function changePassword_(p, token) {
@@ -163,9 +181,9 @@ function cfg_(r) {
   const show = /^\s*ngay/i.test(String(r['Xem đáp án'])) ? 'ngay' : 'gv';
   return { n: Number(r.n), title: String(r['Tên đề']), vi: String(r['Chủ đề']), open,
     classes: !cls || /^tất cả|^all$/i.test(cls) ? [] : cls.split(/[,;]/).map(s => s.trim().toUpperCase()).filter(Boolean),
-    show, max: Number(r['Số lần làm tối đa']) || 0, minutes: Number(r['Thời gian (phút)']) || 60 };
+    show, max: Number(r['Số lần làm tối đa']) || 0, minutes: Number(r['Thời gian (phút)']) || 60, fee: Math.max(0, Number(r['Phí (đ)']) || 0) };
 }
-function canSee_(u, c) { return u.role === 'admin' || (c.open && (!c.classes.length || c.classes.indexOf(String(u.cls).toUpperCase()) >= 0)); }
+function canSee_(u, c) { return u.role === 'admin' || u.role === 'teacher' || (c.open && (!c.classes.length || c.classes.indexOf(String(u.cls).toUpperCase()) >= 0)); }
 function getExam_(n) {
   const r = examRows_().find(x => Number(x.n) === Number(n)); if (!r) throw new Error('Không tìm thấy đề ' + n + '.');
   return { r, c: cfg_(r) };
@@ -173,22 +191,26 @@ function getExam_(n) {
 function listExams_(p, token) {
   const u = currentUser_(token), res = rows_('Results').filter(x => x.username === u.username);
   const att = rows_('Attempts').filter(a => a.username === u.username && a.status === 'open');
+  const pays = rows_('Payments').filter(x => x.username === u.username);
   return examRows_().map(r => cfg_(r)).filter(c => canSee_(u, c)).map(c => {
     const mine = res.filter(x => Number(x.n) === c.n), a = att.find(x => Number(x.n) === c.n && new Date(x.end) > new Date());
     return { n: c.n, title: c.title, vi: c.vi, minutes: c.minutes, max: c.max, open: c.open, classes: c.classes, show: c.show,
       tries: mine.length, best: mine.length ? Math.max.apply(null, mine.map(x => Number(x.score))) : null,
-      last: mine.length ? mine[mine.length - 1].id : null, active: a ? { id: a.id, end: a.end } : null };
+      last: mine.length ? mine[mine.length - 1].id : null, active: a ? { id: a.id, end: a.end } : null,
+      fee: c.fee, pay: c.fee ? payState_(pays, c.n) : null };
   }).sort((a, b) => a.n - b.n);
 }
 function startExam_(p, token) {
   const u = currentUser_(token), E = getExam_(p.n), c = E.c;
   if (!canSee_(u, c)) throw new Error('Đề này chưa được mở cho lớp của em.');
+  if (u.role === 'student' && c.fee && !(payState_(rows_('Payments').filter(x => x.username === u.username), c.n) || {}).paid)
+    throw new Error('Đề này cần thanh toán phí trước khi làm. Bấm “Thanh toán” trên thẻ đề.');
   return withLock_(() => {
     const atts = rows_('Attempts').filter(a => a.username === u.username && Number(a.n) === c.n && a.status === 'open');
     let a = atts.find(x => new Date(x.end).getTime() + 120000 > Date.now());
     if (!a) {
       const tries = rows_('Results').filter(x => x.username === u.username && Number(x.n) === c.n).length;
-      if (u.role !== 'admin' && c.max && tries >= c.max) throw new Error('Em đã dùng hết ' + c.max + ' lượt làm đề này.');
+      if (u.role === 'student' && c.max && tries >= c.max) throw new Error('Em đã dùng hết ' + c.max + ' lượt làm đề này.');
       const st = new Date(), en = new Date(st.getTime() + c.minutes * 60000);
       a = { id: 'A' + st.getTime().toString(36) + Math.random().toString(36).slice(2, 6), username: u.username, n: c.n,
         start: st.toISOString(), end: en.toISOString(), status: 'open', answers: '{}', saved: st.toISOString() };
@@ -255,7 +277,7 @@ function submitExam_(p, token) {
 function resultOut_(r, u) {
   const E = getExam_(r.n);
   const out = { id: r.id, n: Number(r.n), title: r.title, correct: Number(r.correct), score: Number(r.score), submittedAt: r.submittedAt,
-    parts: [r.p1, r.p2, r.p3, r.p4], durationSec: Number(r.durationSec), auto: r.auto, canReview: u.role === 'admin' || E.c.show === 'ngay' };
+    parts: [r.p1, r.p2, r.p3, r.p4], durationSec: Number(r.durationSec), auto: r.auto, canReview: u.role !== 'student' || E.c.show === 'ngay' };
   return out;
 }
 function myResults_(p, token) {
@@ -265,21 +287,23 @@ function myResults_(p, token) {
 function review_(p, token) {
   const u = currentUser_(token);
   const r = rows_('Results').find(x => x.id === p.id); if (!r) throw new Error('Không tìm thấy bài làm.');
-  if (u.role !== 'admin' && r.username !== u.username) throw new Error('Em không xem được bài này.');
+  const staff = u.role === 'admin' || (u.role === 'teacher' && inScope_({ scope: clsList_(u.cls) }, r.cls));
+  if (!staff && r.username !== u.username) throw new Error('Em không xem được bài này.');
   const E = getExam_(r.n);
-  if (u.role !== 'admin' && E.c.show !== 'ngay') throw new Error('Giáo viên chưa mở đáp án đề này.');
+  if (!staff && E.c.show !== 'ngay') throw new Error('Giáo viên chưa mở đáp án đề này.');
   const ans = JSON.parse(r.answers || '{}'), key = JSON.parse(E.r.key);
   return { result: resultOut_(r, u), paper: JSON.parse(E.r.paper), key, answers: ans, marks: grade_(key, ans).marks, student: { name: r.name, cls: r.cls } };
 }
 
 /* ============================== ADMIN ================================= */
 function adminData_(p, token) {
-  requireAdmin_(token);
-  const users = rows_('Users').filter(u => u.role !== 'admin').map(u => ({ username: u.username, name: u.name, cls: u.cls, status: u.status, lastLogin: u.lastLogin, createdAt: u.createdAt }));
+  const me = staff_(token), all = rows_('Users');
+  const users = all.filter(u => u.role === 'student' && inScope_(me, u.cls)).map(u => ({ username: u.username, name: u.name, cls: u.cls, status: u.status, lastLogin: u.lastLogin, createdAt: u.createdAt }));
+  const teachers = me.role === 'admin' ? all.filter(u => u.role === 'teacher').map(u => ({ username: u.username, name: u.name, classes: clsList_(u.cls), status: u.status, lastLogin: u.lastLogin })) : [];
   const res = rows_('Results');
   const exams = examRows_().map(r => { const c = cfg_(r); const rr = res.filter(x => Number(x.n) === c.n);
     return Object.assign(c, { done: rr.length, avg: rr.length ? Math.round(rr.reduce((a, x) => a + Number(x.score), 0) / rr.length) : null }); });
-  return { users, exams, version: SERVER_VERSION };
+  return { users, teachers, exams, version: SERVER_VERSION, role: me.role, scope: me.scope };
 }
 function slug_(s) {
   return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
@@ -292,8 +316,9 @@ function makeUsername_(name, cls, taken) {
 }
 const pin_ = () => String(Math.floor(100000 + Math.random() * 900000));
 function addStudents_(p, token) {
-  requireAdmin_(token);
+  const me = staff_(token);
   const list = (p.rows || []).map(r => ({ name: String(r.name || '').trim().replace(/\s+/g, ' '), cls: String(r.cls || '').trim().toUpperCase() })).filter(r => r.name && r.cls);
+  const out = list.find(r => !inScope_(me, r.cls)); if (out) throw new Error('Thầy/cô chỉ tạo được tài khoản cho lớp mình quản lí (' + me.scope.join(', ') + ').');
   if (!list.length) throw new Error('Danh sách trống. Mỗi dòng: Họ và tên | Lớp');
   if (list.length > 300) throw new Error('Mỗi lần tối đa 300 học sinh.');
   return withLock_(() => {
@@ -308,32 +333,37 @@ function addStudents_(p, token) {
     return out;
   });
 }
-function findStudent_(username) {
+function findStudent_(username, me) {
   const u = rows_('Users').find(x => x.username === username); if (!u) throw new Error('Không tìm thấy tài khoản.');
-  if (u.role === 'admin') throw new Error('Không thao tác trên tài khoản quản trị ở đây.'); return u;
+  if (u.role === 'admin') throw new Error('Không thao tác trên tài khoản quản trị ở đây.');
+  if (me && u.role === 'teacher' && me.role !== 'admin') throw new Error('Chỉ quản trị mới sửa được tài khoản giáo viên.');
+  if (me && u.role === 'student' && !inScope_(me, u.cls)) throw new Error('Học sinh này không thuộc lớp thầy/cô quản lí.');
+  return u;
 }
 function resetPassword_(p, token) {
-  requireAdmin_(token); const u = findStudent_(p.username), pw = pin_(), salt = Utilities.getUuid();
+  const me = staff_(token); const u = findStudent_(p.username, me), pw = pin_(), salt = Utilities.getUuid();
   update_('Users', u._row, { hash: hash_(pw, salt), salt }); return { username: u.username, name: u.name, cls: u.cls, password: pw };
 }
 function resetClass_(p, token) {
-  requireAdmin_(token); const cls = String(p.cls || '').toUpperCase(); if (!cls) throw new Error('Hãy chọn lớp.');
-  return withLock_(() => rows_('Users').filter(u => u.role !== 'admin' && String(u.cls).toUpperCase() === cls).map(u => {
+  const me = staff_(token); const cls = String(p.cls || '').toUpperCase(); if (!cls) throw new Error('Hãy chọn lớp.');
+  if (!inScope_(me, cls)) throw new Error('Lớp này không thuộc thầy/cô quản lí.');
+  return withLock_(() => rows_('Users').filter(u => u.role === 'student' && u.status !== 'pending' && String(u.cls).toUpperCase() === cls).map(u => {
     const pw = pin_(), salt = Utilities.getUuid(); update_('Users', u._row, { hash: hash_(pw, salt), salt });
     return { username: u.username, name: u.name, cls: u.cls, password: pw }; }));
 }
 function setUserStatus_(p, token) {
-  requireAdmin_(token);
+  const me = staff_(token);
   const names = [].concat(p.usernames || p.username || []), st = p.status === 'locked' ? 'locked' : 'active';
-  return withLock_(() => { let k = 0; rows_('Users').forEach(u => { if (u.role !== 'admin' && names.indexOf(u.username) >= 0) { update_('Users', u._row, { status: st }); k++; } }); return k; });
+  return withLock_(() => { let k = 0; rows_('Users').forEach(u => { if (names.indexOf(u.username) >= 0 && ((u.role === 'student' && inScope_(me, u.cls)) || (u.role === 'teacher' && me.role === 'admin'))) { update_('Users', u._row, { status: st }); k++; } }); return k; });
 }
 function editUser_(p, token) {
-  requireAdmin_(token); const u = findStudent_(p.username);
-  update_('Users', u._row, { name: String(p.name || u.name).trim(), cls: String(p.cls || u.cls).trim().toUpperCase() }); return true;
+  const me = staff_(token); const u = findStudent_(p.username, me), cls = String(p.cls || u.cls).trim().toUpperCase();
+  if (!inScope_(me, cls)) throw new Error('Lớp mới không thuộc thầy/cô quản lí.');
+  update_('Users', u._row, { name: String(p.name || u.name).trim(), cls }); return true;
 }
 function deleteUser_(p, token) {
-  requireAdmin_(token);
-  return withLock_(() => { const u = findStudent_(p.username); sh_('Users').deleteRow(u._row);
+  const me = staff_(token);
+  return withLock_(() => { const u = findStudent_(p.username, me); sh_('Users').deleteRow(u._row);
     if (p.withResults) { const rr = rows_('Results').filter(x => x.username === u.username).map(x => x._row).sort((a, b) => b - a); rr.forEach(r => sh_('Results').deleteRow(r)); }
     return true; });
 }
@@ -347,12 +377,13 @@ function updateExams_(p, token) {
       if ('show' in f) o['Xem đáp án'] = f.show === 'ngay' ? 'Ngay sau khi nộp' : 'Giáo viên mở sau';
       if ('max' in f) o['Số lần làm tối đa'] = Number(f.max) || 0;
       if ('minutes' in f) o['Thời gian (phút)'] = Math.max(5, Number(f.minutes) || 60);
+      if ('fee' in f) o['Phí (đ)'] = Math.max(0, Math.round(Number(f.fee) || 0));
       update_('Exams', r._row, o); k++; });
     return k; });
 }
 function results_(p, token) {
-  requireAdmin_(token);
-  return rows_('Results').filter(r => (!p.cls || String(r.cls).toUpperCase() === String(p.cls).toUpperCase()) && (!p.n || Number(r.n) === Number(p.n)))
+  const me = staff_(token);
+  return rows_('Results').filter(r => inScope_(me, r.cls) && (!p.cls || String(r.cls).toUpperCase() === String(p.cls).toUpperCase()) && (!p.n || Number(r.n) === Number(p.n)))
     .map(r => ({ id: r.id, submittedAt: r.submittedAt, username: r.username, name: r.name, cls: r.cls, n: Number(r.n), title: r.title,
       correct: Number(r.correct), score: Number(r.score), parts: [r.p1, r.p2, r.p3, r.p4], durationSec: Number(r.durationSec),
       auto: r.auto, leave: Number(r.leave) || 0, flags: r.flags, wrong: r.wrong })).reverse();
@@ -426,7 +457,7 @@ function docOut_(r) {
 function listDocs_(p, token) {
   const u = currentUser_(token);
   return rows_('Docs').filter(r => r.id).map(docOut_)
-    .filter(d => u.role === 'admin' || !d.classes.length || d.classes.indexOf(String(u.cls).toUpperCase()) >= 0).reverse();
+    .filter(d => u.role !== 'student' || !d.classes.length || d.classes.indexOf(String(u.cls).toUpperCase()) >= 0).reverse();
 }
 function addDoc_(p, token) {
   requireAdmin_(token);
@@ -454,4 +485,145 @@ function deleteDoc_(p, token) {
   return withLock_(() => { const r = rows_('Docs').find(x => x.id === p.id); if (!r) throw new Error('Không tìm thấy tài liệu.');
     if (r.fileId) { try { DriveApp.getFileById(r.fileId).setTrashed(true); } catch (e) {} }
     sh_('Docs').deleteRow(r._row); return true; });
+}
+
+/* ================= BẢN 3: ĐĂNG KÝ · DUYỆT · GIÁO VIÊN LỚP ================= */
+function prop_(k, d) { const v = PropertiesService.getScriptProperties().getProperty(k); return v === null ? d : v; }
+function regInfo_() { return { open: prop_('REG_OPEN', '0') === '1', classes: clsList_(prop_('REG_CLASSES', '')) }; }
+function register_(p) {
+  const R = regInfo_(); if (!R.open) throw new Error('Hiện giáo viên chưa mở đăng ký. Em hãy nhờ giáo viên cấp tài khoản.');
+  const name = String(p.name || '').trim().replace(/\s+/g, ' '), cls = String(p.cls || '').trim().toUpperCase(), pw = String(p.password || '');
+  if (name.length < 4 || name.split(' ').length < 2) throw new Error('Hãy nhập đầy đủ họ và tên.');
+  if (!/^[0-9A-Z]{2,8}$/.test(cls)) throw new Error('Lớp không hợp lệ (vd: 12A1).');
+  if (R.classes.length && R.classes.indexOf(cls) < 0) throw new Error('Lớp ' + cls + ' chưa được mở đăng ký.');
+  if (pw.length < 6) throw new Error('Mật khẩu cần ít nhất 6 kí tự.');
+  return withLock_(() => {
+    const all = rows_('Users');
+    if (all.filter(u => u.status === 'pending').length >= 300) throw new Error('Đang có quá nhiều tài khoản chờ duyệt. Em hãy thử lại sau.');
+    if (all.some(u => slug_(u.name) === slug_(name) && String(u.cls).toUpperCase() === cls)) throw new Error('Lớp ' + cls + ' đã có tài khoản tên “' + name + '”. Nếu quên mật khẩu, em hãy nhờ giáo viên cấp lại.');
+    const taken = {}; all.forEach(u => taken[String(u.username).toLowerCase()] = 1);
+    const un = makeUsername_(name, cls, taken), salt = Utilities.getUuid();
+    append_('Users', { username: un, name, cls, role: 'student', status: 'pending', hash: hash_(pw, salt), salt, createdAt: now_(), lastLogin: '' });
+    return { username: un, name, cls };
+  });
+}
+function approve_(p, token) {
+  const me = staff_(token), names = [].concat(p.usernames || []), ok = p.approve !== false;
+  return withLock_(() => {
+    const L = rows_('Users').filter(u => u.status === 'pending' && u.role === 'student' && names.indexOf(u.username) >= 0 && inScope_(me, u.cls));
+    if (ok) L.forEach(u => update_('Users', u._row, { status: 'active' }));
+    else L.map(u => u._row).sort((a, b) => b - a).forEach(r => sh_('Users').deleteRow(r));
+    return L.length;
+  });
+}
+function addTeacher_(p, token) {
+  requireAdmin_(token);
+  const name = String(p.name || '').trim().replace(/\s+/g, ' '), classes = clsList_([].concat(p.classes || []).join(','));
+  if (!name) throw new Error('Hãy nhập họ tên giáo viên.'); if (!classes.length) throw new Error('Hãy nhập ít nhất một lớp quản lí.');
+  return withLock_(() => {
+    const taken = {}; rows_('Users').forEach(u => taken[String(u.username).toLowerCase()] = 1);
+    const un = makeUsername_(name, 'gv', taken), pw = pin_(), salt = Utilities.getUuid();
+    append_('Users', { username: un, name, cls: classes.join(', '), role: 'teacher', status: 'active', hash: hash_(pw, salt), salt, createdAt: now_(), lastLogin: '' });
+    return { username: un, name, cls: classes.join(', '), password: pw };
+  });
+}
+function editTeacher_(p, token) {
+  requireAdmin_(token);
+  const u = rows_('Users').find(x => x.username === p.username && x.role === 'teacher'); if (!u) throw new Error('Không tìm thấy giáo viên.');
+  const classes = clsList_([].concat(p.classes || []).join(',')); if (!classes.length) throw new Error('Hãy nhập ít nhất một lớp.');
+  update_('Users', u._row, { name: String(p.name || u.name).trim(), cls: classes.join(', ') }); return true;
+}
+function getSettings_(p, token) {
+  requireAdmin_(token);
+  return { regOpen: prop_('REG_OPEN', '0') === '1', regClasses: prop_('REG_CLASSES', ''), payQr: prop_('PAY_QR', ''), payName: prop_('PAY_NAME', ''), payNote: prop_('PAY_NOTE', '') };
+}
+function saveSettings_(p, token) {
+  requireAdmin_(token); const pr = PropertiesService.getScriptProperties();
+  if ('regOpen' in p) pr.setProperty('REG_OPEN', p.regOpen ? '1' : '0');
+  if ('regClasses' in p) pr.setProperty('REG_CLASSES', clsList_(p.regClasses).join(', '));
+  if ('payQr' in p) { const q = String(p.payQr || '').trim(); if (q && !/^000201/.test(q)) throw new Error('Mã QR không phải mã chuyển khoản ngân hàng (VietQR).'); pr.setProperty('PAY_QR', q); }
+  if ('payName' in p) pr.setProperty('PAY_NAME', String(p.payName || '').trim().slice(0, 60));
+  if ('payNote' in p) pr.setProperty('PAY_NOTE', String(p.payNote || '').trim().slice(0, 300));
+  return getSettings_(p, token);
+}
+
+/* ============================== TIN NHẮN ============================== */
+function msgOut_(m, me) { return { id: m.id, at: m.at, from: m.from, fromName: m.fromName, role: m.role, text: m.text, mine: m.from === me.username }; }
+function chatThreads_(p, token) {
+  const me = staff_(token), users = {}; rows_('Users').forEach(u => users[u.username] = u);
+  const T = {};
+  rows_('Messages').forEach(m => { const st = users[m.student]; if (!st || !inScope_(me, st.cls)) return;
+    const t = T[m.student] = T[m.student] || { student: m.student, name: st.name, cls: st.cls, unread: 0, n: 0 };
+    t.n++; t.last = String(m.text).slice(0, 80); t.lastAt = m.at; t.lastRole = m.role;
+    if (m.role === 'student' && !m.seenStaff) t.unread++; });
+  return Object.keys(T).map(k => T[k]).sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
+}
+function thread_(p, token) {
+  const u = currentUser_(token);
+  if (u.role === 'student') return { u, student: u.username, staff: false };
+  const me = staff_(token), st = rows_('Users').find(x => x.username === p.student && x.role === 'student');
+  if (!st || !inScope_(me, st.cls)) throw new Error('Không tìm thấy học sinh.');
+  return { u: me, student: st.username, staff: true, st };
+}
+function chatGet_(p, token) {
+  const T = thread_(p, token), L = rows_('Messages').filter(m => m.student === T.student);
+  const col = T.staff ? 'seenStaff' : 'seenStudent';
+  const unseen = L.filter(m => (T.staff ? m.role === 'student' : m.role !== 'student') && !m[col]);
+  if (unseen.length) withLock_(() => unseen.forEach(m => update_('Messages', m._row, { [col]: now_() })));
+  return { messages: L.slice(-200).map(m => msgOut_(m, T.u)), student: T.st ? { username: T.st.username, name: T.st.name, cls: T.st.cls } : null };
+}
+function chatSend_(p, token) {
+  const T = thread_(p, token), text = String(p.text || '').trim().slice(0, 1000);
+  if (!text) throw new Error('Tin nhắn trống.');
+  if (!T.staff) { const since = Date.now() - 10 * 60000;
+    if (rows_('Messages').filter(m => m.from === T.u.username && new Date(m.at).getTime() > since).length >= 15) throw new Error('Em gửi nhiều quá, hãy chờ vài phút rồi gửi tiếp.'); }
+  const m = { id: 'M' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: now_(), student: T.student, from: T.u.username, fromName: T.u.name,
+    role: T.u.role, text, seenStaff: T.staff ? now_() : '', seenStudent: T.staff ? '' : now_() };
+  append_('Messages', m); return msgOut_(m, T.u);
+}
+function badges_(p, token) {
+  const u = currentUser_(token);
+  if (u.role === 'student') return { chat: rows_('Messages').filter(m => m.student === u.username && m.role !== 'student' && !m.seenStudent).length };
+  const me = staff_(token), users = {}; rows_('Users').forEach(x => users[x.username] = x);
+  return {
+    chat: rows_('Messages').filter(m => m.role === 'student' && !m.seenStaff && users[m.student] && inScope_(me, users[m.student].cls)).length,
+    pending: Object.keys(users).filter(k => users[k].status === 'pending' && users[k].role === 'student' && inScope_(me, users[k].cls)).length,
+    pay: rows_('Payments').filter(x => x.status === 'cho' && inScope_(me, x.cls)).length
+  };
+}
+
+/* ============================== THANH TOÁN ============================== */
+function payState_(pays, n) {
+  const L = pays.filter(x => Number(x.n) === Number(n)); if (!L.length) return null;
+  if (L.some(x => x.status === 'da')) return { paid: true, status: 'da' };
+  const last = L[L.length - 1]; return { paid: false, status: last.status, memo: last.memo, amount: Number(last.amount), id: last.id };
+}
+function payInfo_(p, token) { currentUser_(token); return { qr: prop_('PAY_QR', ''), name: prop_('PAY_NAME', ''), note: prop_('PAY_NOTE', '') }; }
+function payMemo_(n, un) { return ('VSAT' + n + ' ' + String(un).toUpperCase()).replace(/[^A-Z0-9 ]/g, '').slice(0, 25); }
+function payRequest_(p, token) {
+  const u = currentUser_(token); if (u.role !== 'student') throw new Error('Chỉ học sinh mới cần thanh toán.');
+  const E = getExam_(p.n); if (!canSee_(u, E.c)) throw new Error('Đề này chưa được mở cho lớp của em.');
+  if (!E.c.fee) throw new Error('Đề này miễn phí.');
+  return withLock_(() => {
+    const st = payState_(rows_('Payments').filter(x => x.username === u.username), E.c.n);
+    if (st && (st.paid || st.status === 'cho')) return st;
+    const r = { id: 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: now_(), username: u.username, name: u.name, cls: u.cls,
+      n: E.c.n, amount: E.c.fee, memo: payMemo_(E.c.n, u.username), status: 'cho', by: '', doneAt: '' };
+    append_('Payments', r); return { paid: false, status: 'cho', memo: r.memo, amount: r.amount, id: r.id };
+  });
+}
+function payments_(p, token) {
+  const me = staff_(token);
+  return rows_('Payments').filter(x => inScope_(me, x.cls) && (!p.status || x.status === p.status)).map(x => ({ id: x.id, at: x.at, username: x.username, name: x.name, cls: x.cls,
+    n: Number(x.n), amount: Number(x.amount), memo: x.memo, status: x.status, by: x.by, doneAt: x.doneAt })).reverse();
+}
+function paySet_(p, token) {
+  const me = staff_(token), ids = [].concat(p.ids || []), st = p.status === 'da' ? 'da' : p.status === 'tuchoi' ? 'tuchoi' : 'cho';
+  return withLock_(() => { let k = 0; rows_('Payments').forEach(x => { if (ids.indexOf(x.id) >= 0 && inScope_(me, x.cls)) { update_('Payments', x._row, { status: st, by: me.username, doneAt: now_() }); k++; } }); return k; });
+}
+function payGrant_(p, token) {
+  const me = staff_(token), st = findStudent_(p.username, me), E = getExam_(p.n);
+  append_('Payments', { id: 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: now_(), username: st.username, name: st.name, cls: st.cls,
+    n: E.c.n, amount: 0, memo: 'Miễn phí', status: 'da', by: me.username, doneAt: now_() });
+  return true;
 }

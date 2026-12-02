@@ -108,6 +108,41 @@ body{background:transparent}
 .bgfx .w{position:absolute;bottom:-60px;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;white-space:nowrap;color:var(--c,#1d3fa8);opacity:0;animation:rise var(--d,26s) linear infinite;animation-delay:var(--l,0s)}
 @keyframes rise{0%{transform:translateY(0) rotate(var(--r,-8deg));opacity:0}10%{opacity:var(--o,.18)}85%{opacity:var(--o,.18)}100%{transform:translateY(-115vh) rotate(calc(var(--r,-8deg) * -1));opacity:0}}
 body.ig-on .bgfx{display:none}
+/* ---- bản 3: huy hiệu, chat, thanh toán ---- */
+.bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;margin-left:6px;line-height:1}
+.bdg:empty,.bdg[data-n="0"]{display:none}
+.reglink{display:block;margin-top:12px;text-align:center;font-weight:700;color:var(--green2);font-size:15px}
+.reglink b{color:var(--red)}
+.chat{background:#fff;border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;flex-direction:column;height:min(70vh,640px);overflow:hidden}
+.chat .ch{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#f3f7ff,#fff)}
+.chat .ch b{font-size:15.5px}.chat .ch small{display:block;color:var(--muted);font-size:12.5px}
+.chat .cm{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(rgba(29,63,168,.06) 1px,transparent 1.2px) 0 0/18px 18px}
+.bub{max-width:80%;padding:9px 12px;border-radius:16px 16px 16px 4px;background:#eef3ff;color:var(--ink);font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;align-self:flex-start}
+.bub.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#2557d6,#1d3fa8);color:#fff}
+.bub small{display:block;font-size:11px;opacity:.7;margin-top:3px}
+.chat .ci{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+.chat .ci textarea{flex:1;resize:none;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}
+.chat .ci .btn{flex:none}
+.cwrap{display:grid;grid-template-columns:300px 1fr;gap:12px}
+.tlist{background:#fff;border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:auto;max-height:min(70vh,640px)}
+.tlist button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line);background:#fff}
+.tlist button.on{background:#eaf0ff}
+.tlist .av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#2f6bff,#1d3fa8)}
+.tlist .tx{flex:1;min-width:0}.tlist .tx b{display:block;font-size:14.5px}.tlist .tx small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.cwrap{grid-template-columns:1fr}.cwrap.sel .tlist{display:none}.cwrap:not(.sel) .chat{display:none}}
+.payq{display:grid;justify-items:center;gap:8px;text-align:center}
+.payq .qr{background:#fff;padding:10px;border-radius:16px;border:2px solid #1d3fa8;box-shadow:0 8px 22px rgba(29,63,168,.18);line-height:0}
+.payq .qr svg,.payq .qr img{width:220px;height:220px}
+.payq .amt{font-family:"Baloo 2",system-ui,sans-serif;font-size:28px;font-weight:800;color:var(--red);line-height:1}
+.payq .kv{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;text-align:left;font-size:14px;background:#f6f9ff;border-radius:12px;padding:10px 12px}
+.payq .kv span{color:var(--muted)}.payq .kv b{word-break:break-all}
+.pill.fee{background:#fff;color:var(--red)}
+#homeSeg{display:flex;overflow-x:auto;scrollbar-width:none}#homeSeg button{flex:1 0 auto;white-space:nowrap;padding:8px 12px}
+@media (min-width:761px){.chat .ch [data-act=backThreads]{display:none}}
+.field select{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.pendrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.pendrow .t{flex:1;min-width:180px}.pendrow small{display:block;color:var(--muted)}
+.setrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){.bgfx *{animation:none!important}.bgfx .w{opacity:.12;bottom:auto;top:var(--t,30%)}}
 .banner{background:url(data:image/jpeg;base64,__BANNER__) center/cover no-repeat}
 .grad{background:linear-gradient(90deg,#1d3fa8,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -164,7 +199,6 @@ body.ig-on .bgfx{display:none}
 .ecard:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(29,63,168,.14)}
 .ecard .top{background:linear-gradient(120deg,#1d3fa8,#2f6bff);padding:12px 14px;align-items:center;position:relative}
 .ecard .top:after{content:"";position:absolute;right:-22px;top:-30px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.1)}
-.ecard .top:before{content:"";position:absolute;right:46px;bottom:-26px;width:44px;height:44px;border-radius:50%;background:#ffc928;opacity:.95}
 .ecard .top{overflow:hidden}
 .ecard .num{color:#fff;font-family:"Baloo 2",system-ui,sans-serif;font-size:30px;font-weight:800;display:flex;align-items:baseline;gap:6px}
 .ecard .num small{font-size:12px;letter-spacing:.12em;opacity:.85;font-family:"Be Vietnam Pro",sans-serif;font-weight:700}
@@ -218,6 +252,7 @@ body.ig-on .bgfx{display:none}
     <div class="field"><label for="lgU">Tên đăng nhập</label><input id="lgU" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd: annv12a1" required></div>
     <div class="field"><label for="lgP">Mật khẩu</label><div class="pwwrap"><input id="lgP" type="password" autocomplete="current-password" placeholder="••••••" required><button type="button" id="lgShow">Hiện</button></div></div>
     <button class="btn pri" type="submit" id="lgBtn">Đăng nhập</button>
+    <a href="#" class="reglink hide" id="regLink" data-act="openReg">Chưa có tài khoản? <b>Đăng ký ngay</b></a>
     <div class="note">Quên mật khẩu? Hãy nhờ giáo viên cấp lại.</div>
   </form>
   </div>
@@ -237,7 +272,7 @@ body.ig-on .bgfx{display:none}
       <div class="stat s2"><b id="sBest">–</b><span>cao nhất /150</span></div>
       <div class="stat s3"><b id="sAvg">–</b><span>trung bình</span></div>
     </div>
-    <div class="seg2" id="homeSeg"><button class="on" data-v="exams">📝 Đề được giao</button><button data-v="results">🏆 Kết quả</button><button data-v="docs">📁 Tài liệu</button></div>
+    <div class="seg2" id="homeSeg"><button class="on" data-v="exams">📝 Đề</button><button data-v="results">🏆 Kết quả</button><button data-v="docs">📁 Tài liệu</button><button data-v="chat">💬 Hỏi GV<span class="bdg" id="bdgS"></span></button></div>
     <div id="homeBody"></div>
   </div>
 </section>
@@ -250,7 +285,7 @@ body.ig-on .bgfx{display:none}
     <button class="ab" data-act="logout">Thoát</button>
   </div></div></div>
   <div class="wrap wd">
-    <div class="atabs" id="atabs"><button class="on" data-v="exams">📚 Đề thi</button><button data-v="students">👥 Học sinh</button><button data-v="results">📊 Kết quả</button><button data-v="docs">📁 Tài liệu</button></div>
+    <div class="atabs" id="atabs"></div>
     <div id="adminBody"></div>
   </div>
 </section>
@@ -305,6 +340,7 @@ body.ig-on .bgfx{display:none}
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
 
+<script>/* qrcode-generator (MIT) – Kazuhiko Arase */__QRLIB__</script>
 <script>
 /* ======================== CẤU HÌNH ======================== */
 const API_URL = "__API_URL__";
@@ -340,7 +376,7 @@ async function call(action, payload) {
   }
   return r.data;
 }
-function sessionOut() { TOKEN = null; ME = null; LS.del("vsat2_token"); stopTimer(); showScreen("login"); }
+function sessionOut() { clearInterval(badgeT); stopChatPoll(); CHAT = { student: null, msgs: [], threads: [], timer: null, info: null }; PAYINFO = null; TOKEN = null; ME = null; LS.del("vsat2_token"); stopTimer(); showScreen("login"); }
 let busyN = 0;
 async function busy(fn, msg) { busyN++; document.body.style.cursor = "progress"; try { return await fn(); } catch (e) { toast(e.message); throw e; } finally { if (!--busyN) document.body.style.cursor = ""; } }
 
@@ -357,13 +393,18 @@ $("#loginForm").onsubmit = async e => {
   } catch (err) { $("#loginErr").textContent = err.message; $("#loginErr").classList.remove("hide"); }
   finally { $("#lgBtn").disabled = false; $("#lgBtn").textContent = "Đăng nhập"; }
 };
-function enter() { if (ME.role === "admin") { $("#aName").textContent = ME.name + " · " + ME.username; showScreen("admin"); loadAdmin(); } else { $("#hName").textContent = `${ME.name} · Lớp ${ME.cls}`; $("#hHello").textContent = `Chào ${lastName(ME.name)} 👋`; showScreen("home"); loadHome(); } }
+const isStaff = () => ME && (ME.role === "admin" || ME.role === "teacher");
+const TABS = { admin: [["exams", "📚 Đề thi"], ["students", "👥 Học sinh", "pending"], ["teachers", "🧑‍🏫 Giáo viên"], ["results", "📊 Kết quả"], ["pay", "💳 Thanh toán", "pay"], ["chat", "💬 Tin nhắn", "chat"], ["docs", "📁 Tài liệu"], ["settings", "⚙️ Cài đặt"]],
+  teacher: [["students", "👥 Học sinh", "pending"], ["results", "📊 Kết quả"], ["pay", "💳 Thanh toán", "pay"], ["chat", "💬 Tin nhắn", "chat"]] };
+function drawTabs() { const L = TABS[ME.role] || []; if (!L.some(t => t[0] === aTab)) aTab = L[0][0];
+  $("#atabs").innerHTML = L.map(([v, t, b]) => `<button class="${v === aTab ? "on" : ""}" data-v="${v}">${t}${b ? `<span class="bdg" data-b="${b}"></span>` : ""}</button>`).join(""); }
+function enter() { startBadges(); if (isStaff()) { $("#aName").textContent = ME.name + " · " + (ME.role === "teacher" ? "GV lớp " + ME.cls : ME.username); $("#admin .brand b").textContent = ME.role === "teacher" ? "Giáo viên · Luyện đề VSAT 2027" : "Quản trị · Luyện đề VSAT 2027"; drawTabs(); showScreen("admin"); loadAdmin(); } else { $("#hName").textContent = `${ME.name} · Lớp ${ME.cls}`; $("#hHello").textContent = `Chào ${lastName(ME.name)} 👋`; showScreen("home"); loadHome(); } }
 
 /* ---------------- trang chủ học sinh ---------------- */
 let homeTab = "exams";
-$("#homeSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; homeTab = b.dataset.v; $("#homeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderHome(); if (homeTab === "docs") loadDocs(); };
+$("#homeSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; homeTab = b.dataset.v; $("#homeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderHome(); if (homeTab === "docs") loadDocs(); if (homeTab === "chat") openChat(); else stopChatPoll(); };
 let DOCS = null;
-async function loadDocs() { try { DOCS = await call("listDocs"); } catch (e) { DOCS = DOCS || []; } if ((ME.role === "admin" && aTab === "docs") || (ME.role !== "admin" && homeTab === "docs")) ME.role === "admin" ? renderAdmin() : renderHome(); }
+async function loadDocs() { try { DOCS = await call("listDocs"); } catch (e) { DOCS = DOCS || []; } if ((isStaff() && aTab === "docs") || (!isStaff() && homeTab === "docs")) isStaff() ? renderAdmin() : renderHome(); }
 const DICON = { pdf: ["pdf", "PDF"], doc: ["doc", "W"], ppt: ["ppt", "P"], xls: ["xls", "X"], img: ["img", "🖼"], aud: ["aud", "🎧"], vid: ["pdf", "▶"], link: ["link", "🔗"], file: ["doc", "📄"] };
 function docCard(d, admin) { const [c, t] = DICON[d.type] || DICON.file;
   return `<${admin ? "div" : `a href="${esc(d.url)}" target="_blank" rel="noopener"`} class="dcard"><span class="dicon ${c}">${t}</span><span style="flex:1;min-width:0"><b>${esc(d.title)}</b>${d.desc ? `<p>${esc(d.desc)}</p>` : ""}
@@ -385,11 +426,16 @@ function renderHome() {
     $("#homeBody").innerHTML = `<div class="grid">${EXLIST.map(x => {
       const left = x.max ? Math.max(0, x.max - x.tries) : null;
       const pill = x.active ? `<span class="pill gold">Đang làm</span>` : x.tries ? `<span class="pill ok">${x.best}/150</span>` : `<span class="pill">Chưa làm</span>`;
-      const can = x.active || left === null || left > 0;
-      return `<div class="ecard"><div class="top"><span class="num"><small>ĐỀ</small>${x.n}</span>${pill}</div><span class="en">${esc(x.title.replace(/^Đề \d+ · /, ""))}</span><span class="vi">${esc(x.vi)}</span>
+      const can = x.active || left === null || left > 0, needPay = x.fee && !(x.pay && x.pay.paid);
+      const payBtn = !needPay ? "" : x.pay && x.pay.status === "cho" ? `<button class="btn gold" data-act="pay" data-n="${x.n}">⏳ Chờ GV xác nhận</button>` : `<button class="btn red" data-act="pay" data-n="${x.n}">💳 Thanh toán ${fmtVND(x.fee)}</button>`;
+      return `<div class="ecard"><div class="top"><span class="num"><small>ĐỀ</small>${x.n}</span>${needPay ? `<span class="pill fee">${fmtVND(x.fee)}</span>` : pill}</div><span class="en">${esc(x.title.replace(/^Đề \d+ · /, ""))}</span><span class="vi">${esc(x.vi)}</span>
         <div class="meta"><span>⏱ ${x.minutes} phút</span><span>Lượt: ${x.tries}${x.max ? "/" + x.max : ""}</span></div>
-        <div class="act">${can ? `<button class="btn ${x.active ? "gold" : "pri"}" data-act="start" data-n="${x.n}">${x.active ? "Làm tiếp" : x.tries ? "Làm lại" : "Bắt đầu"}</button>` : `<button class="btn ghost" disabled>Hết lượt</button>`}
+        ${x.pay && x.pay.status === "tuchoi" && needPay ? `<div class="meta" style="color:var(--red)">Lần chuyển trước chưa được xác nhận – em kiểm tra lại hoặc nhắn GV.</div>` : ""}
+        <div class="act">${needPay ? payBtn : can ? `<button class="btn ${x.active ? "gold" : "pri"}" data-act="start" data-n="${x.n}">${x.active ? "Làm tiếp" : x.tries ? "Làm lại" : "Bắt đầu"}</button>` : `<button class="btn ghost" disabled>Hết lượt</button>`}
         ${x.last ? `<button class="btn line" data-act="seeLast" data-n="${x.n}">Kết quả</button>` : ""}</div></div>`; }).join("")}</div>`;
+  } else if (homeTab === "chat") {
+    $("#homeBody").innerHTML = chatBox(null);
+    renderChat();
   } else if (homeTab === "docs") {
     if (!DOCS) { $("#homeBody").innerHTML = `<div class="empty-box">Đang tải tài liệu…</div>`; return; }
     $("#homeBody").innerHTML = DOCS.length ? `<div class="dgrid">${DOCS.map(d => docCard(d)).join("")}</div>` : `<div class="empty-box">Chưa có tài liệu nào.<br>Khi giáo viên đăng tài liệu, tài liệu sẽ hiện ở đây.</div>`;
@@ -416,7 +462,7 @@ async function startExam(n) {
 }
 function openExamUI() {
   $("#exTitle").textContent = `Đề ${PAPER.n} · ${PAPER.en}`;
-  $("#exSub").textContent = review ? (ME.role === "admin" && ST.student ? `${ST.student.name} · ${ST.student.cls}` : "Xem đáp án & lời giải") : PAPER.vi;
+  $("#exSub").textContent = review ? (isStaff() && ST.student ? `${ST.student.name} · ${ST.student.cls}` : "Xem đáp án & lời giải") : PAPER.vi;
   $("#timer").classList.toggle("hide", review);
   $("#exam").classList.toggle("review", review);
   $("#btnSubmit2").classList.toggle("hide", review);
@@ -553,7 +599,7 @@ $("#btnBack").onclick = () => {
   if (review) return leaveReview();
   ask("Thoát ra ngoài?", "Bài làm được lưu lại, nhưng <b>đồng hồ vẫn tiếp tục chạy</b>. Em có thể quay lại bằng nút “Làm tiếp”.", [["Ở lại", "ghost"], ["Thoát", "pri", async () => { stopTimer(); await pushProgress(true); showScreen("home"); loadHome(); }]]);
 };
-function leaveReview() { if (ME.role === "admin") { showScreen("admin"); } else { showScreen("home"); loadHome(); } }
+function leaveReview() { if (isStaff()) { showScreen("admin"); } else { showScreen("home"); loadHome(); } }
 $("#btnNav").onclick = () => {
   $("#navGrid").innerHTML = Array.from({ length: 25 }, (_, i) => `<button class="${qMark(i+1)}" data-q="${i+1}">${i+1}</button>`).join("");
   $("#navLegend").innerHTML = review ? `<span><i style="background:var(--green)"></i>Đúng hết</span><span><i style="background:var(--gold2);border:1.5px solid var(--gold)"></i>Đúng một phần</span><span><i style="background:var(--cream)"></i>Sai hết</span>`
@@ -642,13 +688,14 @@ addEventListener("resize", () => { if (!$("#exam").classList.contains("hide")) a
 
 /* ======================== QUẢN TRỊ ======================== */
 let aTab = "exams", aSel = new Set(), stFilter = { cls: "", q: "" }, rsFilter = { cls: "", n: "" };
-$("#atabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; aTab = b.dataset.v; $("#atabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderAdmin(); if (aTab === "results") loadResults(); if (aTab === "docs") loadDocs(); };
+$("#atabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; aTab = b.dataset.v; $("#atabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); stopChatPoll(); renderAdmin(); tabLoad(); };
+function tabLoad() { if (aTab === "results") loadResults(); if (aTab === "docs") loadDocs(); if (aTab === "pay") loadPays(); if (aTab === "chat") loadThreads(); if (aTab === "settings") loadSettings(); }
 async function loadAdmin() {
   $("#adminBody").innerHTML = `<div class="empty-box">Đang tải…</div>`;
   try { ADM = await call("adminData"); } catch (e) { $("#adminBody").innerHTML = `<div class="empty-box">${esc(e.message)}</div>`; return; }
-  renderAdmin(); if (aTab === "results") loadResults(); if (aTab === "docs") loadDocs();
+  renderAdmin(); tabLoad();
 }
-const classes = () => [...new Set(ADM.users.map(u => String(u.cls).toUpperCase()))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
+const classes = () => [...new Set(ADM.users.map(u => String(u.cls).toUpperCase()).concat(ADM.scope || []))].sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
 let UP = { open: false, text: "", res: null }, DUP = { mode: "file", file: null };
 function upPreview() {
   const r = UP.res; if (!r) return "";
@@ -664,7 +711,11 @@ function upPreview() {
 }
 function renderAdmin() {
   if (!ADM) return;
-  const vb = (ADM.version || 1) < 2 ? `<div class="verbar">⚠ Máy chủ Apps Script đang là <b>bản cũ</b> nên chưa dùng được <b>Tài liệu</b> và <b>Thêm đề mới</b>. Thầy/cô hãy dán mã Code.gs mới, chạy hàm <b>setup</b> một lần, rồi Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới.</div>` : "";
+  const vb = (ADM.version || 1) < 3 ? `<div class="verbar">⚠ Máy chủ Apps Script đang là <b>bản cũ</b> nên chưa dùng được các chức năng mới (đăng ký, giáo viên lớp, tin nhắn, thanh toán, tài liệu, thêm đề). Thầy/cô hãy dán mã Code.gs mới, chạy hàm <b>setup</b> một lần, rồi Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới.</div>` : "";
+  if (aTab === "teachers") { $("#adminBody").innerHTML = vb + teachersHTML(); return; }
+  if (aTab === "pay") { $("#adminBody").innerHTML = vb + payHTML(); return; }
+  if (aTab === "chat") { $("#adminBody").innerHTML = vb + staffChatHTML(); renderChat(); return; }
+  if (aTab === "settings") { $("#adminBody").innerHTML = vb + settingsHTML(); return; }
   if (aTab === "docs") {
     $("#adminBody").innerHTML = vb + `<div class="panel"><h3>📁 Đăng tài liệu cho học sinh</h3><p class="hint">Tải tệp lên (PDF, Word, PowerPoint, Excel, ảnh, âm thanh – tối đa 20 MB; tệp được lưu trong thư mục “VSAT 2027 – Tài liệu” trên Google Drive của thầy/cô) <b>hoặc</b> dán đường dẫn (Google Drive, YouTube, trang web…).</p>
       <div class="frow"><div class="field"><label>Tiêu đề *</label><input id="dTitle" placeholder="VD: Từ vựng chủ đề Môi trường"></div><div class="field"><label>Lớp được xem (để trống = tất cả)</label><input id="dCls" placeholder="12A1, 12A2"></div></div>
@@ -695,25 +746,31 @@ function renderAdmin() {
           <label>Đáp án <select data-f="show" data-n="${x.n}"><option value="ngay" ${x.show === "ngay" ? "selected" : ""}>Xem ngay</option><option value="gv" ${x.show !== "ngay" ? "selected" : ""}>GV mở sau</option></select></label>
           <label>Lượt <input type="number" min="0" data-f="max" data-n="${x.n}" value="${x.max}" style="width:58px" title="0 = không giới hạn"></label>
           <label>Phút <input type="number" min="5" data-f="minutes" data-n="${x.n}" value="${x.minutes}" style="width:62px"></label>
+          <label>Phí (đ) <input type="number" min="0" step="1000" data-f="fee" data-n="${x.n}" value="${x.fee || 0}" style="width:96px" title="0 = miễn phí"></label>
           <button class="mini" data-act="exTxt" data-n="${x.n}" title="Tải đề dạng văn bản để sửa">⬇ Tệp đề</button><button class="mini red" data-act="exDel" data-n="${x.n}">Xoá đề</button></div></div>`).join("")}</div>`;
   }
   if (aTab === "students") {
     const cl = classes(), q = stFilter.q.toLowerCase();
-    const list = ADM.users.filter(u => (!stFilter.cls || String(u.cls).toUpperCase() === stFilter.cls) && (!q || (u.name + " " + u.username).toLowerCase().includes(q)))
+    const pend = ADM.users.filter(u => u.status === "pending");
+    const list = ADM.users.filter(u => u.status !== "pending" && (!stFilter.cls || String(u.cls).toUpperCase() === stFilter.cls) && (!q || (u.name + " " + u.username).toLowerCase().includes(q)))
       .sort((a, b) => String(a.cls).localeCompare(String(b.cls), "vi", { numeric: true }) || lastName(a.name).localeCompare(lastName(b.name), "vi") || a.name.localeCompare(b.name, "vi"));
-    $("#adminBody").innerHTML = `<div class="panel"><h3>➕ Tạo tài khoản học sinh</h3><p class="hint">Dán danh sách, mỗi dòng: <b>Họ và tên | Lớp</b> (có thể sao chép 2 cột từ Excel). Tên đăng nhập và mật khẩu 6 số được tạo tự động – <b>chỉ xem được lúc vừa tạo</b>, hãy tải về hoặc in phiếu ngay.</p>
+    const pendHTML = pend.length ? `<div class="panel" style="border:2px solid #f5b301"><h3>⏳ Học sinh tự đăng ký – chờ duyệt (${pend.length})</h3><p class="hint">Kiểm tra đúng họ tên, lớp rồi bấm <b>Duyệt</b>. Học sinh đăng nhập bằng tên đăng nhập bên dưới và mật khẩu các em tự đặt.</p>
+      <div class="toolbar"><button class="btn pri" data-act="approveAll">✓ Duyệt tất cả (${pend.length})</button></div>
+      ${pend.map(u => `<div class="pendrow"><div class="t"><b>${esc(u.name)}</b> · Lớp ${esc(u.cls)}<small><code>${esc(u.username)}</code> · đăng ký ${fmtT(u.createdAt)}</small></div>
+        <button class="mini green" data-act="approveOne" data-u="${esc(u.username)}">✓ Duyệt</button><button class="mini red" data-act="rejectOne" data-u="${esc(u.username)}">✗ Từ chối</button></div>`).join("")}</div>` : "";
+    $("#adminBody").innerHTML = vb + pendHTML + `<div class="panel"><h3>➕ Tạo tài khoản học sinh</h3><p class="hint">Dán danh sách, mỗi dòng: <b>Họ và tên | Lớp</b> (có thể sao chép 2 cột từ Excel). Tên đăng nhập và mật khẩu 6 số được tạo tự động – <b>chỉ xem được lúc vừa tạo</b>, hãy tải về hoặc in phiếu ngay.</p>
       <textarea class="inp" id="newList" placeholder="Nguyễn Văn An | 12A1&#10;Lê Thị Bình | 12A1"></textarea>
       <div class="toolbar" style="margin:10px 0 0"><button class="btn pri" data-act="addStudents">Tạo tài khoản</button></div>${newAccHTML()}</div>
-      <div class="panel"><h3>👥 Danh sách học sinh (${list.length}/${ADM.users.length})</h3>
+      <div class="panel"><h3>👥 Danh sách học sinh (${list.length}/${ADM.users.length - pend.length})</h3>
       <div class="toolbar"><select id="stCls"><option value="">Tất cả lớp</option>${cl.map(c => `<option ${c === stFilter.cls ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
         <input id="stQ" placeholder="Tìm tên…" value="${esc(stFilter.q)}" style="flex:1;min-width:140px">
         ${stFilter.cls ? `<button class="btn ghost" data-act="resetClass">🔑 Cấp lại MK cả lớp</button><button class="btn ghost" data-act="lockClass" data-v="locked">🔒 Khoá cả lớp</button><button class="btn ghost" data-act="lockClass" data-v="active">🔓 Mở khoá cả lớp</button>` : ""}
-        <button class="btn ghost" data-act="revokeAll" title="Mọi thiết bị đang đăng nhập phải đăng nhập lại">⏏ Đăng xuất mọi thiết bị</button></div>
+        ${ME.role === "admin" ? `<button class="btn ghost" data-act="revokeAll" title="Mọi thiết bị đang đăng nhập phải đăng nhập lại">⏏ Đăng xuất mọi thiết bị</button>` : ""}</div>
       <div class="tblwrap"><table class="tbl"><thead><tr><th>Họ và tên</th><th>Lớp</th><th>Tên đăng nhập</th><th>Đăng nhập gần nhất</th><th></th></tr></thead><tbody>
       ${list.map(u => `<tr class="${u.status !== "active" ? "locked" : ""}"><td><b>${esc(u.name)}</b>${u.status !== "active" ? ` <span class="pill red">Đã khoá</span>` : ""}</td><td>${esc(u.cls)}</td><td><code>${esc(u.username)}</code></td><td>${u.lastLogin ? fmtT(u.lastLogin) : "—"}</td>
         <td style="white-space:nowrap"><button class="mini" data-act="resetPw" data-u="${esc(u.username)}">Đặt lại MK</button> <button class="mini" data-act="editUser" data-u="${esc(u.username)}">Sửa</button>
         <button class="mini ${u.status === "active" ? "red" : "green"}" data-act="lockOne" data-u="${esc(u.username)}" data-v="${u.status === "active" ? "locked" : "active"}">${u.status === "active" ? "Khoá" : "Mở khoá"}</button>
-        <button class="mini red" data-act="delUser" data-u="${esc(u.username)}">Xoá</button></td></tr>`).join("") || `<tr><td colspan="5" class="hint">Chưa có học sinh.</td></tr>`}</tbody></table></div></div>`;
+        <button class="mini" data-act="chatWith" data-u="${esc(u.username)}">💬</button> <button class="mini red" data-act="delUser" data-u="${esc(u.username)}">Xoá</button></td></tr>`).join("") || `<tr><td colspan="5" class="hint">Chưa có học sinh.</td></tr>`}</tbody></table></div></div>`;
   }
   if (aTab === "results") {
     const cl = classes();
@@ -725,12 +782,12 @@ function renderAdmin() {
       <div class="tblwrap"><table class="tbl"><thead><tr><th>Thời điểm nộp</th><th>Họ và tên</th><th>Lớp</th><th>Đề</th><th>Điểm</th><th>Ý đúng</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>Thời gian</th><th>Rời MH</th><th>Ghi chú</th><th></th></tr></thead><tbody>
       ${rows.map(r => `<tr><td>${fmtT(r.submittedAt)}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.cls)}</td><td>${r.n}</td><td class="bigscore">${r.score}</td><td>${r.correct}/67</td>${r.parts.map(p => `<td>${esc(p)}</td>`).join("")}
         <td>${Math.round(r.durationSec / 60)}′</td><td>${r.leave || ""}</td><td>${r.flags ? `<span class="pill red">${esc(r.flags)}</span>` : /Hết giờ/.test(r.auto) ? `<span class="pill gold">hết giờ</span>` : ""}</td>
-        <td style="white-space:nowrap"><button class="mini green" data-act="review" data-id="${r.id}">Xem bài</button> <button class="mini red" data-act="delRes" data-id="${r.id}">Xoá</button></td></tr>`).join("") || `<tr><td colspan="14" class="hint">Chưa có kết quả.</td></tr>`}</tbody></table></div></div>`;
+        <td style="white-space:nowrap"><button class="mini green" data-act="review" data-id="${r.id}">Xem bài</button> ${ME.role === "admin" ? `<button class="mini red" data-act="delRes" data-id="${r.id}">Xoá</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="14" class="hint">Chưa có kết quả.</td></tr>`}</tbody></table></div></div>`;
   }
 }
 const lastName = n => String(n).trim().split(/\s+/).pop();
 function newAccHTML() {
-  if (!NEWACC.length) return "";
+  if (!NEWACC.length || NEWACC.kind !== aTab && !(aTab === "students" && !NEWACC.kind)) return "";
   return `<div class="newacc"><b>✅ Tài khoản vừa tạo / cấp lại (${NEWACC.length})</b> – mật khẩu chỉ hiện lần này.
     <div class="toolbar" style="margin:8px 0"><button class="btn pri" data-act="dlAcc">⬇ Tải Excel</button><button class="btn line" data-act="printAcc">🖨 In phiếu</button><button class="btn ghost" data-act="clearAcc">Ẩn</button></div>
     <div class="tblwrap" style="max-height:240px"><table class="tbl"><thead><tr><th>Họ và tên</th><th>Lớp</th><th>Tên đăng nhập</th><th>Mật khẩu</th></tr></thead><tbody>${NEWACC.map(a => `<tr><td>${esc(a.name)}</td><td>${esc(a.cls)}</td><td><code>${esc(a.username)}</code></td><td><code><b>${esc(a.password)}</b></code></td></tr>`).join("")}</tbody></table></div></div>`;
@@ -914,10 +971,141 @@ document.addEventListener("click", e => { const b = e.target.closest("#dMode but
 const b64of = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = () => no(new Error("Không đọc được tệp.")); r.readAsDataURL(f); });
 const dlText = (t, name) => downloadBlob(new Blob(["\ufeff" + t], { type: "text/plain;charset=utf-8" }), name);
 
+/* ======================== BẢN 3 ======================== */
+const fmtVND = v => Number(v || 0).toLocaleString("vi-VN") + "đ";
+/* ---- huy hiệu (tin nhắn mới, chờ duyệt, chờ xác nhận) ---- */
+let BADGE = {}, badgeT = null;
+function startBadges() { clearInterval(badgeT); pollBadges(); badgeT = setInterval(() => { if (!document.hidden && ME && $("#exam").classList.contains("hide")) pollBadges(); }, 45000); }
+async function pollBadges() { try { BADGE = await call("badges"); } catch (e) { return; } paintBadges(); }
+function paintBadges() { const set = (el, n) => { if (el) { el.textContent = n || ""; el.dataset.n = n || 0; } };
+  set($("#bdgS"), BADGE.chat); document.querySelectorAll("#atabs .bdg").forEach(b => set(b, BADGE[b.dataset.b])); }
+/* ---- tin nhắn ---- */
+let CHAT = { student: null, msgs: [], threads: [], timer: null, info: null };
+const initials = n => String(n || "?").trim().split(/\s+/).pop().slice(0, 1).toUpperCase();
+function chatBox(head) {
+  return `<div class="chat" id="chatBox">${head ? `<div class="ch">${head}</div>` : `<div class="ch"><span class="dicon doc" style="width:38px;height:38px">💬</span><span><b>Hỏi – phản ánh với giáo viên</b><small>Thầy cô sẽ trả lời sớm nhất có thể. Lời lẽ lịch sự em nhé!</small></span></div>`}
+    <div class="cm" id="chatMsgs"><div class="hint" style="margin:auto">Đang tải…</div></div>
+    <form class="ci" id="chatForm"><textarea id="chatIn" maxlength="1000" placeholder="Nhập tin nhắn…"></textarea><button class="btn pri" type="submit">Gửi</button></form></div>`;
+}
+function renderChat() {
+  const box = $("#chatMsgs"); if (!box) return;
+  if (isStaff() && !CHAT.student) { box.innerHTML = `<div class="hint" style="margin:auto;text-align:center">Chọn một học sinh ở danh sách để xem và trả lời tin nhắn.</div>`; return; }
+  box.innerHTML = CHAT.msgs.length ? CHAT.msgs.map(m => `<div class="bub ${m.mine ? "me" : ""}">${esc(m.text)}<small>${m.mine ? "" : esc(m.fromName) + " · "}${fmtT(m.at)}</small></div>`).join("")
+    : `<div class="hint" style="margin:auto;text-align:center">${isStaff() ? "Chưa có tin nhắn. Hãy gửi lời nhắn đầu tiên." : "Chưa có tin nhắn nào.<br>Em cần hỏi bài, báo lỗi đề hay phản ánh điều gì, hãy nhắn ở đây."}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+async function fetchChat() { try { const r = await call("chatGet", CHAT.student ? { student: CHAT.student } : {}); const changed = r.messages.length !== CHAT.msgs.length; CHAT.msgs = r.messages; if (r.student) CHAT.info = r.student; if (changed) renderChat(); } catch (e) {} }
+function stopChatPoll() { clearInterval(CHAT.timer); CHAT.timer = null; }
+function openChat() { CHAT.student = null; CHAT.msgs = []; renderHome(); fetchChat().then(() => { renderChat(); pollBadges(); }); stopChatPoll(); CHAT.timer = setInterval(() => { if (!document.hidden && $("#chatMsgs")) fetchChat(); else stopChatPoll(); }, 12000); }
+document.addEventListener("submit", async e => { if (e.target.id !== "chatForm") return; e.preventDefault();
+  const i = $("#chatIn"), text = i.value.trim(); if (!text) return;
+  const btn = e.target.querySelector("button"); btn.disabled = true;
+  try { const m = await call("chatSend", CHAT.student ? { student: CHAT.student, text } : { text }); i.value = ""; CHAT.msgs.push(m); renderChat(); if (isStaff()) loadThreads(true); } catch (err) { toast(err.message); } finally { btn.disabled = false; i.focus(); } });
+document.addEventListener("keydown", e => { if (e.target.id === "chatIn" && e.key === "Enter" && !e.shiftKey && matchMedia("(min-width:760px)").matches) { e.preventDefault(); $("#chatForm").requestSubmit(); } });
+function staffChatHTML() {
+  const T = CHAT.threads, st = CHAT.student && (ADM.users.find(u => u.username === CHAT.student) || CHAT.info);
+  return `<div class="toolbar" style="margin:0 0 10px"><select id="chatNew" style="min-width:220px"><option value="">✉ Nhắn cho học sinh…</option>${ADM.users.filter(u => u.status !== "pending").sort((a, b) => String(a.cls).localeCompare(String(b.cls), "vi", { numeric: true }) || lastName(a.name).localeCompare(lastName(b.name), "vi")).map(u => `<option value="${esc(u.username)}">${esc(u.cls)} · ${esc(u.name)}</option>`).join("")}</select><button class="btn ghost" data-act="reloadChat">↻ Tải lại</button></div>
+  <div class="cwrap ${CHAT.student ? "sel" : ""}"><div class="tlist">${T.length ? T.map(t => `<button class="${t.student === CHAT.student ? "on" : ""}" data-act="pickThread" data-u="${esc(t.student)}"><span class="av">${esc(initials(t.name))}</span><span class="tx"><b>${esc(t.name)} · ${esc(t.cls)}</b><small>${t.lastRole === "student" ? "" : "Bạn: "}${esc(t.last)}</small></span>${t.unread ? `<span class="bdg">${t.unread}</span>` : ""}</button>`).join("") : `<p class="hint" style="padding:14px">Chưa có cuộc trò chuyện nào.</p>`}</div>
+  ${chatBox(st ? `<button class="iconbtn" data-act="backThreads" aria-label="Danh sách" style="color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="av" style="width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#2f6bff,#1d3fa8)">${esc(initials(st.name))}</span><span><b>${esc(st.name)}</b><small>Lớp ${esc(st.cls)} · ${esc(st.username)}</small></span>` : `<span><b>Tin nhắn của học sinh</b><small>Tin mới được kiểm tra tự động mỗi vài giây khi mở cuộc trò chuyện.</small></span>`)}</div>`;
+}
+async function loadThreads(quiet) { try { CHAT.threads = await call("chatThreads"); } catch (e) { return; } if (aTab === "chat") { if (quiet) { const l = $(".tlist"); if (l) { const k = $("#chatIn") ? $("#chatIn").value : ""; renderAdmin(); if ($("#chatIn")) $("#chatIn").value = k; } } else renderAdmin(); } }
+async function pickThread(u) {
+  CHAT.student = u; CHAT.msgs = []; renderAdmin(); await fetchChat(); renderChat(); loadThreads(true); pollBadges();
+  stopChatPoll(); CHAT.timer = setInterval(() => { if (!document.hidden && $("#chatMsgs") && CHAT.student) fetchChat(); else stopChatPoll(); }, 12000);
+}
+document.addEventListener("change", e => { if (e.target.id === "chatNew" && e.target.value) pickThread(e.target.value); });
+/* ---- giáo viên ---- */
+function teachersHTML() {
+  const T = ADM.teachers || [];
+  return `<div class="panel"><h3>🧑‍🏫 Tạo tài khoản giáo viên quản lí lớp</h3><p class="hint">Giáo viên chỉ thấy học sinh, kết quả, tin nhắn và thanh toán của <b>các lớp được giao</b>; được duyệt đăng ký, tạo/cấp lại mật khẩu cho học sinh lớp mình. Chỉ tài khoản quản trị mới mở/đóng đề, thêm đề, đăng tài liệu.</p>
+    <div class="frow"><div class="field"><label>Họ và tên giáo viên</label><input id="tName" placeholder="VD: Nguyễn Thị Hoa"></div><div class="field"><label>Các lớp quản lí</label><input id="tCls" placeholder="12A1, 12A2"></div></div>
+    <button class="btn pri" data-act="addTeacher">Tạo tài khoản</button>${newAccHTML()}</div>
+    <div class="panel"><h3>Danh sách giáo viên (${T.length})</h3><div class="tblwrap"><table class="tbl"><thead><tr><th>Họ và tên</th><th>Tên đăng nhập</th><th>Lớp quản lí</th><th>Đăng nhập gần nhất</th><th></th></tr></thead><tbody>
+    ${T.map(t => `<tr class="${t.status !== "active" ? "locked" : ""}"><td><b>${esc(t.name)}</b>${t.status !== "active" ? ` <span class="pill red">Đã khoá</span>` : ""}</td><td><code>${esc(t.username)}</code></td><td>${esc(t.classes.join(", "))}</td><td>${t.lastLogin ? fmtT(t.lastLogin) : "—"}</td>
+      <td style="white-space:nowrap"><button class="mini" data-act="editTeacher" data-u="${esc(t.username)}">Sửa lớp</button> <button class="mini" data-act="resetPwT" data-u="${esc(t.username)}">Đặt lại MK</button>
+      <button class="mini ${t.status === "active" ? "red" : "green"}" data-act="lockT" data-u="${esc(t.username)}" data-v="${t.status === "active" ? "locked" : "active"}">${t.status === "active" ? "Khoá" : "Mở khoá"}</button> <button class="mini red" data-act="delT" data-u="${esc(t.username)}">Xoá</button></td></tr>`).join("") || `<tr><td colspan="5" class="hint">Chưa có giáo viên.</td></tr>`}</tbody></table></div></div>`;
+}
+/* ---- thanh toán ---- */
+let PAYS = null, payFilter = "cho";
+async function loadPays() { try { PAYS = await call("payments", {}); } catch (e) { PAYS = PAYS || []; } if (aTab === "pay") renderAdmin(); }
+const PST = { cho: ["gold", "Chờ xác nhận"], da: ["ok", "Đã thu"], tuchoi: ["red", "Từ chối"] };
+function payHTML() {
+  if (!PAYS) return `<div class="empty-box">Đang tải…</div>`;
+  const L = PAYS.filter(p => payFilter === "all" || p.status === payFilter), sum = PAYS.filter(p => p.status === "da").reduce((a, p) => a + p.amount, 0);
+  const fees = ADM.exams.filter(x => x.fee);
+  return `<div class="panel"><h3>💳 Thanh toán phí đề</h3><p class="hint">Khi học sinh bấm “Thanh toán”, trang tạo mã QR có sẵn <b>số tiền</b> và <b>nội dung chuyển khoản</b> (vd: VSAT41 ANTV12A1). Thầy/cô đối chiếu với tin báo của ngân hàng rồi bấm <b>✓ Đã nhận</b> – đề sẽ mở cho em đó. ${ME.role === "admin" ? `Đặt mức phí ở ô “Phí (đ)” của từng đề (tab Đề thi); cài mã QR ở tab Cài đặt.` : ""}</p>
+    <div class="welcome" style="margin:0 0 12px"><div class="stat s1"><b>${PAYS.filter(p => p.status === "cho").length}</b><span>chờ xác nhận</span></div><div class="stat s2"><b>${PAYS.filter(p => p.status === "da").length}</b><span>lượt đã thu</span></div><div class="stat s3"><b style="font-size:22px">${fmtVND(sum)}</b><span>tổng đã thu</span></div></div>
+    <div class="toolbar"><div class="seg2" id="payF" style="margin:0">${[["cho", "Chờ xác nhận"], ["da", "Đã thu"], ["tuchoi", "Từ chối"], ["all", "Tất cả"]].map(([v, t]) => `<button class="${v === payFilter ? "on" : ""}" data-v="${v}">${t}</button>`).join("")}</div>
+      <button class="btn ghost" data-act="reloadPay">↻ Tải lại</button><button class="btn line" data-act="grantPay">🎁 Miễn phí cho HS…</button><button class="btn pri" data-act="exportPay">⬇ Excel</button></div>
+    ${fees.length ? "" : `<p class="hint" style="color:var(--red)">Hiện chưa có đề nào thu phí (tất cả “Phí (đ)” = 0).</p>`}
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Thời điểm</th><th>Họ và tên</th><th>Lớp</th><th>Đề</th><th>Số tiền</th><th>Nội dung CK</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    ${L.map(p => `<tr><td>${fmtT(p.at)}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.cls)}</td><td>${p.n}</td><td><b>${fmtVND(p.amount)}</b></td><td><code>${esc(p.memo)}</code></td><td><span class="pill ${PST[p.status] ? PST[p.status][0] : ""}">${PST[p.status] ? PST[p.status][1] : esc(p.status)}</span></td>
+      <td style="white-space:nowrap">${p.status !== "da" ? `<button class="mini green" data-act="paySet" data-id="${p.id}" data-v="da">✓ Đã nhận</button> ` : ""}${p.status === "cho" ? `<button class="mini red" data-act="paySet" data-id="${p.id}" data-v="tuchoi">✗ Chưa nhận được</button>` : ""}${p.status === "da" ? `<button class="mini" data-act="paySet" data-id="${p.id}" data-v="cho">Hoàn tác</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="8" class="hint">Không có mục nào.</td></tr>`}</tbody></table></div></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("#payF button"); if (!b) return; payFilter = b.dataset.v; renderAdmin(); });
+/* ---- VietQR động (số tiền + nội dung) ---- */
+const BANKS = { "970436": "Vietcombank", "970415": "VietinBank", "970418": "BIDV", "970405": "Agribank", "970422": "MB Bank", "970407": "Techcombank", "970416": "ACB", "970432": "VPBank", "970423": "TPBank", "970403": "Sacombank", "970441": "VIB", "970443": "SHB", "970437": "HDBank", "970448": "OCB", "970454": "Viet Capital", "970426": "MSB", "970431": "Eximbank", "970440": "SeABank", "970429": "SCB", "970449": "LPBank", "970409": "Bac A Bank", "970412": "PVcomBank", "970428": "Nam A Bank", "970425": "ABBANK", "970427": "VietABank", "970400": "Saigonbank" };
+function tlv(s) { const o = []; let i = 0; while (i + 4 <= s.length) { const id = s.substr(i, 2), n = parseInt(s.substr(i + 2, 2), 10); if (isNaN(n)) break; o.push([id, s.substr(i + 4, n)]); i += 4 + n; } return o; }
+function crc16(s) { let c = 0xFFFF; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let k = 0; k < 8; k++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, "0"); }
+const tl = (id, v) => id + String(v.length).padStart(2, "0") + v;
+function bankOf(base) { try { const m = tlv(base).find(x => x[0] === "38"); const t = tlv(tlv(m[1]).find(x => x[0] === "01")[1]); const bin = t.find(x => x[0] === "00")[1], acc = t.find(x => x[0] === "01")[1]; return { bin, acc, bank: BANKS[bin] || "Ngân hàng " + bin }; } catch (e) { return null; } }
+function vietqr(base, amount, memo) {
+  let f = tlv(base).filter(([id]) => !["54", "62", "63"].includes(id)).map(([id, v]) => [id, id === "01" ? "12" : v]);
+  if (amount) f.push(["54", String(Math.round(amount))]); if (memo) f.push(["62", tl("08", memo)]);
+  f.sort((a, b) => a[0].localeCompare(b[0]));
+  const s = f.map(([id, v]) => tl(id, v)).join("") + "6304"; return s + crc16(s);
+}
+function qrSVG(text) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { return `<div class="hint">Không tạo được mã QR.</div>`; } }
+let PAYINFO = null;
+async function openPay(n) {
+  const x = EXLIST.find(e => e.n === n); if (!x) return;
+  const [st, info] = await busy(() => Promise.all([call("payRequest", { n }), PAYINFO ? Promise.resolve(PAYINFO) : call("payInfo")])); PAYINFO = info;
+  x.pay = st; renderHome(); if (st.paid) return toast("Đề đã được mở – chúc em làm bài tốt!");
+  if (!info.qr) return ask("Chưa có mã thanh toán", "Giáo viên chưa cài mã QR chuyển khoản. Em hãy nhắn giáo viên ở mục 💬 Hỏi GV.", [["Đóng", "pri"]]);
+  const b = bankOf(info.qr) || {}, code = vietqr(info.qr, st.amount, st.memo);
+  ask(`Thanh toán Đề ${n}`, `<div class="payq"><div class="qr">${qrSVG(code)}</div><div class="amt">${fmtVND(st.amount)}</div>
+    <div class="hint" style="margin:0">Mở app ngân hàng → <b>Quét QR</b>. Số tiền và nội dung đã điền sẵn, em <b>không sửa nội dung</b> nhé.</div>
+    <div class="kv"><span>Ngân hàng</span><b>${esc(b.bank || "")}</b><i></i><span>Số TK</span><b>${esc(b.acc || "")}</b><button class="mini" data-copy="${esc(b.acc || "")}">Chép</button>
+      ${info.name ? `<span>Chủ TK</span><b>${esc(info.name)}</b><i></i>` : ""}<span>Nội dung</span><b>${esc(st.memo)}</b><button class="mini" data-copy="${esc(st.memo)}">Chép</button></div>
+    ${info.note ? `<div class="hint" style="margin:0">${esc(info.note)}</div>` : ""}
+    <div class="hint" style="margin:0">Sau khi giáo viên xác nhận đã nhận tiền, nút <b>Bắt đầu</b> sẽ hiện ra (bấm ↻ hoặc tải lại trang để cập nhật).</div></div>`, [["Đóng", "ghost"], ["↻ Kiểm tra", "pri", () => loadHome()]]);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-copy]"); if (!b) return; e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy).then(() => toast("Đã chép: " + b.dataset.copy), () => {}); });
+/* ---- cài đặt ---- */
+let SET = null;
+async function loadSettings() { try { SET = await call("getSettings"); } catch (e) { return; } if (aTab === "settings") renderAdmin(); }
+function settingsHTML() {
+  if (!SET) return `<div class="empty-box">Đang tải…</div>`;
+  const b = SET.payQr ? bankOf(SET.payQr) : null, url = location.href.split("#")[0].split("?")[0];
+  return `<div class="panel"><h3>📝 Học sinh tự đăng ký</h3><p class="hint">Khi bật, trang đăng nhập có nút <b>“Đăng ký ngay”</b>. Tài khoản mới ở trạng thái <b>chờ duyệt</b> – thầy/cô hoặc giáo viên lớp duyệt ở tab Học sinh thì em mới đăng nhập được.</p>
+    <div class="setrow"><button class="sw ${SET.regOpen ? "on" : ""}" data-act="toggleReg" aria-label="Bật/tắt đăng ký"></button><b>${SET.regOpen ? "Đang mở đăng ký" : "Đang tắt đăng ký"}</b></div>
+    <div class="field" style="max-width:520px"><label>Chỉ cho đăng ký các lớp (để trống = mọi lớp)</label><input id="sRegCls" value="${esc(SET.regClasses)}" placeholder="12A1, 12A2, 12A3"></div>
+    <div class="toolbar" style="margin:10px 0 0"><button class="btn pri" data-act="saveReg">Lưu</button><button class="btn line" data-copy="${esc(url)}">🔗 Chép link trang gửi học sinh</button></div></div>
+    <div class="panel"><h3>💳 Mã QR nhận tiền</h3><p class="hint">Tải ảnh mã QR ngân hàng của thầy/cô (chụp màn hình mã QR trong app ngân hàng). Trang sẽ tự đọc mã, rồi mỗi lần học sinh thanh toán sẽ tạo mã QR riêng có sẵn số tiền và nội dung.</p>
+    <div class="toolbar"><label class="btn gold" style="cursor:pointer">📷 Chọn ảnh mã QR<input type="file" id="qrImg" accept="image/*" hidden></label></div>
+    <div class="frow"><div class="field"><label>Nội dung mã QR (tự điền sau khi chọn ảnh)</label><input id="sQr" value="${esc(SET.payQr)}" placeholder="00020101021138…"></div><div class="field"><label>Tên chủ tài khoản (hiện cho HS đối chiếu)</label><input id="sPayName" value="${esc(SET.payName)}" placeholder="VD: NGUYEN VAN A"></div></div>
+    <div class="field" style="margin-bottom:10px"><label>Ghi chú cho học sinh (không bắt buộc)</label><input id="sPayNote" value="${esc(SET.payNote)}" placeholder="VD: Mỗi đề 20.000đ, chuyển xong nhắn cô qua mục Hỏi GV."></div>
+    ${b ? `<div class="payq" style="justify-items:start;text-align:left;grid-template-columns:auto 1fr;align-items:center;gap:16px"><div class="qr">${qrSVG(vietqr(SET.payQr, 10000, "VSAT THU"))}</div><div><b>${esc(b.bank)}</b> · STK <b>${esc(b.acc)}</b><div class="hint">Mã thử: 10.000đ, nội dung “VSAT THU”. Quét thử bằng app ngân hàng để kiểm tra (không cần chuyển).</div></div></div>` : ""}
+    <div class="toolbar" style="margin:12px 0 0"><button class="btn pri" data-act="savePay">Lưu cài đặt thanh toán</button></div></div>`;
+}
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Không tải được bộ đọc mã QR. Hãy dán nội dung mã QR vào ô.")); document.head.appendChild(s); }); }
+document.addEventListener("change", async e => { if (e.target.id !== "qrImg" || !e.target.files[0]) return;
+  try { if (!window.jsQR) await busy(() => loadScript("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"));
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(e.target.files[0]); });
+    let txt = null; for (const sc of [1, 2, 0.5, 3]) { const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      const r = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (r && r.data) { txt = r.data; break; } }
+    if (!txt) return toast("Không đọc được mã QR trong ảnh. Hãy chụp rõ hơn, chỉ lấy phần mã QR.");
+    if (!/^000201/.test(txt)) return toast("Ảnh này không phải mã QR chuyển khoản ngân hàng.");
+    SET.payQr = txt; const k = { n: $("#sPayName").value, t: $("#sPayNote").value }; renderAdmin(); $("#sPayName").value = k.n; $("#sPayNote").value = k.t; const b = bankOf(txt); toast(`Đã đọc mã: ${b ? b.bank + " · " + b.acc : "OK"} – bấm Lưu`);
+  } catch (err) { toast(err.message || "Không đọc được ảnh"); } });
+/* ---- đăng ký ---- */
+let REG = null;
+async function checkReg() { try { REG = await call("regInfo"); } catch (e) { REG = null; } $("#regLink").classList.toggle("hide", !(REG && REG.open)); }
+
 /* ---------------- các nút (data-act) ---------------- */
 const ACTS = {
   logout: () => ask("Đăng xuất?", "Em sẽ cần đăng nhập lại để làm bài.", [["Huỷ", "ghost"], ["Đăng xuất", "pri", async () => { try { await call("logout"); } catch (e) {} sessionOut(); }]]),
-  goHome: () => { if (ME.role === "admin") { showScreen("admin"); loadAdmin(); } else { showScreen("home"); loadHome(); } },
+  goHome: () => { if (isStaff()) { showScreen("admin"); loadAdmin(); } else { showScreen("home"); loadHome(); } },
   openPw: () => ask("Đổi mật khẩu", `<div class="field"><label>Mật khẩu hiện tại</label><input type="password" id="pwOld" autocomplete="current-password"></div><div class="field" style="margin-top:8px"><label>Mật khẩu mới (ít nhất 6 kí tự)</label><input type="password" id="pwNew" autocomplete="new-password"></div>`,
     [["Huỷ", "ghost"], ["Lưu", "pri", async () => { await busy(() => call("changePassword", { old: $("#pwOld").value, new: $("#pwNew").value })); toast("Đã đổi mật khẩu"); }]], true),
   start: b => startExam(+b.dataset.n),
@@ -960,6 +1148,43 @@ const ACTS = {
   printAcc: () => { const url = location.href.split("#")[0].split("?")[0];
     $("#printArea").innerHTML = NEWACC.map(a => `<div class="slip"><b>${esc(a.name)}</b> – Lớp ${esc(a.cls)}<br>Trang web: ${esc(url)}<br>Tên đăng nhập: <b>${esc(a.username)}</b><br>Mật khẩu: <b>${esc(a.password)}</b></div>`).join(""); window.print(); },
   clearAcc: () => { NEWACC = []; renderAdmin(); },
+  pay: b => openPay(+b.dataset.n),
+  openReg: () => { if (!REG || !REG.open) return toast("Hiện chưa mở đăng ký");
+    ask("Đăng ký tài khoản", `<div class="field"><label>Họ và tên (có dấu)</label><input id="rgN" autocomplete="name" placeholder="Nguyễn Văn An"></div>
+      <div class="field" style="margin-top:8px"><label>Lớp</label>${REG.classes.length ? `<select id="rgC"><option value="">– Chọn lớp –</option>${REG.classes.map(c => `<option>${esc(c)}</option>`).join("")}</select>` : `<input id="rgC" placeholder="12A1" style="text-transform:uppercase">`}</div>
+      <div class="field" style="margin-top:8px"><label>Mật khẩu (ít nhất 6 kí tự)</label><input id="rgP" type="password" autocomplete="new-password"></div>
+      <div class="field" style="margin-top:8px"><label>Nhập lại mật khẩu</label><input id="rgP2" type="password" autocomplete="new-password"></div>
+      <p class="hint" style="margin:8px 0 0">Tên đăng nhập được tạo tự động. Tài khoản cần giáo viên <b>duyệt</b> trước khi dùng.</p>`,
+      [["Huỷ", "ghost"], ["Đăng ký", "pri", async () => {
+        if ($("#rgP").value !== $("#rgP2").value) { toast("Hai mật khẩu chưa khớp"); throw new Error("x"); }
+        const r = await busy(() => call("register", { name: $("#rgN").value, cls: $("#rgC").value, password: $("#rgP").value }));
+        $("#lgU").value = r.username;
+        setTimeout(() => ask("Đăng ký thành công 🎉", `Tên đăng nhập của em là<div style="font-size:26px;font-weight:800;color:var(--green);margin:8px 0;font-family:'Baloo 2',sans-serif">${esc(r.username)}</div>Em hãy <b>ghi lại</b> tên đăng nhập này. Tài khoản đang <b>chờ giáo viên duyệt</b> – sau khi được duyệt, em đăng nhập bằng tên này và mật khẩu vừa đặt.`, [["Đã ghi lại", "pri"]]), 60); }]], true); },
+  approveOne: async b => { await busy(() => call("approve", { usernames: [b.dataset.u] })); ADM.users.forEach(u => { if (u.username === b.dataset.u) u.status = "active"; }); toast("Đã duyệt"); renderAdmin(); pollBadges(); },
+  rejectOne: b => ask("Từ chối đăng ký?", `Tài khoản <b>${esc(b.dataset.u)}</b> sẽ bị xoá.`, [["Huỷ", "ghost"], ["Từ chối", "red", async () => { await busy(() => call("approve", { usernames: [b.dataset.u], approve: false })); ADM.users = ADM.users.filter(u => u.username !== b.dataset.u); renderAdmin(); pollBadges(); }]]),
+  approveAll: async () => { const us = ADM.users.filter(u => u.status === "pending").map(u => u.username); const k = await busy(() => call("approve", { usernames: us })); ADM.users.forEach(u => { if (us.includes(u.username)) u.status = "active"; }); toast(`Đã duyệt ${k} tài khoản`); renderAdmin(); pollBadges(); },
+  addTeacher: async () => { const r = await busy(() => call("addTeacher", { name: $("#tName").value, classes: $("#tCls").value })); NEWACC = [r]; NEWACC.kind = "teachers"; ADM = await call("adminData"); renderAdmin(); },
+  editTeacher: b => { const t = ADM.teachers.find(x => x.username === b.dataset.u);
+    ask("Sửa giáo viên", `<div class="field"><label>Họ và tên</label><input id="etN" value="${esc(t.name)}"></div><div class="field" style="margin-top:8px"><label>Các lớp quản lí</label><input id="etC" value="${esc(t.classes.join(", "))}"></div>`,
+      [["Huỷ", "ghost"], ["Lưu", "pri", async () => { await busy(() => call("editTeacher", { username: t.username, name: $("#etN").value, classes: $("#etC").value })); ADM = await call("adminData"); renderAdmin(); }]], true); },
+  resetPwT: b => ask("Đặt lại mật khẩu giáo viên?", `Tài khoản <b>${esc(b.dataset.u)}</b> sẽ nhận mật khẩu mới gồm 6 số.`, [["Huỷ", "ghost"], ["Đặt lại", "pri", async () => { const r = await busy(() => call("resetPassword", { username: b.dataset.u })); NEWACC = [r]; NEWACC.kind = "teachers"; renderAdmin(); window.scrollTo(0, 0); }]]),
+  lockT: async b => { await busy(() => call("setUserStatus", { username: b.dataset.u, status: b.dataset.v })); ADM.teachers.forEach(t => { if (t.username === b.dataset.u) t.status = b.dataset.v; }); renderAdmin(); },
+  delT: b => ask("Xoá tài khoản giáo viên?", `Xoá <b>${esc(b.dataset.u)}</b>. Học sinh và kết quả không bị ảnh hưởng.`, [["Huỷ", "ghost"], ["Xoá", "red", async () => { await busy(() => call("deleteUser", { username: b.dataset.u })); ADM.teachers = ADM.teachers.filter(t => t.username !== b.dataset.u); renderAdmin(); }]]),
+  chatWith: b => { aTab = "chat"; drawTabs(); paintBadges(); pickThread(b.dataset.u); loadThreads(true); },
+  pickThread: b => pickThread(b.dataset.u),
+  backThreads: () => { if (isStaff()) { CHAT.student = null; stopChatPoll(); renderAdmin(); } },
+  reloadChat: () => { loadThreads(); if (CHAT.student) fetchChat(); },
+  reloadPay: () => loadPays(),
+  paySet: async b => { await busy(() => call("paySet", { ids: [b.dataset.id], status: b.dataset.v })); const p = PAYS.find(x => x.id === b.dataset.id); if (p) p.status = b.dataset.v; toast(b.dataset.v === "da" ? "Đã xác nhận – đề đã mở cho học sinh" : "Đã cập nhật"); renderAdmin(); pollBadges(); },
+  grantPay: () => { const fees = ADM.exams.filter(x => x.fee); if (!fees.length) return toast("Chưa có đề nào thu phí");
+    ask("Miễn phí đề cho học sinh", `<div class="field"><label>Học sinh</label><select id="gpU">${ADM.users.filter(u => u.status === "active").map(u => `<option value="${esc(u.username)}">${esc(u.cls)} · ${esc(u.name)}</option>`).join("")}</select></div>
+      <div class="field" style="margin-top:8px"><label>Đề</label><select id="gpN">${fees.map(x => `<option value="${x.n}">Đề ${x.n} (${fmtVND(x.fee)})</option>`).join("")}</select></div>`,
+      [["Huỷ", "ghost"], ["Mở miễn phí", "pri", async () => { await busy(() => call("payGrant", { username: $("#gpU").value, n: +$("#gpN").value })); toast("Đã mở đề miễn phí"); loadPays(); }]], true); },
+  exportPay: () => { if (!PAYS || !PAYS.length) return toast("Chưa có dữ liệu");
+    downloadBlob(makeXlsx([{ name: "Thanh toán", rows: [["Thời điểm", "Họ và tên", "Lớp", "Tên đăng nhập", "Đề", "Số tiền", "Nội dung CK", "Trạng thái", "Người xác nhận", "Lúc xác nhận"]].concat(PAYS.map(p => [fmtT(p.at), p.name, p.cls, p.username, p.n, p.amount, p.memo, (PST[p.status] || [0, p.status])[1], p.by, fmtT(p.doneAt)])) }]), `VSAT_thanh_toan_${today()}.xlsx`); },
+  toggleReg: async () => { SET = await busy(() => call("saveSettings", { regOpen: !SET.regOpen, regClasses: $("#sRegCls").value })); toast(SET.regOpen ? "Đã mở đăng ký" : "Đã tắt đăng ký"); renderAdmin(); },
+  saveReg: async () => { SET = await busy(() => call("saveSettings", { regClasses: $("#sRegCls").value })); toast("Đã lưu"); renderAdmin(); },
+  savePay: async () => { SET = await busy(() => call("saveSettings", { payQr: $("#sQr").value, payName: $("#sPayName").value, payNote: $("#sPayNote").value })); toast("Đã lưu cài đặt thanh toán"); renderAdmin(); },
   upToggle: () => { UP.open = !UP.open; renderAdmin(); },
   upHelp: () => ask("Quy tắc viết tệp đề", `<pre style="white-space:pre-wrap;font-size:12.5px;line-height:1.5;margin:0;max-height:55vh;overflow:auto">${esc(EXAM_TEMPLATE_HELP)}</pre>`, [["Đã hiểu", "pri"]]),
   upSample: async () => { const n = ADM.exams.length ? ADM.exams[0].n : null; if (!n) return dlText(EXAM_TEMPLATE_HELP, "Huong_dan_tep_de.txt");
@@ -1004,6 +1229,7 @@ addEventListener("pagehide", () => { if (dirty && ATT && !review) { try { naviga
 /* ---------------- khởi động ---------------- */
 (async function boot() {
   if (!/^https:\/\/script\.google\.com\/|^http:\/\/localhost/.test(API_URL)) { showScreen("login"); $("#loginErr").innerHTML = "Trang chưa được kết nối với máy chủ (Google Apps Script). Giáo viên cần hoàn tất bước cài đặt."; $("#loginErr").classList.remove("hide"); return; }
+  checkReg();
   if (!TOKEN) return showScreen("login");
   try { ME = await call("me"); enter(); } catch (e) { showScreen("login"); }
 })();
