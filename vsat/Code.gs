@@ -1,0 +1,357 @@
+/**
+ * VSAT NÂNG CAO 2027 – Máy chủ (Google Apps Script gắn với Google Sheet dữ liệu)
+ * ---------------------------------------------------------------------------
+ * Cách cài (chỉ làm một lần):
+ *  1. Mở Google Sheet "VSAT Nâng cao 2027 – Dữ liệu" → Tiện ích mở rộng → Apps Script.
+ *  2. Xoá hết mã cũ, dán toàn bộ file này, sửa dòng ADMIN_PASSWORD bên dưới → Lưu (biểu tượng đĩa).
+ *  3. Chọn hàm "setup" ở thanh trên → ▶ Chạy → cấp quyền (Nâng cao → Đi tới … → Cho phép).
+ *  4. Triển khai → Tùy chọn triển khai mới → ⚙ Ứng dụng web:
+ *       Thực thi với tư cách: Tôi · Người có quyền truy cập: Bất kỳ ai → Triển khai.
+ *  5. Sao chép "URL ứng dụng web" (đuôi /exec) gửi cho Claude.
+ * Lần sau chỉ sửa: Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai.
+ */
+const ADMIN_USER = 'admin';
+const ADMIN_PASSWORD = 'doimatkhau123';   // ← ĐỔI mật khẩu quản trị trước khi chạy setup
+const SERVER_VERSION = 1;
+const SESSION_HOURS = 6;
+const TOTAL_ITEMS = 67;
+
+const SCHEMA = {
+  Users:    ['username', 'name', 'cls', 'role', 'status', 'hash', 'salt', 'createdAt', 'lastLogin'],
+  Exams:    ['n', 'Tên đề', 'Chủ đề', 'Mở cho HS', 'Lớp được làm', 'Xem đáp án', 'Số lần làm tối đa', 'Thời gian (phút)', 'paper', 'key'],
+  Attempts: ['id', 'username', 'n', 'start', 'end', 'status', 'answers', 'saved'],
+  Results:  ['id', 'submittedAt', 'username', 'name', 'cls', 'n', 'title', 'correct', 'score', 'p1', 'p2', 'p3', 'p4',
+             'durationSec', 'auto', 'leave', 'flags', 'wrong', 'answers', 'attemptId', 'device']
+};
+
+/* =============================== WEB ================================== */
+function doGet() { return out_({ ok: true, app: 'VSAT Nâng cao 2027', version: SERVER_VERSION }); }
+function doPost(e) {
+  let req = {};
+  try { req = JSON.parse(e.postData.contents || '{}'); } catch (err) { return out_({ ok: false, error: 'Dữ liệu gửi lên không hợp lệ.' }); }
+  return out_(api(req.action, req.payload || {}, req.token || ''));
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+const ACTIONS = {
+  ping: () => ({ version: SERVER_VERSION }),
+  login: login_, me: me_, logout: logout_, changePassword: changePassword_,
+  listExams: listExams_, startExam: startExam_, saveProgress: saveProgress_, submitExam: submitExam_,
+  myResults: myResults_, review: review_,
+  adminData: adminData_, addStudents: addStudents_, resetPassword: resetPassword_, resetClass: resetClass_,
+  setUserStatus: setUserStatus_, deleteUser: deleteUser_, editUser: editUser_,
+  updateExams: updateExams_, results: results_, deleteResult: deleteResult_, revokeAll: revokeAll_
+};
+function api(action, p, token) {
+  try {
+    const fn = ACTIONS[action];
+    if (!fn) throw new Error('Chức năng không tồn tại: ' + action);
+    return { ok: true, data: fn(p || {}, token) };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message || err) };
+  }
+}
+
+/* ============================== SHEETS ================================ */
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function sh_(name) {
+  const ss = ss_(); let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, SCHEMA[name].length).setValues([SCHEMA[name]]); sh.setFrozenRows(1); }
+  return sh;
+}
+function rows_(name) {
+  const sh = sh_(name), v = sh.getDataRange().getValues(); if (v.length < 2) return [];
+  const h = v[0].map(String);
+  return v.slice(1).map((r, i) => { const o = { _row: i + 2 }; h.forEach((k, j) => o[k] = r[j] === null || r[j] === undefined ? '' : r[j]); return o; });
+}
+function append_(name, obj) {
+  const sh = sh_(name), h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  sh.appendRow(h.map(k => obj[k] === undefined ? '' : txt_(obj[k])));
+}
+function update_(name, row, obj) {
+  const sh = sh_(name), h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  Object.keys(obj).forEach(k => { const c = h.indexOf(k); if (c >= 0) sh.getRange(row, c + 1).setValue(txt_(obj[k])); });
+}
+// Chuỗi được thêm dấu ' ở đầu để Google Sheet giữ nguyên dạng chữ (không tự đổi thành ngày/số)
+function txt_(v) { if (typeof v === 'number' || typeof v === 'boolean') return v; const s = String(v == null ? '' : v); return s === '' ? '' : "'" + s; }
+function withLock_(fn) { const l = LockService.getScriptLock(); l.waitLock(25000); try { return fn(); } finally { l.releaseLock(); } }
+const now_ = () => new Date().toISOString();
+
+/* ============================== SETUP ================================= */
+function setup() {
+  const ss = ss_();
+  // Trang tính đề thi có thể được tạo sẵn từ file CSV (trang đầu tiên có ô A1 = "n")
+  if (!ss.getSheetByName('Exams')) {
+    const first = ss.getSheets().find(s => String(s.getRange(1, 1).getValue()) === 'n');
+    if (first) first.setName('Exams');
+  }
+  Object.keys(SCHEMA).forEach(n => {
+    const sh = sh_(n);
+    sh.getRange(1, 1, 1, SCHEMA[n].length).setFontWeight('bold').setBackground('#26215c').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+  });
+  const ex = sh_('Exams');
+  ex.setColumnWidth(9, 120); ex.setColumnWidth(10, 120);
+  if (!rows_('Users').some(u => u.username === ADMIN_USER)) {
+    const salt = Utilities.getUuid();
+    append_('Users', { username: ADMIN_USER, name: 'Quản trị', cls: '', role: 'admin', status: 'active', hash: hash_(ADMIN_PASSWORD, salt), salt, createdAt: now_() });
+  }
+  const n = rows_('Exams').filter(r => r.n).length;
+  Logger.log('Xong. Có ' + n + ' đề trong trang Exams. Đăng nhập: ' + ADMIN_USER);
+}
+function resetAdminPassword() {
+  const u = rows_('Users').find(x => x.username === ADMIN_USER);
+  if (!u) { setup(); return; }
+  const salt = Utilities.getUuid(); update_('Users', u._row, { hash: hash_(ADMIN_PASSWORD, salt), salt, status: 'active' });
+  Logger.log('Đã đặt lại mật khẩu cho tài khoản ' + ADMIN_USER);
+}
+
+/* =============================== AUTH ================================= */
+function hash_(pw, salt) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + pw, Utilities.Charset.UTF_8)
+    .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function epoch_() { return PropertiesService.getScriptProperties().getProperty('EPOCH') || '1'; }
+function login_(p) {
+  const un = String(p.username || '').trim().toLowerCase(), pw = String(p.password || '');
+  if (!un || !pw) throw new Error('Hãy nhập tên đăng nhập và mật khẩu.');
+  const u = rows_('Users').find(x => String(x.username).toLowerCase() === un);
+  if (!u || hash_(pw, u.salt) !== u.hash) throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
+  if (u.status !== 'active') throw new Error('Tài khoản đang bị khoá. Hãy liên hệ giáo viên.');
+  const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  CacheService.getScriptCache().put('t_' + token, JSON.stringify({ u: u.username, e: epoch_() }), SESSION_HOURS * 3600);
+  update_('Users', u._row, { lastLogin: now_() });
+  return { token, user: pub_(u) };
+}
+function pub_(u) { return { username: u.username, name: u.name, cls: u.cls, role: u.role }; }
+function currentUser_(token) {
+  const raw = token && CacheService.getScriptCache().get('t_' + token);
+  if (!raw) throw new Error('PHIEN_HET_HAN');
+  const s = JSON.parse(raw);
+  if (s.e !== epoch_()) throw new Error('PHIEN_HET_HAN');
+  const u = rows_('Users').find(x => x.username === s.u);
+  if (!u || u.status !== 'active') throw new Error('PHIEN_HET_HAN');
+  return u;
+}
+function requireAdmin_(token) { const u = currentUser_(token); if (u.role !== 'admin') throw new Error('Chỉ giáo viên mới dùng được chức năng này.'); return u; }
+function me_(p, token) { return pub_(currentUser_(token)); }
+function logout_(p, token) { if (token) CacheService.getScriptCache().remove('t_' + token); return true; }
+function changePassword_(p, token) {
+  const u = currentUser_(token);
+  if (hash_(String(p.old || ''), u.salt) !== u.hash) throw new Error('Mật khẩu cũ không đúng.');
+  const nw = String(p.new || ''); if (nw.length < 6) throw new Error('Mật khẩu mới cần ít nhất 6 kí tự.');
+  const salt = Utilities.getUuid(); update_('Users', u._row, { hash: hash_(nw, salt), salt });
+  return true;
+}
+function revokeAll_(p, token) {
+  requireAdmin_(token);
+  PropertiesService.getScriptProperties().setProperty('EPOCH', String(Date.now()));
+  return true; // mọi phiên (kể cả của giáo viên) hết hạn – đăng nhập lại
+}
+
+/* ============================== EXAMS ================================= */
+function examRows_() { return rows_('Exams').filter(r => r.n !== '' && r.paper); }
+function cfg_(r) {
+  const open = /^(có|co|mở|mo|yes|true|x)$/i.test(String(r['Mở cho HS']).trim());
+  const cls = String(r['Lớp được làm'] || '').trim();
+  const show = /^\s*ngay/i.test(String(r['Xem đáp án'])) ? 'ngay' : 'gv';
+  return { n: Number(r.n), title: String(r['Tên đề']), vi: String(r['Chủ đề']), open,
+    classes: !cls || /^tất cả|^all$/i.test(cls) ? [] : cls.split(/[,;]/).map(s => s.trim().toUpperCase()).filter(Boolean),
+    show, max: Number(r['Số lần làm tối đa']) || 0, minutes: Number(r['Thời gian (phút)']) || 60 };
+}
+function canSee_(u, c) { return u.role === 'admin' || (c.open && (!c.classes.length || c.classes.indexOf(String(u.cls).toUpperCase()) >= 0)); }
+function getExam_(n) {
+  const r = examRows_().find(x => Number(x.n) === Number(n)); if (!r) throw new Error('Không tìm thấy đề ' + n + '.');
+  return { r, c: cfg_(r) };
+}
+function listExams_(p, token) {
+  const u = currentUser_(token), res = rows_('Results').filter(x => x.username === u.username);
+  const att = rows_('Attempts').filter(a => a.username === u.username && a.status === 'open');
+  return examRows_().map(r => cfg_(r)).filter(c => canSee_(u, c)).map(c => {
+    const mine = res.filter(x => Number(x.n) === c.n), a = att.find(x => Number(x.n) === c.n && new Date(x.end) > new Date());
+    return { n: c.n, title: c.title, vi: c.vi, minutes: c.minutes, max: c.max, open: c.open, classes: c.classes, show: c.show,
+      tries: mine.length, best: mine.length ? Math.max.apply(null, mine.map(x => Number(x.score))) : null,
+      last: mine.length ? mine[mine.length - 1].id : null, active: a ? { id: a.id, end: a.end } : null };
+  }).sort((a, b) => a.n - b.n);
+}
+function startExam_(p, token) {
+  const u = currentUser_(token), E = getExam_(p.n), c = E.c;
+  if (!canSee_(u, c)) throw new Error('Đề này chưa được mở cho lớp của em.');
+  return withLock_(() => {
+    const atts = rows_('Attempts').filter(a => a.username === u.username && Number(a.n) === c.n && a.status === 'open');
+    let a = atts.find(x => new Date(x.end).getTime() + 120000 > Date.now());
+    if (!a) {
+      const tries = rows_('Results').filter(x => x.username === u.username && Number(x.n) === c.n).length;
+      if (u.role !== 'admin' && c.max && tries >= c.max) throw new Error('Em đã dùng hết ' + c.max + ' lượt làm đề này.');
+      const st = new Date(), en = new Date(st.getTime() + c.minutes * 60000);
+      a = { id: 'A' + st.getTime().toString(36) + Math.random().toString(36).slice(2, 6), username: u.username, n: c.n,
+        start: st.toISOString(), end: en.toISOString(), status: 'open', answers: '{}', saved: st.toISOString() };
+      append_('Attempts', a);
+    }
+    let ans = {}; try { ans = JSON.parse(a.answers || '{}'); } catch (e) {}
+    return { attempt: { id: a.id, start: a.start, end: a.end, n: c.n }, answers: ans, paper: JSON.parse(E.r.paper), minutes: c.minutes, serverNow: now_() };
+  });
+}
+function saveProgress_(p, token) {
+  const u = currentUser_(token);
+  const a = rows_('Attempts').find(x => x.id === p.attemptId && x.username === u.username);
+  if (!a || a.status !== 'open') return false;
+  const s = JSON.stringify(p.answers || {}); if (s.length > 40000) return false;
+  update_('Attempts', a._row, { answers: s, saved: now_() });
+  return true;
+}
+function items_(key) {
+  const L = [];
+  key.p1.forEach((q, i) => q.forEach((k, j) => L.push({ id: (i + 1) + '.' + j, q: i + 1, k, part: 0 })));
+  key.q8.forEach((k, j) => L.push({ id: '8.' + j, q: 8, k, part: 1 }));
+  key.q9.forEach((k, j) => L.push({ id: '9.' + j, q: 9, k, part: 1 }));
+  Object.keys(key.mcq).forEach(n => L.push({ id: n, q: Number(n), k: key.mcq[n].key, part: 1 }));
+  Object.keys(key.match).forEach(n => key.match[n].key.forEach((k, j) => L.push({ id: n + '.' + j, q: Number(n), k, part: 2 })));
+  key.cloze.forEach((k, j) => L.push({ id: String(21 + j), q: 21 + j, k, part: 3, text: true }));
+  return L;
+}
+const norm_ = s => String(s == null ? '' : s).trim().toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').replace(/[.,!?;:]+$/, '');
+function grade_(key, ans) {
+  const L = items_(key), by = [0, 0, 0, 0], tot = [0, 0, 0, 0]; let c = 0; const wrongQ = {}, marks = {};
+  L.forEach(it => {
+    tot[it.part]++; const v = ans[it.id];
+    const ok = it.text ? norm_(v) === norm_(it.k) && norm_(v) !== '' : String(v || '') === it.k;
+    marks[it.id] = ok ? 1 : 0; if (ok) { c++; by[it.part]++; } else wrongQ[it.q] = 1;
+  });
+  return { correct: c, score: Math.round(c * 150 / TOTAL_ITEMS), by, tot, wrong: Object.keys(wrongQ).join(', '), marks };
+}
+function submitExam_(p, token) {
+  const u = currentUser_(token);
+  return withLock_(() => {
+    const a = rows_('Attempts').find(x => x.id === p.attemptId && x.username === u.username);
+    if (!a) throw new Error('Không tìm thấy lượt làm bài.');
+    const prev = rows_('Results').find(x => x.attemptId === a.id);
+    if (a.status !== 'open' && prev) return resultOut_(prev, u);
+    const E = getExam_(a.n), key = JSON.parse(E.r.key), ans = p.answers || {};
+    const g = grade_(key, ans), sec = Math.round((Date.now() - new Date(a.start).getTime()) / 1000);
+    const late = Date.now() > new Date(a.end).getTime() + 120000;
+    const flags = [];
+    if (late) flags.push('nộp trễ');
+    if (Number(p.leave) >= 3) flags.push('rời màn hình ' + p.leave + ' lần');
+    if (sec < 600 && g.correct >= 50) flags.push('nộp rất nhanh');
+    const L = items_(key), compact = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25].map(q =>
+      q + ':' + L.filter(it => it.q === q).map(it => String(ans[it.id] || '-').trim() || '-').join(q >= 21 ? '' : '')).join(' ');
+    const r = { id: 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), submittedAt: now_(), username: u.username, name: u.name, cls: u.cls,
+      n: E.c.n, title: E.c.title, correct: g.correct, score: g.score, p1: g.by[0] + '/' + g.tot[0], p2: g.by[1] + '/' + g.tot[1],
+      p3: g.by[2] + '/' + g.tot[2], p4: g.by[3] + '/' + g.tot[3], durationSec: Math.min(sec, E.c.minutes * 60 + 120),
+      auto: p.auto ? 'Hết giờ – tự nộp' : 'Tự nộp', leave: Number(p.leave) || 0, flags: flags.join('; '), wrong: g.wrong,
+      answers: JSON.stringify(ans), attemptId: a.id, device: String(p.device || '').slice(0, 30) };
+    append_('Results', r);
+    update_('Attempts', a._row, { status: 'done', answers: JSON.stringify(ans), saved: now_() });
+    return resultOut_(r, u);
+  });
+}
+function resultOut_(r, u) {
+  const E = getExam_(r.n);
+  const out = { id: r.id, n: Number(r.n), title: r.title, correct: Number(r.correct), score: Number(r.score), submittedAt: r.submittedAt,
+    parts: [r.p1, r.p2, r.p3, r.p4], durationSec: Number(r.durationSec), auto: r.auto, canReview: u.role === 'admin' || E.c.show === 'ngay' };
+  return out;
+}
+function myResults_(p, token) {
+  const u = currentUser_(token);
+  return rows_('Results').filter(x => x.username === u.username).map(r => resultOut_(r, u)).reverse();
+}
+function review_(p, token) {
+  const u = currentUser_(token);
+  const r = rows_('Results').find(x => x.id === p.id); if (!r) throw new Error('Không tìm thấy bài làm.');
+  if (u.role !== 'admin' && r.username !== u.username) throw new Error('Em không xem được bài này.');
+  const E = getExam_(r.n);
+  if (u.role !== 'admin' && E.c.show !== 'ngay') throw new Error('Giáo viên chưa mở đáp án đề này.');
+  const ans = JSON.parse(r.answers || '{}'), key = JSON.parse(E.r.key);
+  return { result: resultOut_(r, u), paper: JSON.parse(E.r.paper), key, answers: ans, marks: grade_(key, ans).marks, student: { name: r.name, cls: r.cls } };
+}
+
+/* ============================== ADMIN ================================= */
+function adminData_(p, token) {
+  requireAdmin_(token);
+  const users = rows_('Users').filter(u => u.role !== 'admin').map(u => ({ username: u.username, name: u.name, cls: u.cls, status: u.status, lastLogin: u.lastLogin, createdAt: u.createdAt }));
+  const res = rows_('Results');
+  const exams = examRows_().map(r => { const c = cfg_(r); const rr = res.filter(x => Number(x.n) === c.n);
+    return Object.assign(c, { done: rr.length, avg: rr.length ? Math.round(rr.reduce((a, x) => a + Number(x.score), 0) / rr.length) : null }); });
+  return { users, exams, version: SERVER_VERSION };
+}
+function slug_(s) {
+  return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+}
+function makeUsername_(name, cls, taken) {
+  const w = slug_(name).split(/\s+/).filter(Boolean); if (!w.length) throw new Error('Tên trống.');
+  const base = w[w.length - 1] + w.slice(0, -1).map(x => x[0]).join('') + slug_(cls).replace(/\s/g, '');
+  let un = base, k = 1; while (taken[un]) un = base + (++k);
+  taken[un] = 1; return un;
+}
+const pin_ = () => String(Math.floor(100000 + Math.random() * 900000));
+function addStudents_(p, token) {
+  requireAdmin_(token);
+  const list = (p.rows || []).map(r => ({ name: String(r.name || '').trim().replace(/\s+/g, ' '), cls: String(r.cls || '').trim().toUpperCase() })).filter(r => r.name && r.cls);
+  if (!list.length) throw new Error('Danh sách trống. Mỗi dòng: Họ và tên | Lớp');
+  if (list.length > 300) throw new Error('Mỗi lần tối đa 300 học sinh.');
+  return withLock_(() => {
+    const taken = {}; rows_('Users').forEach(u => taken[String(u.username).toLowerCase()] = 1);
+    const out = [], sh = sh_('Users'), h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String), vals = [];
+    list.forEach(r => {
+      const un = makeUsername_(r.name, r.cls, taken), pw = pin_(), salt = Utilities.getUuid();
+      const o = { username: un, name: r.name, cls: r.cls, role: 'student', status: 'active', hash: hash_(pw, salt), salt, createdAt: now_(), lastLogin: '' };
+      vals.push(h.map(k => txt_(o[k]))); out.push({ name: r.name, cls: r.cls, username: un, password: pw });
+    });
+    sh.getRange(sh.getLastRow() + 1, 1, vals.length, h.length).setValues(vals);
+    return out;
+  });
+}
+function findStudent_(username) {
+  const u = rows_('Users').find(x => x.username === username); if (!u) throw new Error('Không tìm thấy tài khoản.');
+  if (u.role === 'admin') throw new Error('Không thao tác trên tài khoản quản trị ở đây.'); return u;
+}
+function resetPassword_(p, token) {
+  requireAdmin_(token); const u = findStudent_(p.username), pw = pin_(), salt = Utilities.getUuid();
+  update_('Users', u._row, { hash: hash_(pw, salt), salt }); return { username: u.username, name: u.name, cls: u.cls, password: pw };
+}
+function resetClass_(p, token) {
+  requireAdmin_(token); const cls = String(p.cls || '').toUpperCase(); if (!cls) throw new Error('Hãy chọn lớp.');
+  return withLock_(() => rows_('Users').filter(u => u.role !== 'admin' && String(u.cls).toUpperCase() === cls).map(u => {
+    const pw = pin_(), salt = Utilities.getUuid(); update_('Users', u._row, { hash: hash_(pw, salt), salt });
+    return { username: u.username, name: u.name, cls: u.cls, password: pw }; }));
+}
+function setUserStatus_(p, token) {
+  requireAdmin_(token);
+  const names = [].concat(p.usernames || p.username || []), st = p.status === 'locked' ? 'locked' : 'active';
+  return withLock_(() => { let k = 0; rows_('Users').forEach(u => { if (u.role !== 'admin' && names.indexOf(u.username) >= 0) { update_('Users', u._row, { status: st }); k++; } }); return k; });
+}
+function editUser_(p, token) {
+  requireAdmin_(token); const u = findStudent_(p.username);
+  update_('Users', u._row, { name: String(p.name || u.name).trim(), cls: String(p.cls || u.cls).trim().toUpperCase() }); return true;
+}
+function deleteUser_(p, token) {
+  requireAdmin_(token);
+  return withLock_(() => { const u = findStudent_(p.username); sh_('Users').deleteRow(u._row);
+    if (p.withResults) { const rr = rows_('Results').filter(x => x.username === u.username).map(x => x._row).sort((a, b) => b - a); rr.forEach(r => sh_('Results').deleteRow(r)); }
+    return true; });
+}
+function updateExams_(p, token) {
+  requireAdmin_(token);
+  const ns = [].concat(p.ns || []).map(Number), f = p.fields || {};
+  return withLock_(() => { let k = 0;
+    examRows_().forEach(r => { if (ns.indexOf(Number(r.n)) < 0) return; const o = {};
+      if ('open' in f) o['Mở cho HS'] = f.open ? 'Có' : 'Không';
+      if ('classes' in f) o['Lớp được làm'] = f.classes && f.classes.length ? [].concat(f.classes).join(', ') : 'Tất cả';
+      if ('show' in f) o['Xem đáp án'] = f.show === 'ngay' ? 'Ngay sau khi nộp' : 'Giáo viên mở sau';
+      if ('max' in f) o['Số lần làm tối đa'] = Number(f.max) || 0;
+      if ('minutes' in f) o['Thời gian (phút)'] = Math.max(5, Number(f.minutes) || 60);
+      update_('Exams', r._row, o); k++; });
+    return k; });
+}
+function results_(p, token) {
+  requireAdmin_(token);
+  return rows_('Results').filter(r => (!p.cls || String(r.cls).toUpperCase() === String(p.cls).toUpperCase()) && (!p.n || Number(r.n) === Number(p.n)))
+    .map(r => ({ id: r.id, submittedAt: r.submittedAt, username: r.username, name: r.name, cls: r.cls, n: Number(r.n), title: r.title,
+      correct: Number(r.correct), score: Number(r.score), parts: [r.p1, r.p2, r.p3, r.p4], durationSec: Number(r.durationSec),
+      auto: r.auto, leave: Number(r.leave) || 0, flags: r.flags, wrong: r.wrong })).reverse();
+}
+function deleteResult_(p, token) {
+  requireAdmin_(token);
+  return withLock_(() => { const r = rows_('Results').find(x => x.id === p.id); if (!r) throw new Error('Không tìm thấy kết quả.'); sh_('Results').deleteRow(r._row); return true; });
+}

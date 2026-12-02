@@ -1,0 +1,5 @@
+import sys
+api=sys.argv[1]; out=sys.argv[2] if len(sys.argv)>2 else 'index.html'
+t=open('app.html').read().replace('__BASE_CSS__',open('base.css').read()).replace('__API_URL__',api)
+assert '<'+'?' not in t
+open(out,'w').write(t); print('OK',out,len(t)//1024,'KB')
