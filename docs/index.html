@@ -171,6 +171,7 @@
     body.ig-on .page{-webkit-user-select:none;user-select:none}
     body.ig-on .page input, body.ig-on .page textarea{-webkit-user-select:text;user-select:text}
     .igtag{display:inline-block;margin:2px 0;white-space:normal;line-height:1.35}
+    .btn.waiting{opacity:.75;background:#e9e5f5!important;color:#5b21b6!important;box-shadow:none}
     .arr-hint{font-size:13px;color:#6d28d9;font-weight:600;margin:2px 0 8px}
     .arr{display:grid;gap:8px;margin:0 0 14px}
     .arr-row{display:flex;gap:12px;align-items:flex-start;background:#faf7ff;border:1px solid #ece5fb;border-radius:12px;padding:9px 14px;line-height:1.55;font-size:15.5px}
@@ -866,6 +867,7 @@ async function openExercise(id, preview) {
   await run(async () => {
     S.ex = await call('getExercise', { id });
     S.ex.preview = !!preview;
+    S.ex.t0 = load('st_' + id) || Date.now(); if (!preview) store('st_' + id, S.ex.t0);
     S.answers = load('draft_' + id) || {};
     renderExercise();
   });
@@ -945,11 +947,15 @@ function updateProgress() {
 async function submitExercise(force) {
   const e = S.ex; if (!e) return;
   const missing = e.questions.filter(q => !String(S.answers[q.order] || '').trim()).length;
+  if (!force && isStudent() && !e.preview && e.timeLimit > 0) {
+    const wait = minWait(load('start_' + e.id) || e.t0, e.timeLimit * 60);
+    if (wait > 0) return toast(`Chưa được nộp: cần làm ít nhất một nửa thời gian (${Math.round(e.timeLimit / 2)} phút). Còn ${fmtClock(wait)} nữa.`, 'err');
+  }
   if (!force && missing && !(await confirmBox(`Bạn còn ${missing} câu chưa làm. Vẫn nộp bài chứ?`, 'Nộp bài'))) return;
   await run(async () => {
-    const r = await call('submit', { id: e.id, answers: S.answers, integrity: igPayload() });
+    const r = await call('submit', { id: e.id, answers: S.answers, integrity: igPayload(), seconds: Math.round((Date.now() - (e.t0 || Date.now())) / 1000), auto: !!force });
     igDone();
-    store('draft_' + e.id, null); store('start_' + e.id, null);
+    store('draft_' + e.id, null); store('start_' + e.id, null); store('st_' + e.id, null);
     clearInterval(S.exTimer); S.exTimer = null;
     S.ex = null;
     showResult(r);
@@ -975,7 +981,7 @@ function scoreSummary(r) {
   return `<div class="card score-card">
     <div class="ring" style="background:${ring}"><div style="color:${color}">${p == null ? '…' : p + '%'}</div></div>
     <div style="flex:1;min-width:220px"><h2>${cheer}</h2><p style="margin:6px 0 0">${line}</p>
-      <p class="muted small" style="margin:6px 0 0">${esc(r.title)} · ${esc(levelName(r.level))} · ${esc(r.subLevel)} · ${fmtDate(r.submittedAt)}</p>
+      <p class="muted small" style="margin:6px 0 0">${esc(r.title)} · ${esc(levelName(r.level))} · ${esc(r.subLevel)} · ${fmtDate(r.submittedAt)}${r.seconds ? ' · ⏱ Thời gian làm: ' + fmtSec(r.seconds) : ''}</p>
       ${r.teacherComment ? `<div class="explain" style="margin-top:10px">💬 <b>Nhận xét của ${esc(r.reviewedBy || 'giáo viên')}:</b><br>${esc(r.teacherComment).replace(/\n/g, '<br>')}</div>` : ''}
     </div></div>`;
 }
@@ -1312,7 +1318,8 @@ async function delUserDo(id) {
 function allResults() {
   const ex = (S.adm.results || []).map(r => { const tot = (+r.autoTotal || 0) + (+r.essayTotal || 0);
     return Object.assign({}, r, { kind: 'ex', key: 'ex:' + r.exerciseId,
-      score10: r.needsReview || !tot ? null : Math.round(((+r.autoScore || 0) + (+r.essayScore || 0)) / tot * 1000) / 100 }); });
+      score10: r.needsReview || !tot ? null : Math.round(((+r.autoScore || 0) + (+r.essayScore || 0)) / tot * 1000) / 100,
+      seconds: r.seconds || (r.integrity || {}).sec || 0 }); });
   const xm = (S.adm.examRes || []).map(r => ({ id: r.id, kind: 'exam', key: 'exam:' + r.examId, title: r.title, className: r.className, fullName: r.fullName,
     username: r.username, submittedAt: r.submittedAt, score: r.score, score10: r.score, percent: Math.round(r.score * 100) / 10, needsReview: false,
     sub: typeName(r.examType) + ' · Lớp ' + r.grade, correct: r.correct, total: r.total, seconds: r.seconds, integrity: r.integrity || {}, similar: r.similar }));
@@ -1346,7 +1353,7 @@ function aResults() {
     ${list.slice(0, 300).map(r => `<tr><td class="muted">${fmtDate(r.submittedAt)}</td>
       <td><b>${esc(r.fullName)}</b><div class="muted small">${r.className ? 'Lớp ' + esc(r.className) + ' · ' : ''}@${esc(r.username)}</div></td>
       <td><b>${esc(r.title)}</b><div class="muted small">${r.kind === 'exam' ? '📄 Đề · ' + esc(r.sub) : '📝 Bài tập · ' + esc(r.subLevel)}</div></td>
-      <td>${r.score10 != null ? `<span class="tag ${r.score10 >= 8 ? 'ok' : r.score10 >= 5 ? '' : 'bad'}">${fmtScore(r.score10)}/10</span>` : ''} ${r.needsReview ? '<span class="tag warn">Cần chấm</span>' : ''}</td>
+      <td>${r.score10 != null ? `<span class="tag ${r.score10 >= 8 ? 'ok' : r.score10 >= 5 ? '' : 'bad'}">${fmtScore(r.score10)}/10</span>` : ''} ${r.needsReview ? '<span class="tag warn">Cần chấm</span>' : ''}${r.seconds ? `<div class="muted small" style="margin-top:4px">⏱ ${fmtSec(r.seconds)}</div>` : ''}</td>
       <td style="max-width:280px">${igCell(r) || '<span class="muted small">—</span>'}</td>
       <td>${r.kind === 'exam' ? `<button class="btn sm" data-act="xaView" data-id="${esc(r.id)}">Xem</button>`
         : `<button class="btn sm ${r.needsReview ? 'primary' : ''}" data-act="gradeOpen" data-id="${esc(r.id)}">${r.needsReview ? 'Chấm bài' : 'Xem'}</button>`}</td></tr>`).join('')}
@@ -1425,7 +1432,7 @@ function exportResults() {
   // Sheet 1: chi tiết từng lượt
   const detail = [['STT', 'Lớp', 'Họ và tên', 'Tên đăng nhập', 'Loại', 'Bài tập / Đề', 'Lần làm', 'Điểm gốc', 'Điểm (thang 10)', 'Trạng thái', 'Nhận xét của GV', 'Thời gian nộp',
     'Thời gian làm (phút)', 'Rời trang (lần)', 'Thời gian rời trang (giây)', 'Cố dán / sao chép (lần)', 'Nghi vấn gian lận']];
-  const igCols = r => { const g = r.integrity || {}, sec = g.sec || r.seconds || 0;
+  const igCols = r => { const g = r.integrity || {}, sec = r.seconds || g.sec || 0;
     return [sec ? Math.round(sec / 6) / 10 : '', g.lv || 0, g.aw || 0, (g.ps || 0) + (g.cp || 0), igFlags(r).map(x => x.t).join(' · ')]; };
   sorted.forEach((r, i) => detail.push([].concat(r.kind === 'exam'
     ? [i + 1, r.className || '', r.fullName, r.username, 'Đề thi', r.title, r._nth, `${r.correct}/${r.total} câu đúng`, num(r.score10), 'Đã có điểm', '', d(r.submittedAt)]
@@ -1938,6 +1945,7 @@ function exTimerStart() {
     if (!S.ex || S.ex.id !== e.id || !document.getElementById('exClock')) { clearInterval(S.exTimer); S.exTimer = null; return; }
     const left = limit - (Date.now() - st) / 1000;
     const c = $('#exClock'); c.textContent = '⏱ ' + fmtClock(left); c.classList.toggle('low', left < 60);
+    if (isStudent() && !e.preview) submitWaitBtns('[data-act=submit]', minWait(st, limit), 'Nộp bài');
     if (left <= 0) { clearInterval(S.exTimer); S.exTimer = null; toast('Hết giờ! Bài được nộp tự động.', 'err'); submitExercise(true); }
   };
   tick(); S.exTimer = setInterval(tick, 1000);
@@ -3151,7 +3159,7 @@ const READ = {};
 function readBtn(key, label) { return `<button class="btn sm mread" data-act="readOpen" data-id="${key}">📖 ${label || 'Xem bài đọc'}</button>`; }
 function readOpen(key) { openModal(`<div style="display:flex;justify-content:space-between;align-items:center"><h3>📖 Bài đọc</h3><button class="btn sm" data-act="closeModal">✕ Đóng</button></div>
   <div class="xpassage">${READ[key] || ''}</div>`, true); }
-function scriptHTML(script) { return script.map(([w, t]) => `<p style="margin:0 0 8px">${w ? `<b>${esc(w)}:</b> ` : ''}${esc(t)}</p>`).join(''); }
+function scriptHTML(script) { return script.map(([w, t]) => `<p style="margin:0 0 8px">${w ? `<b>${esc(spk(w).name)}:</b> ` : ''}${esc(t)}</p>`).join(''); }
 
 /* ---------- Danh sách đề ---------- */
 async function showExams() {
@@ -3230,10 +3238,21 @@ function examStart(fresh) {
   tickExam();
   igStart(X.e.antiCheat, 'exam_' + id, () => examSubmit(true));
 }
+/** Số giây còn phải chờ trước khi được nộp (phải làm ít nhất 1/2 thời gian quy định) */
+function minWait(t0, limitSec) { return t0 && limitSec > 0 ? Math.max(0, limitSec / 2 - (Date.now() - t0) / 1000) : 0; }
+function submitWaitBtns(sel, wait, label) {
+  document.querySelectorAll(sel).forEach(b => {
+    if (!b.dataset.label) b.dataset.label = b.textContent;
+    b.classList.toggle('waiting', wait > 0);
+    b.textContent = wait > 0 ? `⏳ Nộp sau ${fmtClock(wait)}` : b.dataset.label;
+    b.title = wait > 0 ? 'Phải làm ít nhất một nửa thời gian quy định mới được nộp' : '';
+  });
+}
 function examLeft() { return X.e.duration * 60 - (Date.now() - X.st.startedAt) / 1000; }
 function tickExam() {
   const left = examLeft();
   document.querySelectorAll('.xclock').forEach(el => { el.textContent = '⏱ ' + fmtClock(left); el.classList.toggle('low', left < 300); });
+  if (isStudent() && !X.e.preview) submitWaitBtns('[data-act=xSubmit]', minWait(X.st.startedAt, X.e.duration * 60));
   if (left <= 0 && !X.submitting) { toast('⏰ Hết giờ! Bài đang được nộp…'); examSubmit(true); }
 }
 function saveExamDraft() { store('exam_' + X.e.id, X.st); }
@@ -3322,6 +3341,10 @@ function examGridModal() {
 
 async function examSubmit(auto) {
   if (X.submitting) return;
+  if (!auto && isStudent() && !X.e.preview) {
+    const wait = minWait(X.st.startedAt, X.e.duration * 60);
+    if (wait > 0) return toast(`Chưa được nộp: cần làm ít nhất một nửa thời gian (${Math.round(X.e.duration / 2)} phút). Còn ${fmtClock(wait)} nữa.`, 'err');
+  }
   if (!auto) {
     updateExamGrid();
     const miss = X.total - X.done, fl = Object.keys(X.st.flags).length;
@@ -3332,7 +3355,7 @@ async function examSubmit(auto) {
   stopExamTimers();
   try {
     const seconds = Math.min(X.e.duration * 60, Math.round((Date.now() - X.st.startedAt) / 1000));
-    const r = await call('examSubmit', { id: X.e.id, answers: X.st.answers, seconds, integrity: igPayload() });
+    const r = await call('examSubmit', { id: X.e.id, answers: X.st.answers, seconds, integrity: igPayload(), auto: !!auto });
     igDone();
     store('exam_' + X.e.id, null);
     X.submitting = false;
@@ -3345,6 +3368,49 @@ async function examSubmit(auto) {
 }
 
 /* ---------- Máy đọc phần nghe ---------- */
+
+/* ---- Giọng nam / nữ cho phần nghe đọc bằng máy ----
+   Ghi rõ: "Tom (nam): …" / "Mai (nữ): …". Không ghi thì đoán theo Mr/Mrs/Ms, vai (Boy, Mother…), tên tiếng Anh, tên Việt. */
+const VN = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+const G_TAG = /\s*\((nam|nữ|nu|male|female|m|f|boy|girl|man|woman)\)\s*$/i;
+const G_M = new Set(('mr mister sir uncle grandpa grandfather father dad daddy boy man male brother son husband king prince gentleman policeman waiter actor ong anh chu thay bac cau ' +
+  'tom john james david peter paul mark michael jack harry george tony ben sam daniel nick kevin brian chris adam alex andrew bill bob charlie david edward frank henry ian jake jason joe ' +
+  'jim justin kyle leo liam luke matt max mike nathan noah oliver oscar patrick richard robert ryan scott simon steve steven thomas tim william will dan josh lucas ethan jacob ' +
+  'nam minh hung tuan dung hai quang long phong duc khoa huy bao khoi tung son thang toan viet hieu trung kien lam phuc tai vinh quan dat thanh cuong hoang kiet nhan hung thinh tien trieu nghia hau loc').split(' '));
+const G_F = new Set(('mrs ms miss madam aunt grandma grandmother mother mom mum mummy girl woman female sister daughter wife queen princess lady waitress actress ba chi co em_gai ' +
+  'mary anna anne alice amy emma emily jane jenny jessica julia kate kathy laura linda lisa lucy maria mia nancy olivia rachel rose sarah sophie susan sue helen grace lily ella ' +
+  'chloe hannah amanda betty claire diana elena eva fiona holly isabella jill karen lauren megan monica nina paula rebecca sally sandra tina vicky wendy zoe kim ' +
+  'lan mai hoa linh huong trang ngoc nga ha thao vy nhi my thu hang hanh yen tuyet hong phuong nhung duyen uyen quynh chi ngan diep loan thuy hien dung lien chau oanh nhan tram trinh van xuan giang').split(' '));
+G_F.delete('dung'); G_F.delete('nhan');   // tên dùng cho cả nam và nữ → ưu tiên nam
+function spk(w) {
+  const m = String(w || '').match(G_TAG);
+  const name = String(w || '').replace(G_TAG, '').trim();
+  if (m) return { name, g: /^(nam|male|m|boy|man)$/i.test(m[1]) ? 'm' : 'f', how: 'ghi' };
+  const words = VN(name).replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean);
+  if (words.length >= 3 && words.includes('thi')) return { name, g: 'f', how: 'đoán' };   // tên Việt có "Thị" → nữ
+  if (words.length >= 3 && words.includes('van')) return { name, g: 'm', how: 'đoán' };   // "Văn" → nam
+  for (const t of words.slice(0, 1).concat(words.slice(-1))) { if (G_M.has(t)) return { name, g: 'm', how: 'đoán' }; if (G_F.has(t)) return { name, g: 'f', how: 'đoán' }; }
+  return { name, g: '', how: '' };
+}
+/** Bảng người nói → giọng; người chưa rõ thì xen kẽ, khác giọng với người đã biết */
+function voiceMap(script) {
+  const byName = {}, map = {}, order = [];   // gộp theo tên: "Tom (nam)" và "Tom" là cùng một người
+  (script || []).forEach(([w]) => {
+    if (!w) return; const s = spk(w), k = s.name.toLowerCase();
+    if (!byName[k]) { byName[k] = s; order.push(k); } else if (s.how === 'ghi') { byName[k].g = s.g; byName[k].how = 'ghi'; }
+    map[w] = byName[k];
+  });
+  const known = order.map(k => byName[k].g).filter(Boolean);
+  let next = known.length ? (known[0] === 'f' ? 'm' : 'f') : 'f';
+  order.forEach(k => { if (!byName[k].g) { byName[k].g = next; byName[k].how = 'xen kẽ'; next = next === 'f' ? 'm' : 'f'; } });
+  map._people = order.map(k => byName[k]);
+  return map;
+}
+function voiceLine(script) {
+  const map = voiceMap(script), ws = map._people.map(p => p.name), people = {}; map._people.forEach(p => { people[p.name] = p; });
+  return ws.length ? ws.map(w => `${esc(people[w].name)} → <b>${people[w].g === 'm' ? '♂ nam' : '♀ nữ'}</b>${people[w].how !== 'ghi' ? ` <span class="muted">(${people[w].how})</span>` : ''}`).join(' · ') : '';
+}
+
 function pickVoices() {
   const all = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en(-|_|$)/i.test(v.lang));
   const pref = v => (/GB|UK/i.test(v.lang + v.name) ? 0 : 1);
@@ -3374,9 +3440,9 @@ function ttsPlay(si) {
   if (plays >= 2 && !X.e.preview) return;
   X.st.plays[si] = plays + 1; saveExamDraft();
   const V = pickVoices();
-  const order = []; sec.script.forEach(([w]) => { if (order.indexOf(w) < 0) order.push(w); });
-  const voiceOf = w => (order.indexOf(w) % 2 === 0 ? V.fem : V.male);
-  const pitchOf = w => (order.indexOf(w) % 2 === 0 ? 1.1 : 0.9);
+  const vm = voiceMap(sec.script);
+  const voiceOf = w => ((vm[w] || {}).g === 'm' ? V.male : V.fem);
+  const pitchOf = w => ((vm[w] || {}).g === 'm' ? (V.male === V.fem ? 0.75 : 0.9) : 1.1);
   X.tts = { si };
   const b = $('#tts-' + si); if (b) { b.textContent = '⏹ Đang phát… (bấm để dừng)'; b.className = 'btn'; }
   const info = $('#ttsInfo-' + si);
@@ -3384,7 +3450,7 @@ function ttsPlay(si) {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-GB'; u.rate = 0.88; u.pitch = pitchOf(w);
     const v = voiceOf(w); if (v) { u.voice = v; u.lang = v.lang; }
-    u.onstart = () => { if (info) info.textContent = w ? `🗣 ${w}` : ''; };
+    u.onstart = () => { if (info) info.textContent = w ? `🗣 ${spk(w).name}` : ''; };
     if (i === sec.script.length - 1) u.onend = () => { if (X.tts.si === si) { X.tts = { si: -1 }; refreshTtsBtn(si); } };
     speechSynthesis.speak(u);
   });
@@ -3684,7 +3750,7 @@ function renderExamPreview() {
   let lastPart = '';
   $('#xePrev').innerHTML = p.sections.length ? `<table class="lb"><thead><tr><th>Phần</th><th>Section</th><th>Nghe</th><th>Bài đọc</th><th>Số câu</th></tr></thead><tbody>
     ${p.sections.map(s => { const r = `<tr><td>${s.part !== lastPart ? `<b>${esc(s.part)}</b>` : ''}</td><td>${esc(s.title || '—')}</td>
-      <td>${s.audioUrl ? '🔗 file' : s.script.length ? `🗣 ${s.script.length} lượt lời` : '—'}</td><td>${s.passage ? s.passage.split(/\s+/).length + ' từ' : '—'}</td><td>${s.questions.length}</td></tr>`; lastPart = s.part; return r; }).join('')}
+      <td>${s.audioUrl ? '🔗 file' : s.script.length ? `🗣 ${s.script.length} lượt lời<div class="small" style="margin-top:3px">${voiceLine(s.script)}</div>` : '—'}</td><td>${s.passage ? s.passage.split(/\s+/).length + ' từ' : '—'}</td><td>${s.questions.length}</td></tr>`; lastPart = s.part; return r; }).join('')}
     </tbody></table><p style="margin:10px 0 0"><b>Tổng: ${p.count} câu</b></p>
     ${p.errors.length ? `<div class="msg err">⚠️ ${p.errors.map(esc).join('<br>⚠️ ')}</div>` : '<div class="msg ok">✓ Đề hợp lệ, có thể lưu.</div>'}`
     : '<div class="muted">Chưa đọc được phần nào. Hãy dán nội dung đề (hoặc bấm “Xem mẫu”).</div>';
@@ -3721,7 +3787,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 12; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 13; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {

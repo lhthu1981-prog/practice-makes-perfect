@@ -11,7 +11,7 @@ Số lần làm: 2
 Listen to the announcement. Choose A (True) or B (False).
 [NGHE]
 Link: https://drive.google.com/file/d/.../view
-Announcer: Good morning, residents of Binh Minh Ward. This Sunday we will hold a Clean River Day...
+Announcer (nữ): Good morning, residents of Binh Minh Ward. This Sunday we will hold a Clean River Day...
 [CÂU HỎI]
 1. The activity will finish at noon.
 A. True
@@ -23,8 +23,8 @@ Giải thích: Bài nghe: "finish at ten o'clock".
 [HƯỚNG DẪN]
 Write ONE word or a number in each blank.
 [NGHE]
-Interviewer: How did you get involved?
-Hung: My neighbour started the kitchen five years ago.
+Interviewer (nữ): How did you get involved?
+Hung (nam): My neighbour started the kitchen five years ago.
 [CÂU HỎI]
 2. The kitchen was started ________ years ago.
 Đáp án: five|5
@@ -86,3 +86,4 @@ KEY WORD: **WHEN**
 → Ann ________ the phone rang.
 Đáp án: was cooking dinner when
 Giải thích: Quá khứ tiếp diễn + when + quá khứ đơn.
+

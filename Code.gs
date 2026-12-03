@@ -44,7 +44,7 @@ const SCHEMA = {
   Questions: ['exerciseId', 'order', 'type', 'question', 'A', 'B', 'C', 'D', 'answer', 'explanation', 'points'],
   Results:   ['id', 'userId', 'username', 'fullName', 'className', 'exerciseId', 'title', 'level', 'subLevel',
               'autoScore', 'autoTotal', 'essayScore', 'essayTotal', 'percent', 'needsReview',
-              'teacherComment', 'reviewedBy', 'answersJson', 'submittedAt', 'integrity'],
+              'teacherComment', 'reviewedBy', 'answersJson', 'submittedAt', 'integrity', 'seconds'],
   WordSets:   ['id', 'title', 'level', 'subLevel', 'status', 'createdBy', 'createdAt', 'updatedAt', 'ownerId'],
   Words:      ['setId', 'order', 'kind', 'text', 'meaning', 'example', 'image'],
   GameScores: ['id', 'userId', 'username', 'fullName', 'className', 'setId', 'setTitle', 'level', 'game',
@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 12;
+const SERVER_VERSION = 13;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -328,6 +328,22 @@ function exExtra_(e) {
 }
 
 /* ---- Chống gian lận: off = tắt · warn = nhắc nhở + ghi nhận (mặc định) · strict = tự nộp sau 3 lần rời trang ---- */
+/* ---- Thời gian làm bài: ghi giờ bắt đầu (máy chủ) và chỉ cho nộp sau 1/2 thời gian quy định ---- */
+function startKey_(kind, u, id) { return 'st_' + kind + '_' + u.id + '_' + id; }
+function markStart_(kind, u, id, limitSec) {
+  if (u.role === 'teacher' || !(limitSec > 0)) return;
+  const c = CacheService.getScriptCache(), k = startKey_(kind, u, id);
+  if (!c.get(k)) c.put(k, String(Date.now()), 21600);
+}
+function checkMinTime_(kind, u, id, limitSec, auto) {
+  if (u.role === 'teacher' || auto || !(limitSec > 0)) return;
+  const t = num_(CacheService.getScriptCache().get(startKey_(kind, u, id)));
+  if (!t) return;
+  const need = limitSec / 2 - (Date.now() - t) / 1000;
+  if (need > 5) throw new Error('Chưa được nộp bài: cần làm ít nhất một nửa thời gian quy định (' + Math.round(limitSec / 120) + ' phút). Còn khoảng ' + Math.ceil(need / 60) + ' phút nữa.');
+}
+function clearStart_(kind, u, id) { try { CacheService.getScriptCache().remove(startKey_(kind, u, id)); } catch (e) {} }
+
 function acMode_(v) { return ['off', 'warn', 'strict'].indexOf(v) >= 0 ? v : 'warn'; }
 /** Thông tin máy học sinh gửi lên: số lần rời trang, giây rời trang, số lần dán/sao chép, thời gian làm, tự nộp */
 function cleanIntegrity_(x, n, wrong) {
@@ -380,6 +396,7 @@ function getExercise_(p, token) {
   if (limitToAssigned_(u) && !assignedIds_(u, 'exercise')[e.id]) throw new Error('Bài tập này chưa được giao cho lớp của bạn.');
   requireSees_(u, e);
   checkAttempts_(u, num_(e.maxAttempts), triesOf_('Results', 'exerciseId', e.id, u.id), 'bài tập');
+  markStart_('ex', u, e.id, (num_(e.timeLimit) || 0) * 60);
   const questions = questionsOf_(e.id).map(function (q) {
     return { order: q.order, type: q.type, question: q.question, options: q.type === 'mcq' ? optionsOf_(q) : null, points: num_(q.points) || 1 };
   });
@@ -396,6 +413,7 @@ function submit_(p, token) {
   const e = findExercise_(p.id);
   if (e.status !== 'open' && u.role !== 'teacher') throw new Error('Bài tập này đang đóng.');
   checkAttempts_(u, num_(e.maxAttempts), triesOf_('Results', 'exerciseId', e.id, u.id), 'bài tập');
+  checkMinTime_('ex', u, e.id, (num_(e.timeLimit) || 0) * 60, p.auto);
   const qs = questionsOf_(e.id);
   if (!qs.length) throw new Error('Bài tập chưa có câu hỏi.');
   const answers = p.answers || {};
@@ -429,9 +447,11 @@ function submit_(p, token) {
     autoScore: autoScore, autoTotal: autoTotal, essayScore: '', essayTotal: essayTotal,
     percent: percent, needsReview: needsReview ? 'TRUE' : 'FALSE',
     teacherComment: '', reviewedBy: '', answersJson: JSON.stringify(detail), submittedAt: now_(),
-    integrity: u.role === 'teacher' ? '' : cleanIntegrity_(p.integrity, qs.length)
+    integrity: u.role === 'teacher' ? '' : cleanIntegrity_(p.integrity, qs.length),
+    seconds: clampInt_(p.seconds, 0, 86400)
   };
   withLock_(function () { append_('Results', row); });
+  clearStart_('ex', u, e.id);
   const out = buildResult_(row);
   out.passage = e.passage;
   Object.assign(out, exExtra_(e));
@@ -1168,6 +1188,7 @@ function examGet_(p, token) {
   requireSees_(u, e);
   const used = triesOf_('ExamResults', 'examId', e.id, u.id);
   checkAttempts_(u, num_(e.maxAttempts), used, 'đề');
+  markStart_('exam', u, e.id, (num_(e.duration) || 60) * 60);
   let n = 0;
   const sections = examSections_(e.id).map(function (s) {
     return { part: s.part, title: s.title, instruction: s.instruction, passage: s.passage, audioUrl: audioSrc_(s.audioUrl),
@@ -1201,6 +1222,7 @@ function examSubmit_(p, token) {
   const e = findExam_(p.id);
   if (e.status !== 'open' && u.role !== 'teacher') throw new Error('Đề này đang đóng.');
   checkAttempts_(u, num_(e.maxAttempts), triesOf_('ExamResults', 'examId', e.id, u.id), 'đề');
+  checkMinTime_('exam', u, e.id, (num_(e.duration) || 60) * 60, p.auto);
   const secs = examSections_(e.id);
   const answers = p.answers || {};
   const g = gradeExam_(secs, answers);
@@ -1215,6 +1237,7 @@ function examSubmit_(p, token) {
       g.items.reduce(function (m, it) { if (!it.ok && String(it.given).trim()) m[it.n] = norm_(it.given); return m; }, {}))
   };
   withLock_(function () { append_('ExamResults', row); });
+  clearStart_('exam', u, e.id);
   return examResultView_(row, e, secs, u);
 }
 
@@ -1410,7 +1433,7 @@ function buildResult_(r) {
     essayScore: r.essayScore === '' ? null : num_(r.essayScore), essayTotal: num_(r.essayTotal),
     percent: r.percent === '' ? null : num_(r.percent),
     needsReview: isTrue_(r.needsReview), teacherComment: r.teacherComment || '', reviewedBy: r.reviewedBy || '',
-    submittedAt: r.submittedAt, items: items
+    submittedAt: r.submittedAt, items: items, seconds: num_(r.seconds) || num_(parseJson_(r.integrity).sec) || 0
   };
 }
 
