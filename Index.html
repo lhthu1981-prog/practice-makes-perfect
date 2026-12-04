@@ -432,7 +432,7 @@ const S = {
   token: load('token'), user: null,
   catalog: null, level: '', sub: '', skill: '',
   ex: null, answers: {},
-  adminTab: 'overview', adm: {}, f: { bankLevel: '', bankSub: '', bankQ: '', resItem: '', resClass: '', resState: '', resQ: '', userQ: '', userRole: '', userClass: '', setLevel: '', asgClass: '', examGrade: '' },
+  adminTab: 'overview', adm: {}, f: { bankLevel: '', bankSub: '', bankQ: '', resItem: '', resClass: '', resState: '', resQ: '', userQ: '', userRole: '', userClass: '', pendCls: '', setLevel: '', asgClass: '', examGrade: '' },
   edit: null
 };
 const app = document.getElementById('app');
@@ -535,6 +535,9 @@ const ACTS = {
   lock: d => setStatus(d.id, 'locked'),
   unlock: d => setStatus(d.id, 'approved'),
   approveAll: () => approveAll(),
+  approveClass: d => approveClass(d.k),
+  pendBulk: d => pendBulk(d.s),
+  pendCls: d => { S.f.pendCls = d.k || ''; renderAdmin(); },
   makeTeacher: d => setRole(d.id, 'teacher'),
   tNew: () => openTeacher(null),
   tEdit: d => openTeacher(d.id),
@@ -680,6 +683,12 @@ function onField(e) {
   if (el.dataset.xq && X.st) onExamField(el);
   if (S.xEdit && el.dataset.xe) onExamEditField(el, e.type);
   if (el.dataset.userclass && e.type === 'change') setUserClass(el.dataset.userclass, el.value);
+  if ((el.dataset.pend || el.dataset.pendall) && e.type === 'change') {
+    S.pendSel = S.pendSel || new Set();
+    const ids = el.dataset.pend ? [el.dataset.pend] : (S.adm.users || []).filter(u => u.status === 'pending' && pendKey(u) === el.dataset.pendall).map(u => u.id);
+    ids.forEach(id => el.checked ? S.pendSel.add(id) : S.pendSel.delete(id));
+    renderAdmin();
+  }
   // --- bộ lọc quản trị ---
   if (el.dataset.filter) {
     S.f[el.dataset.filter] = el.type === 'checkbox' ? el.checked : el.value;
@@ -1044,7 +1053,7 @@ async function loadAdmin(tab) {
     if (tab === 'overview') S.adm.overview = await call('overview');
     if (tab === 'teachers') { S.adm.teachers = await call('listTeachers'); S.adm.classes = await call('listClasses'); }
     if (tab === 'pending' || tab === 'users') S.adm.users = await call('listUsers');
-    if (tab === 'users' || tab === 'assign') S.adm.classes = await call('listClasses');
+    if (tab === 'users' || tab === 'assign' || tab === 'pending') S.adm.classes = await call('listClasses');
     if (tab === 'assign') S.adm.assigns = await call('listAssignments');
     if (tab === 'exams') S.adm.exams = await call('examsAdmin');
     if (tab === 'results') { S.adm.results = await call('listResults'); S.adm.examRes = await call('examResults', {}); S.adm.users = await call('listUsers'); }
@@ -1100,17 +1109,54 @@ function aOverview() {
       </tbody></table></div>`;
 }
 
-/* ---- Tab Duyệt tài khoản ---- */
+/* ---- Tab Duyệt tài khoản: chia theo lớp ---- */
+const PEND_NONE = '__none';
+const pendKey = u => u.className || PEND_NONE;
 function aPending() {
-  const list = (S.adm.users || []).filter(u => u.status === 'pending');
-  if (!list.length) return `<div class="card empty">🎉 Không có tài khoản nào chờ duyệt.</div>`;
-  return `<div class="card tablewrap">
-    <div class="toolbar" style="justify-content:space-between"><b>${list.length} tài khoản chờ duyệt</b><button class="btn sm primary" data-act="approveAll">✓ Duyệt tất cả</button></div>
-    <table><thead><tr><th>Họ tên</th><th>Lớp</th><th>Cấp độ</th><th>Tên đăng nhập</th><th>Đăng ký lúc</th><th></th></tr></thead><tbody>
-    ${list.map(u => `<tr><td><b>${esc(u.fullName)}</b></td><td>${esc(u.className)}</td><td>${esc(levelName(u.level))}</td><td>@${esc(u.username)}</td>
-      <td class="muted">${fmtDate(u.createdAt)}</td><td><div class="actions"><button class="btn sm primary" data-act="approve" data-id="${esc(u.id)}">Duyệt</button>
-      <button class="btn sm danger" data-act="reject" data-id="${esc(u.id)}">Từ chối</button></div></td></tr>`).join('')}
-    </tbody></table></div>`;
+  const all = (S.adm.users || []).filter(u => u.status === 'pending');
+  S.pendSel = S.pendSel || new Set();
+  [...S.pendSel].forEach(id => { if (!all.some(u => u.id === id)) S.pendSel.delete(id); });
+  if (!all.length) return `<div class="card empty">🎉 Không có tài khoản nào chờ duyệt.</div>`;
+  const known = new Set((S.adm.classes || []).map(c => c.name));
+  const keys = [...new Set(all.map(pendKey))].sort((a, b) => (a === PEND_NONE) - (b === PEND_NONE) || String(a).localeCompare(String(b), 'vi', { numeric: true }));
+  if (S.f.pendCls && !keys.includes(S.f.pendCls)) S.f.pendCls = '';
+  const shown = keys.filter(k => !S.f.pendCls || k === S.f.pendCls);
+  const lbl = k => k === PEND_NONE ? 'Chưa chọn lớp' : 'Lớp ' + k;
+  const cnt = k => all.filter(u => pendKey(u) === k).length;
+  const sel = S.pendSel.size;
+  const byName = (a, b) => String(a.fullName).split(' ').pop().localeCompare(String(b.fullName).split(' ').pop(), 'vi') || String(a.fullName).localeCompare(String(b.fullName), 'vi');
+  return `<div class="toolbar" style="gap:6px">
+      <button class="chip ${!S.f.pendCls ? 'on' : ''}" data-act="pendCls" data-k="">Tất cả lớp (${all.length})</button>
+      ${keys.map(k => `<button class="chip ${S.f.pendCls === k ? 'on' : ''}" data-act="pendCls" data-k="${esc(k)}">${esc(lbl(k))} (${cnt(k)})</button>`).join('')}</div>
+    <div class="toolbar" style="justify-content:space-between">
+      <span class="muted small">Học sinh tự chọn lớp khi đăng kí. Kiểm tra đúng tên – đúng lớp rồi duyệt; chọn sai lớp thì đổi ở cột <b>Lớp</b> trước khi duyệt.</span>
+      <div class="actions">${sel ? `<button class="btn sm primary" data-act="pendBulk" data-s="approved">✓ Duyệt ${sel} đã chọn</button>
+        <button class="btn sm danger" data-act="pendBulk" data-s="rejected">✕ Từ chối ${sel} đã chọn</button>` : ''}
+        ${S.f.pendCls ? '' : `<button class="btn sm" data-act="approveAll">✓ Duyệt tất cả (${all.length})</button>`}</div></div>
+    ${shown.map(k => {
+      const list = all.filter(u => pendKey(u) === k).sort(byName);
+      const allOn = list.every(u => S.pendSel.has(u.id));
+      const odd = k !== PEND_NONE && known.size && !known.has(k);
+      return `<div class="card tablewrap" style="margin-bottom:14px">
+      <div class="toolbar" style="justify-content:space-between;margin-bottom:6px">
+        <h3 style="margin:0">${k === PEND_NONE ? '❔' : '🏫'} ${esc(lbl(k))} <span class="muted small">· ${list.length} chờ duyệt</span>${odd ? ' <span class="tag warn">Lớp chưa có trong danh sách</span>' : ''}</h3>
+        ${k === PEND_NONE ? '<span class="muted small">Xếp lớp cho từng em rồi duyệt</span>' : `<button class="btn sm primary" data-act="approveClass" data-k="${esc(k)}">✓ Duyệt cả ${esc(lbl(k))} (${list.length})</button>`}</div>
+      <table><thead><tr><th style="width:34px"><input type="checkbox" data-pendall="${esc(k)}" ${allOn ? 'checked' : ''} title="Chọn cả lớp"></th><th>Họ tên</th><th>Lớp</th><th>Cấp độ</th><th>Tên đăng nhập</th><th>Đăng ký lúc</th><th></th></tr></thead><tbody>
+      ${list.map(u => `<tr><td><input type="checkbox" data-pend="${esc(u.id)}" ${S.pendSel.has(u.id) ? 'checked' : ''}></td><td><b>${esc(u.fullName)}</b></td><td>${classCell(u)}</td><td>${esc(levelName(u.level))}</td><td><code class="uname">${esc(u.username)}</code></td>
+        <td class="muted">${fmtDate(u.createdAt)}</td><td><div class="actions"><button class="btn sm primary" data-act="approve" data-id="${esc(u.id)}">Duyệt</button>
+        <button class="btn sm danger" data-act="reject" data-id="${esc(u.id)}">Từ chối</button></div></td></tr>`).join('')}
+      </tbody></table></div>`; }).join('')}`;
+}
+async function approveClass(k) {
+  const name = k === PEND_NONE ? '' : k;
+  const n = (S.adm.users || []).filter(u => u.status === 'pending' && pendKey(u) === k).length;
+  if (!(await confirmBox(`Duyệt ${n} tài khoản đang chờ của lớp ${name}?`, 'Duyệt cả lớp'))) return;
+  await run(async () => { const r = await call('approveAll', { className: name }); toast(`Đã duyệt ${r} tài khoản lớp ${name}`, 'ok'); S.adm.overview = null; await loadAdmin('pending'); });
+}
+async function pendBulk(status) {
+  const ids = [...(S.pendSel || [])]; if (!ids.length) return;
+  if (!(await confirmBox(`${status === 'approved' ? 'Duyệt' : 'Từ chối'} ${ids.length} tài khoản đã chọn?`, status === 'approved' ? 'Duyệt' : 'Từ chối', status !== 'approved'))) return;
+  await run(async () => { const n = await call('bulkStatus', { ids, status }); S.pendSel.clear(); toast(`Đã ${status === 'approved' ? 'duyệt' : 'từ chối'} ${n} tài khoản`, 'ok'); S.adm.overview = null; await loadAdmin('pending'); });
 }
 
 /* ---- Tab Học sinh ---- */
@@ -2999,6 +3045,7 @@ async function setUserClass(userId, className) {
     await call('setClass', { userId, className });
     const u = S.adm.users.find(x => x.id === userId); if (u) u.className = className;
     toast(className ? 'Đã xếp vào lớp ' + className : 'Đã bỏ lớp', 'ok');
+    if (u && u.status === 'pending') renderAdmin();
   });
 }
 
@@ -3770,7 +3817,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 13; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 14; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {

@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 13;
+const SERVER_VERSION = 14;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -189,6 +189,7 @@ const ACTIONS = {
   listUsers: listUsers_,
   setUserStatus: setUserStatus_,
   approveAll: approveAll_,
+  bulkStatus: bulkStatus_,
   setRole: setRole_,
   listTeachers: listTeachers_,
   saveTeacher: saveTeacher_,
@@ -537,9 +538,26 @@ function setUserStatus_(p, token) {
 
 function approveAll_(p, token) {
   const me = requireTeacher_(token);
+  const cls = p && p.className != null ? String(p.className) : null;   // null = mọi lớp; '' = chưa có lớp
   let n = 0;
-  rows_('Users').forEach(function (u) {
-    if (u.status === 'pending' && studentInScope_(me, u)) { update_('Users', u._row, { status: 'approved' }); n++; }
+  withLock_(function () {
+    rows_('Users').forEach(function (u) {
+      if (u.status === 'pending' && studentInScope_(me, u) && (cls === null || String(u.className || '') === cls)) { update_('Users', u._row, { status: 'approved' }); n++; }
+    });
+  });
+  return n;
+}
+
+/** Duyệt / từ chối nhiều tài khoản đã chọn (giáo viên lớp chỉ tác động được học sinh lớp mình) */
+function bulkStatus_(p, token) {
+  const me = requireTeacher_(token);
+  const status = p.status === 'rejected' ? 'rejected' : 'approved';
+  const ids = {}; (p.ids || []).slice(0, 500).forEach(function (id) { ids[String(id)] = true; });
+  let n = 0;
+  withLock_(function () {
+    rows_('Users').forEach(function (u) {
+      if (ids[u.id] && u.status === 'pending' && u.id !== me.id && studentInScope_(me, u)) { update_('Users', u._row, { status: status }); n++; }
+    });
   });
   return n;
 }
