@@ -1,0 +1,121 @@
+BÀI TẬP NGỮ PHÁP – LỚP 12 UNIT 5 (THE WORLD OF WORK): CÂU ĐƠN · CÂU GHÉP · CÂU PHỨC
+2 bài: Bài 1 điền S/CD/CX (8 câu) · Bài 2 trắc nghiệm A–D (8 câu). Máy chấm tự động, có lời giải.
+
+CÁCH NHẬP (làm lần lượt cho từng bài):
+  1. Quản trị → Kho bài tập → + Thêm bài tập
+  2. Điền: Tên bài (dòng "Tên bài" của mỗi bài) · Cấp độ: THPT · Lớp: Lớp 12 · Kỹ năng: Ngữ pháp · Dạng bài: Thông thường
+     Thời gian: 8 · Hướng dẫn làm bài: chép dòng "Hướng dẫn" của bài đó
+  3. Bấm ⚡ Dán nhanh nhiều câu → dán phần CÂU HỎI của bài đó (từ "1." đến hết câu 8) → Thêm vào bài
+  4. Kiểm tra đủ 8 câu → Lưu bài tập → Xem thử → Giao cho lớp.
+
+══════════════════════════════════════════════════════════════════════
+BÀI 1 – Tên bài: Unit 5 – Grammar: Simple, compound or complex? (Exercise 1)
+══════════════════════════════════════════════════════════════════════
+Hướng dẫn:
+Decide whether each sentence is simple, compound or complex. Type S (simple), CD (compound) or CX (complex).
+
+CÂU HỎI (dán phần dưới đây):
+
+1. My sister works as a receptionist at a big hotel.  → S / CD / CX ?
+Đáp án: S|simple|simple sentence
+Giải thích: Câu đơn (S): chỉ có 1 mệnh đề (chủ ngữ "My sister" + động từ "works").
+
+2. I sent my CV last week, but the company hasn't replied yet.  → S / CD / CX ?
+Đáp án: CD|compound|compound sentence
+Giải thích: Câu ghép (CD): 2 mệnh đề độc lập nối bằng liên từ đẳng lập "but".
+
+3. When the interview started, I felt very nervous.  → S / CD / CX ?
+Đáp án: CX|complex|complex sentence
+Giải thích: Câu phức (CX): mệnh đề phụ chỉ thời gian "When the interview started" + mệnh đề chính "I felt very nervous".
+
+4. Tom and his cousin applied for the same job in Hanoi.  → S / CD / CX ?
+Đáp án: S|simple|simple sentence
+Giải thích: Câu đơn (S): có 2 chủ ngữ (Tom and his cousin) nhưng chỉ 1 động từ "applied" → 1 mệnh đề.
+
+5. The job is well-paid; however, the working hours are very long.  → S / CD / CX ?
+Đáp án: CD|compound|compound sentence
+Giải thích: Câu ghép (CD): 2 mệnh đề độc lập nối bằng dấu chấm phẩy và trạng từ liên kết "however".
+
+6. She is taking an online course so that she can get a promotion.  → S / CD / CX ?
+Đáp án: CX|complex|complex sentence
+Giải thích: Câu phức (CX): "so that she can get a promotion" là mệnh đề phụ chỉ mục đích.
+
+7. You can do a part-time job this summer, or you can take an internship.  → S / CD / CX ?
+Đáp án: CD|compound|compound sentence
+Giải thích: Câu ghép (CD): 2 mệnh đề độc lập nối bằng liên từ đẳng lập "or".
+
+8. Unless you improve your IT skills, it will be hard to find an office job.  → S / CD / CX ?
+Đáp án: CX|complex|complex sentence
+Giải thích: Câu phức (CX): "Unless you improve your IT skills" là mệnh đề phụ chỉ điều kiện.
+
+══════════════════════════════════════════════════════════════════════
+BÀI 2 – Tên bài: Unit 5 – Grammar: Conjunctions and linking words (Exercise 2)
+══════════════════════════════════════════════════════════════════════
+Hướng dẫn:
+Choose the correct answer A, B, C or D to complete each sentence.
+
+CÂU HỎI (dán phần dưới đây):
+
+1. My uncle is a talented chef, ___ he has never worked in a famous restaurant.
+A. so
+B. but
+C. because
+D. or
+Đáp án: B
+Giải thích: Hai ý đối lập (tài năng nhưng chưa từng làm nhà hàng nổi tiếng) → but.
+
+2. ___ she had no experience, she got the job.
+A. Because
+B. If
+C. Although
+D. So that
+Đáp án: C
+Giải thích: Hai ý đối lập (không có kinh nghiệm – vẫn được nhận) → liên từ phụ thuộc chỉ nhượng bộ: Although.
+
+3. You should prepare carefully for the interview; ___, you may not make a good impression.
+A. moreover
+B. otherwise
+C. as a result
+D. in fact
+Đáp án: B
+Giải thích: otherwise = nếu không thì (nếu không chuẩn bị kĩ thì có thể gây ấn tượng không tốt).
+
+4. He works two jobs ___ he can support his family.
+A. so that
+B. so
+C. although
+D. unless
+Đáp án: A
+Giải thích: so that + S + can/could + V: chỉ mục đích (làm hai việc để có thể nuôi gia đình).
+
+5. Many factories now use robots; ___, some workers have lost their jobs.
+A. however
+B. as a result
+C. on the other hand
+D. although
+Đáp án: B
+Giải thích: as a result = kết quả là (dùng robot → một số công nhân mất việc).
+
+6. I won't accept the offer ___ the salary is higher.
+A. if
+B. when
+C. unless
+D. because
+Đáp án: C
+Giải thích: unless = trừ khi (tôi sẽ không nhận lời mời trừ khi lương cao hơn).
+
+7. She not only speaks English fluently ___ uses computers well.
+A. and also
+B. but also
+C. or
+D. yet
+Đáp án: B
+Giải thích: Cặp liên từ: not only … but also … (không những … mà còn …).
+
+8. My brother didn't go to university, ___ did he attend any vocational course.
+A. or
+B. so
+C. nor
+D. but
+Đáp án: C
+Giải thích: nor + trợ động từ + chủ ngữ (đảo ngữ): "nor did he attend" = và cũng không theo học khóa nghề nào.
