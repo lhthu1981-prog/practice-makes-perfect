@@ -1,0 +1,111 @@
+# English 12 – Unit 5: The World of Work – Grammar Test (Simple, Compound & Complex Sentences)
+Khối: 12
+Loại: UNIT
+Thời gian: 15
+Xem đáp án: ngay
+
+## PART 1. SENTENCE TYPES
+### Exercise 1. Simple, compound or complex?
+[HƯỚNG DẪN]
+Decide whether each sentence is simple, compound or complex. Type S (simple), CD (compound) or CX (complex).
+[CÂU HỎI]
+1. My sister works as a receptionist at a big hotel.
+Đáp án: S|simple|simple sentence
+Giải thích: Câu đơn (S): chỉ có 1 mệnh đề (chủ ngữ "My sister" + động từ "works").
+
+2. I sent my CV last week, but the company hasn't replied yet.
+Đáp án: CD|compound|compound sentence
+Giải thích: Câu ghép (CD): 2 mệnh đề độc lập nối bằng liên từ đẳng lập "but".
+
+3. When the interview started, I felt very nervous.
+Đáp án: CX|complex|complex sentence
+Giải thích: Câu phức (CX): mệnh đề phụ chỉ thời gian "When the interview started" + mệnh đề chính "I felt very nervous".
+
+4. Tom and his cousin applied for the same job in Hanoi.
+Đáp án: S|simple|simple sentence
+Giải thích: Câu đơn (S): có 2 chủ ngữ (Tom and his cousin) nhưng chỉ 1 động từ "applied" → 1 mệnh đề.
+
+5. The job is well-paid; however, the working hours are very long.
+Đáp án: CD|compound|compound sentence
+Giải thích: Câu ghép (CD): 2 mệnh đề độc lập nối bằng dấu chấm phẩy và trạng từ liên kết "however".
+
+6. She is taking an online course so that she can get a promotion.
+Đáp án: CX|complex|complex sentence
+Giải thích: Câu phức (CX): "so that she can get a promotion" là mệnh đề phụ chỉ mục đích.
+
+7. You can do a part-time job this summer, or you can take an internship.
+Đáp án: CD|compound|compound sentence
+Giải thích: Câu ghép (CD): 2 mệnh đề độc lập nối bằng liên từ đẳng lập "or".
+
+8. Unless you improve your IT skills, it will be hard to find an office job.
+Đáp án: CX|complex|complex sentence
+Giải thích: Câu phức (CX): "Unless you improve your IT skills" là mệnh đề phụ chỉ điều kiện.
+
+## PART 2. CONJUNCTIONS AND LINKING WORDS
+### Exercise 2. Multiple choice
+[HƯỚNG DẪN]
+Choose the correct answer A, B, C or D to complete each sentence.
+[CÂU HỎI]
+9. My uncle is a talented chef, ___ he has never worked in a famous restaurant.
+A. so
+B. but
+C. because
+D. or
+Đáp án: B
+Giải thích: Hai ý đối lập (tài năng nhưng chưa từng làm nhà hàng nổi tiếng) → but.
+
+10. ___ she had no experience, she got the job.
+A. Because
+B. If
+C. Although
+D. So that
+Đáp án: C
+Giải thích: Hai ý đối lập (không có kinh nghiệm – vẫn được nhận) → liên từ phụ thuộc chỉ nhượng bộ: Although.
+
+11. You should prepare carefully for the interview; ___, you may not make a good impression.
+A. moreover
+B. otherwise
+C. as a result
+D. in fact
+Đáp án: B
+Giải thích: otherwise = nếu không thì (nếu không chuẩn bị kĩ thì có thể gây ấn tượng không tốt).
+
+12. He works two jobs ___ he can support his family.
+A. so that
+B. so
+C. although
+D. unless
+Đáp án: A
+Giải thích: so that + S + can/could + V: chỉ mục đích (làm hai việc để có thể nuôi gia đình).
+
+13. Many factories now use robots; ___, some workers have lost their jobs.
+A. however
+B. as a result
+C. on the other hand
+D. although
+Đáp án: B
+Giải thích: as a result = kết quả là (dùng robot → một số công nhân mất việc).
+
+14. I won't accept the offer ___ the salary is higher.
+A. if
+B. when
+C. unless
+D. because
+Đáp án: C
+Giải thích: unless = trừ khi (tôi sẽ không nhận lời mời trừ khi lương cao hơn).
+
+15. She not only speaks English fluently ___ uses computers well.
+A. and also
+B. but also
+C. or
+D. yet
+Đáp án: B
+Giải thích: Cặp liên từ: not only … but also … (không những … mà còn …).
+
+16. My brother didn't go to university, ___ did he attend any vocational course.
+A. or
+B. so
+C. nor
+D. but
+Đáp án: C
+Giải thích: nor + trợ động từ + chủ ngữ (đảo ngữ): "nor did he attend" = và cũng không theo học khóa nghề nào.
