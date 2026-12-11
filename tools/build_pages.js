@@ -60,5 +60,17 @@ const imgDir = path.join(out, 'img'), kho = {};
   });
 })(imgDir, '');
 if (fs.existsSync(imgDir)) fs.writeFileSync(path.join(imgDir, 'kho.json'), JSON.stringify(kho, null, 1));
+// Kho âm thanh phát âm từ: docs/audio/tu-vung/<thư mục>/<từ>.mp3 → docs/audio/tu-vung/kho.json
+const audDir = path.join(out, 'audio', 'tu-vung'), khoA = {};
+(function walkA(dir, rel) {
+  if (!fs.existsSync(dir)) return;
+  fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).forEach(e => {
+    const r = rel ? rel + '/' + e.name : e.name;
+    if (e.isDirectory()) walkA(path.join(dir, e.name), r);
+    else if (/\.(mp3|m4a|ogg|wav)$/i.test(e.name) && rel) (khoA[rel] = khoA[rel] || []).push(e.name);
+  });
+})(audDir, '');
+if (fs.existsSync(audDir)) fs.writeFileSync(path.join(audDir, 'kho.json'), JSON.stringify(khoA, null, 1));
+console.log('Kho âm thanh:', Object.keys(khoA).map(k => k + ' (' + khoA[k].length + ')').join(', ') || 'trống');
 console.log('Kho ảnh:', Object.keys(kho).map(k => k + ' (' + kho[k].length + ')').join(', ') || 'trống');
 console.log('OK', path.join(out, 'index.html'), (html.length / 1024).toFixed(0) + ' KB');

@@ -2280,25 +2280,29 @@ function wordFrom(p) {
 /* Kho ảnh: docs/img/kho.json liệt kê ảnh theo thư mục, vd { "lop7/unit4": ["orchestra.jpg", …] }.
    Từ nào chưa ghi ảnh thì tự tìm ảnh trùng tên trong kho: ưu tiên thư mục đúng lớp + Unit của bộ từ,
    rồi đến các thư mục cùng lớp, cuối cùng là cả kho. */
-const KHO = { data: {}, p: null };
+const KHO = { data: {}, audio: {}, p: null };
+// Kho âm thanh phát âm từ: docs/audio/tu-vung/lop7/unit5/fish-sauce.mp3 … (danh mục: docs/audio/tu-vung/kho.json)
+const AUDIO_BASE = IMG_BASE.replace(/img\/$/, 'audio/tu-vung/');
 function loadKho() {
-  if (!KHO.p) KHO.p = fetch(IMG_BASE + 'kho.json', { cache: 'no-cache' })
-    .then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(d => (KHO.data = d && typeof d === 'object' ? d : {}));
+  const get = u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(d => (d && typeof d === 'object' ? d : {}));
+  if (!KHO.p) KHO.p = Promise.all([get(IMG_BASE + 'kho.json'), get(AUDIO_BASE + 'kho.json')]).then(r => { KHO.data = r[0]; KHO.audio = r[1]; });
   return KHO.p;
 }
 const slugify = v => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-function khoTiers(set) {
+function khoTiers(set, data) {
+  data = data || KHO.data;
   const g = (String(set.subLevel || '').match(/\d+/) || [])[0], u = (String(set.title || '').match(/unit\s*(\d+)/i) || [])[1];
-  const all = Object.keys(KHO.data), unit = g && u ? all.filter(f => f === `lop${g}/unit${u}`) : [];
+  const all = Object.keys(data), unit = g && u ? all.filter(f => f === `lop${g}/unit${u}`) : [];
   const grade = g ? all.filter(f => f.indexOf(`lop${g}/`) === 0 && unit.indexOf(f) < 0) : [];
   return [unit, grade, all.filter(f => unit.indexOf(f) < 0 && grade.indexOf(f) < 0)];
 }
-function khoFind(set, word) {
+function khoFind(set, word, data) {
+  data = data || KHO.data;
   const s = slugify(word); if (!s) return '';
   const names = [s, s + 's', s + 'es', s.replace(/e?s$/, '')];
-  for (const tier of khoTiers(set)) for (const f of tier) {
-    const files = KHO.data[f] || [];
+  for (const tier of khoTiers(set, data)) for (const f of tier) {
+    const files = data[f] || [];
     for (const n of names) { const hit = files.find(x => x.replace(/\.\w+$/, '') === n); if (hit) return f + '/' + hit; }
   }
   return '';
@@ -2307,6 +2311,10 @@ function khoUnitCount(set) { const t = khoTiers(set)[0]; return t.length ? (KHO.
 function withPics(set) {
   set.words.forEach(w => { if (!w.image) { const k = khoFind(set, w.word); if (k) { w.image = k; w.fromKho = true; } } });
   set.pictures = set.words.filter(w => w.image);
+  // file phát âm: tìm theo tên từ trong kho âm thanh
+  G.audioMap = {};
+  set.words.forEach(w => { const a = khoFind(set, w.word, KHO.audio); if (a) { w.audio = AUDIO_BASE + a; G.audioMap[String(w.word).trim().toLowerCase()] = w.audio; } });
+  set.words.forEach(w => preloadAudio(w.audio));
   return set;
 }
 async function loadSet(id) { const r = await Promise.all([call('wordSet', { id }), loadKho()]); return withPics(r[0]); }
@@ -2314,8 +2322,22 @@ const G = { sets: null, level: '', set: null, game: '', st: null, t0: 0, tick: n
 
 function stopGame() { clearInterval(G.tick); clearTimeout(G.tmo); G.tick = G.tmo = null; }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function speak(text) {
+function tts(text) {
   try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+}
+const AUDIO_CACHE = {};
+function preloadAudio(url) { if (url && !AUDIO_CACHE[url]) { try { const a = new Audio(); a.preload = 'auto'; a.src = url; AUDIO_CACHE[url] = a; } catch (e) {} } }
+/** Đọc một từ: có file phát âm trong kho thì phát file, không có (hoặc lỗi) thì máy đọc */
+function speak(text) {
+  const url = (G.audioMap || {})[String(text || '').trim().toLowerCase()];
+  if (!url) return tts(text);
+  try {
+    speechSynthesis.cancel();
+    if (G.playing) { G.playing.pause(); G.playing.currentTime = 0; }
+    const a = AUDIO_CACHE[url] || (AUDIO_CACHE[url] = new Audio(url));
+    G.playing = a; a.currentTime = 0;
+    const p = a.play(); if (p && p.catch) p.catch(() => tts(text));
+  } catch (e) { tts(text); }
 }
 function countOf(set, need) { return Array.isArray(set[need]) ? set[need].length : (set[need] || 0); }
 function elapsed() { return (Date.now() - G.t0) / 1000; }
