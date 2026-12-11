@@ -403,6 +403,28 @@
       .submitbar .progress span{font-size:13px}
     }
 
+    .flt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+    .flt-lbl{min-width:64px;font-size:13px;font-weight:700;color:var(--navy,#0b2e6f)}
+    .gb-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
+    table.gb{border-collapse:separate;border-spacing:0;min-width:100%;font-size:14px}
+    table.gb th,table.gb td{border-bottom:1px solid var(--line);border-right:1px solid #eef2f7;padding:8px 10px;background:#fff}
+    table.gb thead th{position:sticky;top:0;z-index:2;background:#f3f6fb;vertical-align:bottom}
+    table.gb tfoot td{background:#f7f9fc;position:sticky;bottom:0;z-index:1}
+    table.gb .gb-s{position:sticky;left:34px;z-index:1;min-width:190px;text-align:left}
+    table.gb .gb-n{position:sticky;left:0;z-index:1;width:34px;min-width:34px;text-align:center;color:var(--muted)}
+    table.gb thead .gb-s,table.gb thead .gb-n{z-index:3}
+    .gb-h{min-width:120px;max-width:180px;text-align:center;white-space:normal}
+    .gb-t{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--navy,#0b2e6f);cursor:pointer;text-align:center;line-height:1.3}
+    .gb-t:hover{text-decoration:underline}
+    .gb-c{text-align:center;white-space:nowrap}
+    .gb-c i,.gb-key i{display:block;font-style:normal;font-size:11px;color:#b45309}
+    td.gb-c.ok{color:#15803d;font-weight:700}
+    td.gb-c.late{background:#fff7ed;color:#9a3412;font-weight:700}
+    td.gb-c.miss{background:#fef2f2;color:#b91c1c;font-size:12px}
+    td.gb-c.todo{color:#94a3b8}
+    .gb-key{display:inline-block;padding:1px 7px;border-radius:6px;border:1px solid var(--line);margin:0 2px;font-weight:700}
+    .gb-key.ok{color:#15803d} .gb-key.late{background:#fff7ed;color:#9a3412} .gb-key.miss{background:#fef2f2;color:#b91c1c;font-weight:400} .gb-key.todo{color:#94a3b8}
+    .gb-key i{display:inline;margin-left:3px}
     /* ================= GIAO DIỆN TRƯỜNG THPT BA CHÚC (xanh dương – đỏ – vàng) ================= */
     body{background:#eef2f8}
     .topbar{background:var(--navy);padding-top:8px;padding-bottom:8px;box-shadow:0 2px 12px rgba(8,33,82,.25)}
@@ -695,6 +717,11 @@ const ACTS = {
   asgKind: d => { readAssignModal(); if (S.asg.kind !== d.kind) { S.asg.kind = d.kind; S.asg.refId = ''; S.asg.game = ''; } renderAssignModal(); },
   asgSave: () => saveAssign(),
   asgDetail: d => asgDetail(d.id),
+  asgView: d => { S.f.asgView = d.k; renderAdmin(); },
+  asgCls: d => { S.f.asgClass = d.k || ''; renderAdmin(); },
+  asgKind: d => { S.f.asgKind = d.k || ''; renderAdmin(); },
+  gbExcel: () => gbExcel(),
+  mrF: d => { S.mr[d.k] = d.id || ''; renderMyResults(); },
   delAssign: d => delAssign(d.id),
   // nhập nhiều bộ
   impOpen: () => showImport(),
@@ -769,7 +796,7 @@ function onField(e) {
   if (el.dataset.filter) {
     S.f[el.dataset.filter] = el.type === 'checkbox' ? el.checked : el.value;
     if (e.type === 'input' && el.tagName === 'INPUT') { clearTimeout(onField._t); onField._t = setTimeout(renderAdmin, 200); }
-    else if (e.type === 'change') renderAdmin();
+    else if (e.type === 'change' && !(el.tagName === 'INPUT' && el.type !== 'checkbox')) renderAdmin();   // ô gõ chữ đã xử lí ở sự kiện input
   }
 }
 
@@ -1105,20 +1132,46 @@ async function showMyResults() {
   S.ex = null; S.edit = null;
   renderTopbar('results');
   app.innerHTML = skeleton(4);
+  S.mr = S.mr || { src: '', kind: '', grade: '' };
   await run(async () => {
-    const list = await call('myResults');
-    const ex = await call('examMyResults');
-    app.innerHTML = `<div class="page"><div class="page-head"><h1>Kết quả của tôi</h1></div>
-      ${ex.length ? `<h2 style="margin:6px 0 12px">📝 Luyện đề</h2><div class="card tablewrap" style="margin-bottom:22px"><table><thead><tr><th>Đề</th><th>Loại</th><th>Thời gian</th><th>Điểm</th><th></th></tr></thead><tbody>
-      ${ex.map(r => `<tr><td><b>${esc(r.title)}</b></td><td>${esc(typeName(r.examType))} · Khối ${esc(r.grade)}</td><td class="muted">${fmtDate(r.submittedAt)}</td>
-        <td><span class="tag ${r.score >= 8 ? 'ok' : r.score >= 5 ? '' : 'bad'}">${fmtScore(r.score)}/10</span></td>
-        <td><button class="btn sm" data-act="xResult" data-id="${esc(r.id)}">Xem lại</button></td></tr>`).join('')}</tbody></table></div><h2 style="margin:6px 0 12px">📚 Bài tập</h2>` : ''}
-      ${list.length ? `<div class="card tablewrap"><table><thead><tr><th>Bài</th><th>Cấp độ</th><th>Thời gian</th><th>Điểm</th><th></th></tr></thead><tbody>
-      ${list.map(r => `<tr><td><b>${esc(r.title)}</b></td><td>${esc(levelName(r.level))} · ${esc(r.subLevel)}</td><td class="muted">${fmtDate(r.submittedAt)}</td>
-        <td>${pctTag(r.percent)}${r.needsReview && r.percent != null ? ' <span class="tag warn">Tự luận chờ chấm</span>' : ''}</td>
-        <td><button class="btn sm" data-act="viewResult" data-id="${esc(r.id)}">Xem lại</button></td></tr>`).join('')}
-      </tbody></table></div>` : `<div class="card empty">Bạn chưa làm bài nào. <a href="#" data-act="practice">Bắt đầu luyện tập →</a></div>`}</div>`;
+    const [list, ex, cat] = await Promise.all([call('myResults'), call('examMyResults'), call('catalog').catch(() => ({ assignments: [] }))]);
+    S.mrData = { list, ex, asg: (cat && cat.assignments) || [] };
+    renderMyResults();
   });
+}
+function renderMyResults() {
+  const D = S.mrData; if (!D) return;
+  const F = S.mr;
+  const asgEx = new Set(D.asg.filter(a => a.kind === 'exercise').map(a => a.refId)), asgXm = new Set(D.asg.filter(a => a.kind === 'exam').map(a => a.refId));
+  const items = D.ex.map(r => ({ r, kind: 'exam', asg: asgXm.has(r.examId), grade: 'Lớp ' + r.grade }))
+    .concat(D.list.map(r => ({ r, kind: 'exercise', asg: asgEx.has(r.exerciseId), grade: r.subLevel || '' })));
+  const pass = (it, skip) => (skip === 'src' || !F.src || (F.src === 'asg' ? it.asg : !it.asg)) && (skip === 'kind' || !F.kind || it.kind === F.kind)
+    && (skip === 'grade' || !F.grade || it.grade === F.grade);
+  const grades = [...new Set(items.map(i => i.grade).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+  if (F.grade && !grades.includes(F.grade)) F.grade = '';
+  const n = (k, v) => items.filter(it => pass(it, k) && (k === 'src' ? (!v || (v === 'asg' ? it.asg : !it.asg)) : k === 'kind' ? (!v || it.kind === v) : (!v || it.grade === v))).length;
+  const chip = (k, v, label) => `<button class="chip ${F[k] === v ? 'on' : ''}" data-act="mrF" data-k="${k}" data-id="${esc(v)}">${label} <span class="cnt">${n(k, v)}</span></button>`;
+  const shown = items.filter(it => pass(it));
+  const exs = shown.filter(i => i.kind === 'exam').map(i => i), bts = shown.filter(i => i.kind === 'exercise');
+  const asgTag = it => it.asg ? ' <span class="tag" style="background:#e6eefb;color:#123577">📌 Được giao</span>' : '';
+  const secs = r => r.seconds ? `<div class="muted small">⏱ ${fmtSec(r.seconds)}</div>` : '';
+  app.innerHTML = `<div class="page"><div class="page-head"><h1>Kết quả của tôi</h1></div>
+    ${items.length ? `<div class="card" style="margin-bottom:16px;padding:14px 18px">
+      <div class="flt-row"><span class="flt-lbl">Nguồn</span><div class="chips" style="margin:0">${chip('src', '', 'Tất cả')}${chip('src', 'asg', `📌 Bài được giao${S.user.className ? ' · Lớp ' + esc(S.user.className) : ''}`)}${chip('src', 'self', '🙋 Tự luyện')}</div></div>
+      <div class="flt-row"><span class="flt-lbl">Loại</span><div class="chips" style="margin:0">${chip('kind', '', 'Tất cả')}${chip('kind', 'exercise', '📝 Bài tập')}${chip('kind', 'exam', '🗂️ Đề thi')}</div></div>
+      ${grades.length > 1 ? `<div class="flt-row"><span class="flt-lbl">Lớp</span><div class="chips" style="margin:0">${chip('grade', '', 'Tất cả')}${grades.map(g => chip('grade', g, esc(g))).join('')}</div></div>` : ''}
+    </div>` : ''}
+    ${exs.length ? `<h2 style="margin:6px 0 12px">🗂️ Luyện đề <span class="muted small">(${exs.length})</span></h2><div class="card tablewrap" style="margin-bottom:22px"><table><thead><tr><th>Đề</th><th>Loại</th><th>Nộp lúc</th><th>Điểm</th><th></th></tr></thead><tbody>
+      ${exs.map(({ r, asg }) => `<tr><td><b>${esc(r.title)}</b>${asgTag({ asg })}</td><td>${esc(typeName(r.examType))} · Khối ${esc(r.grade)}</td><td class="muted">${fmtDate(r.submittedAt)}${secs(r)}</td>
+        <td><span class="tag ${r.score >= 8 ? 'ok' : r.score >= 5 ? '' : 'bad'}">${fmtScore(r.score)}/10</span></td>
+        <td><button class="btn sm" data-act="xResult" data-id="${esc(r.id)}">Xem lại</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${bts.length ? `<h2 style="margin:6px 0 12px">📝 Bài tập <span class="muted small">(${bts.length})</span></h2><div class="card tablewrap"><table><thead><tr><th>Bài</th><th>Cấp độ</th><th>Nộp lúc</th><th>Điểm</th><th></th></tr></thead><tbody>
+      ${bts.map(({ r, asg }) => `<tr><td><b>${esc(r.title)}</b>${asgTag({ asg })}</td><td>${esc(levelName(r.level))} · ${esc(r.subLevel)}</td><td class="muted">${fmtDate(r.submittedAt)}${secs(r)}</td>
+        <td>${pctTag(r.percent)}${r.percent != null ? ` <span class="muted small">(${fmtScore(Math.round(r.percent) / 10)}/10)</span>` : ''}${r.needsReview && r.percent != null ? ' <span class="tag warn">Tự luận chờ chấm</span>' : ''}</td>
+        <td><button class="btn sm" data-act="viewResult" data-id="${esc(r.id)}">Xem lại</button></td></tr>`).join('')}
+      </tbody></table></div>` : ''}
+    ${!items.length ? `<div class="card empty">Bạn chưa làm bài nào. <a href="#" data-act="practice">Bắt đầu luyện tập →</a></div>`
+      : !shown.length ? '<div class="card empty">Không có kết quả nào khớp bộ lọc.</div>' : ''}</div>`;
 }
 
 /* =====================================================================
@@ -1141,7 +1194,7 @@ async function loadAdmin(tab) {
     if (tab === 'teachers') { S.adm.teachers = await call('listTeachers'); S.adm.classes = await call('listClasses'); }
     if (tab === 'pending' || tab === 'users') S.adm.users = await call('listUsers');
     if (tab === 'users' || tab === 'assign' || tab === 'pending') S.adm.classes = await call('listClasses');
-    if (tab === 'assign') S.adm.assigns = await call('listAssignments');
+    if (tab === 'assign') { S.adm.assigns = await call('listAssignments'); S.adm.gb = null; }
     if (tab === 'exams') S.adm.exams = await call('examsAdmin');
     if (tab === 'results') { S.adm.results = await call('listResults'); S.adm.examRes = await call('examResults', {}); S.adm.users = await call('listUsers'); }
     if (tab === 'bank') S.adm.exercises = await call('listExercises');
@@ -3005,11 +3058,40 @@ function aAssign() {
         <div class="hint">Học sinh chọn lớp khi đăng ký. Học sinh cũ: vào tab “Học sinh” để xếp lớp.</div>`
         : '<div class="muted">Chưa có lớp nào. Hãy thêm lớp trước (vd: 10A1, 10A2), sau đó học sinh sẽ chọn lớp khi đăng ký.</div>'}
     </div>
-    <div class="toolbar">
-      <select class="inp" style="max-width:220px" data-filter="asgClass"><option value="">Mọi lớp</option>
-        ${classes.map(c => `<option value="${esc(c.id)}" ${S.f.asgClass === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-      <span class="muted small">${shown.length} bài đã giao</span><span style="flex:1"></span>
+    ${asgFilterBar(classes)}
+    ${S.f.asgView === 'grade' ? gradebookHTML(classes) : asgListHTML(list)}`;
+}
+
+/* ---- Lọc danh sách bài đã giao ---- */
+const ASG_KINDS = [['exercise', '📝 Bài tập'], ['exam', '🗂️ Đề thi'], ['wordset', '🎮 Trò chơi']];
+function asgDueState(a) { return !a.dueAt ? 'none' : new Date(a.dueAt).getTime() < Date.now() ? 'over' : 'open'; }
+function asgFilterBar(classes) {
+  const list = S.adm.assigns || [], grade = S.f.asgView === 'grade';
+  const cnt = id => list.filter(a => !id || a.classId === id).length;
+  return `<div class="card" style="margin-bottom:14px;padding:14px 18px">
+    <div class="toolbar" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" style="margin:0;width:auto;white-space:nowrap"><button class="${grade ? '' : 'on'}" data-act="asgView" data-k="list">📋 Danh sách bài đã giao</button>
+        <button class="${grade ? 'on' : ''}" data-act="asgView" data-k="grade">📊 Bảng điểm lớp</button></div>
       <button class="btn primary" data-act="newAssign" ${classes.length ? '' : 'disabled'}>+ Giao bài</button></div>
+    <div class="flt-row"><span class="flt-lbl">Lớp</span><div class="chips" style="margin:0">
+      ${grade ? '' : `<button class="chip ${!S.f.asgClass ? 'on' : ''}" data-act="asgCls" data-k="">Mọi lớp <span class="cnt">${cnt('')}</span></button>`}
+      ${classes.map(c => `<button class="chip ${S.f.asgClass === c.id ? 'on' : ''}" data-act="asgCls" data-k="${esc(c.id)}">${esc(c.name)} <span class="cnt">${cnt(c.id)}</span></button>`).join('')}</div></div>
+    <div class="flt-row"><span class="flt-lbl">Loại</span><div class="chips" style="margin:0">
+      <button class="chip ${!S.f.asgKind ? 'on' : ''}" data-act="asgKind" data-k="">Tất cả</button>
+      ${ASG_KINDS.map(([k, l]) => `<button class="chip ${S.f.asgKind === k ? 'on' : ''}" data-act="asgKind" data-k="${k}">${l}</button>`).join('')}</div></div>
+    <div class="flt-row"><span class="flt-lbl">Hạn nộp</span><div class="toolbar" style="margin:0;flex:1">
+      <select class="inp" style="max-width:190px" data-filter="asgDue"><option value="">Tất cả</option>
+        ${[['open', '⏳ Còn hạn'], ['over', '⌛ Đã quá hạn'], ['none', 'Không hạn']].map(([v, l]) => `<option value="${v}" ${S.f.asgDue === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <input class="inp" style="min-width:220px;max-width:340px" placeholder="🔍 Tìm theo tên bài..." data-filter="asgQ" value="${esc(S.f.asgQ || '')}"></div></div>
+  </div>`;
+}
+function asgPass(a) {
+  const q = String(S.f.asgQ || '').trim().toLowerCase();
+  return (!S.f.asgKind || a.kind === S.f.asgKind) && (!S.f.asgDue || asgDueState(a) === S.f.asgDue) && (!q || String(a.title).toLowerCase().includes(q));
+}
+function asgListHTML(list) {
+  const shown = list.filter(a => (!S.f.asgClass || a.classId === S.f.asgClass) && asgPass(a));
+  return `<div class="muted small" style="margin:0 0 8px 4px">${shown.length} bài đã giao${shown.length !== list.length ? ` (lọc từ ${list.length})` : ''}</div>
     <div class="card tablewrap">${shown.length ? `<table><thead><tr><th>Lớp</th><th>Nội dung</th><th>Hạn nộp</th><th>Hoàn thành</th><th></th></tr></thead><tbody>
       ${shown.map(a => {
         const pct = a.students ? Math.round(a.done / a.students * 100) : 0;
@@ -3020,7 +3102,69 @@ function aAssign() {
             <div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div></td>
           <td><div class="actions"><button class="btn sm" data-act="asgDetail" data-id="${esc(a.id)}">Chi tiết</button>
             <button class="btn sm danger" data-act="delAssign" data-id="${esc(a.id)}">Xoá</button></div></td></tr>`;
-      }).join('')}</tbody></table>` : '<div class="empty">Chưa giao bài nào. Bấm “+ Giao bài” để bắt đầu.</div>'}</div>`;
+      }).join('')}</tbody></table>` : `<div class="empty">${list.length ? 'Không có bài nào khớp bộ lọc.' : 'Chưa giao bài nào. Bấm “+ Giao bài” để bắt đầu.'}</div>`}</div>`;
+}
+
+/* ---- Bảng điểm lớp: học sinh × bài đã giao ---- */
+function gbScore(a, c) {   // điểm thang 10 (bài tập, đề) hoặc điểm trò chơi; null = chưa có điểm
+  if (!c.d || c.b == null) return null;
+  return a.kind === 'exercise' ? Math.round(c.b) / 10 : a.kind === 'exam' ? Math.round(c.b * 100) / 100 : c.b;
+}
+async function loadGradebook(classId) {
+  if (S.gbLoading === classId) return;
+  S.gbLoading = classId;
+  try { S.adm.gb = await call('classGradebook', { classId }); } catch (e) { toast(e.message, 'err'); S.adm.gb = null; }
+  S.gbLoading = null;
+  if (S.adminTab === 'assign') renderAdmin();
+}
+function gradebookHTML(classes) {
+  if (!classes.length) return '<div class="card empty">Chưa có lớp nào.</div>';
+  if (!S.f.asgClass || !classes.some(c => c.id === S.f.asgClass)) S.f.asgClass = classes[0].id;
+  const g = S.adm.gb;
+  if (!g || g.classId !== S.f.asgClass) { setTimeout(() => loadGradebook(S.f.asgClass), 0); return '<div class="card"><div class="skeleton"></div></div>'; }
+  const cols = g.assignments.map((a, i) => ({ a, i })).filter(({ a }) => asgPass(a));
+  if (!cols.length) return `<div class="card empty">${g.assignments.length ? 'Không có bài nào khớp bộ lọc.' : `Lớp ${esc(g.className)} chưa được giao bài nào.`}</div>`;
+  if (!g.rows.length) return `<div class="card empty">Lớp ${esc(g.className)} chưa có học sinh nào được duyệt.</div>`;
+  const now = Date.now();
+  const cell = (a, c) => {
+    const v = gbScore(a, c);
+    if (c.d) return `<td class="gb-c ${c.l ? 'late' : 'ok'}" title="${c.at ? 'Làm lúc ' + esc(fmtDate(c.at)) : ''}${c.l ? ' · nộp muộn' : ''}">${v == null ? '✓' : a.kind === 'wordset' ? v : fmtScore(v)}${c.l ? '<i>muộn</i>' : ''}</td>`;
+    const over = a.dueAt && new Date(a.dueAt).getTime() < now;
+    return `<td class="gb-c ${over ? 'miss' : 'todo'}">${over ? 'Chưa làm' : '—'}</td>`;
+  };
+  const stat = r => {
+    const scored = cols.filter(({ a }) => a.kind !== 'wordset').map(({ a, i }) => gbScore(a, r.cells[i])).filter(v => v != null);
+    return { done: cols.filter(({ i }) => r.cells[i].d).length, avg: scored.length ? scored.reduce((x, y) => x + y, 0) / scored.length : null };
+  };
+  const colAvg = ({ a, i }) => { const v = g.rows.map(r => gbScore(a, r.cells[i])).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  return `<div class="card" style="padding:14px 18px">
+    <div class="page-head" style="margin-bottom:10px"><h3>📊 Bảng điểm lớp ${esc(g.className)} <span class="muted small">· ${g.rows.length} học sinh · ${cols.length} bài</span></h3>
+      <button class="btn sm" data-act="gbExcel">⬇ Xuất Excel</button></div>
+    <div class="muted small" style="margin-bottom:8px">Bài tập và đề thi: điểm thang 10 (lần làm cao nhất). Trò chơi: điểm của trò chơi. <span class="gb-key ok">8,5</span> đúng hạn · <span class="gb-key late">7<i>muộn</i></span> nộp muộn · <span class="gb-key miss">Chưa làm</span> đã quá hạn · <span class="gb-key todo">—</span> chưa làm, còn hạn. Bấm tên bài để xem chi tiết.</div>
+    <div class="gb-wrap"><table class="gb"><thead><tr><th class="gb-n">#</th><th class="gb-s">Học sinh</th>
+      ${cols.map(({ a }) => `<th class="gb-h"><button class="gb-t" data-act="asgDetail" data-id="${esc(a.id)}" title="${esc(a.title)}">${asgIcon(a)} ${esc(a.title.length > 34 ? a.title.slice(0, 32) + '…' : a.title)}</button><div class="muted small">${a.dueAt ? 'Hạn ' + esc(fmtDate(a.dueAt)) : 'Không hạn'}</div></th>`).join('')}
+      <th class="gb-h">Đã làm</th><th class="gb-h">TB bài đã làm</th></tr></thead><tbody>
+      ${g.rows.map((r, k) => { const t = stat(r); return `<tr><td class="gb-n">${k + 1}</td><td class="gb-s"><b>${esc(r.fullName)}</b><div class="muted small">@${esc(r.username)}</div></td>
+        ${cols.map(({ a, i }) => cell(a, r.cells[i])).join('')}
+        <td class="gb-c"><b>${t.done}/${cols.length}</b></td><td class="gb-c"><b>${t.avg == null ? '—' : fmtScore(Math.round(t.avg * 100) / 100)}</b></td></tr>`; }).join('')}
+      </tbody><tfoot><tr><td class="gb-n"></td><td class="gb-s"><b>Cả lớp</b></td>
+        ${cols.map(c => { const v = colAvg(c), n = g.rows.filter(r => r.cells[c.i].d).length; return `<td class="gb-c"><div class="small">${n}/${g.rows.length} đã làm</div>${v == null ? '' : `<b>TB ${c.a.kind === 'wordset' ? Math.round(v) : fmtScore(Math.round(v * 100) / 100)}</b>`}</td>`; }).join('')}
+        <td></td><td></td></tr></tfoot></table></div></div>`;
+}
+function gbExcel() {
+  const g = S.adm.gb; if (!g) return;
+  const cols = g.assignments.map((a, i) => ({ a, i })).filter(({ a }) => asgPass(a));
+  const head = ['STT', 'Họ và tên', 'Tên đăng nhập'].concat(cols.map(({ a }) => (a.kind === 'exam' ? '[Đề] ' : a.kind === 'wordset' ? '[Trò chơi] ' : '') + a.title), ['Số bài đã làm', 'TB bài đã làm']);
+  const rows = g.rows.map((r, k) => {
+    const sc = cols.filter(({ a }) => a.kind !== 'wordset').map(({ a, i }) => gbScore(a, r.cells[i])).filter(v => v != null);
+    return [k + 1, r.fullName, r.username].concat(cols.map(({ a, i }) => {
+      const c = r.cells[i], v = gbScore(a, c);
+      if (!c.d) return a.dueAt && new Date(a.dueAt).getTime() < Date.now() ? 'Chưa làm' : '';
+      return c.l ? (v == null ? '✓' : v) + ' (muộn)' : (v == null ? '✓' : v);
+    }), [cols.filter(({ i }) => r.cells[i].d).length, sc.length ? Math.round(sc.reduce((x, y) => x + y, 0) / sc.length * 100) / 100 : '']);
+  });
+  downloadBlob(makeXlsx([{ name: 'Bảng điểm ' + g.className, rows: [head].concat(rows), widths: [6, 28, 18].concat(cols.map(() => 16), [12, 12]) }]),
+    `bang-diem-${g.className}.xlsx`);
 }
 
 function newClass() {
@@ -3904,7 +4048,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 14; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 15; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {

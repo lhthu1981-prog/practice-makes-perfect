@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 14;
+const SERVER_VERSION = 15;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -225,6 +225,7 @@ const ACTIONS = {
   assign: assign_,
   listAssignments: listAssignments_,
   assignmentDetail: assignmentDetail_,
+  classGradebook: classGradebook_,
   deleteAssignment: deleteAssignment_,
 
   // ---- Luyện đề ----
@@ -1143,6 +1144,34 @@ function assignmentDetail_(p, token) {
     })
     .sort(function (x, y) { return (x.done - y.done) || x.fullName.localeCompare(y.fullName, 'vi'); });
   return { id: a.id, className: a.className, kind: a.kind, title: a.refTitle, game: a.game, dueAt: a.dueAt, note: a.note, rows: rows };
+}
+
+/** Bảng điểm lớp: mỗi dòng 1 học sinh, mỗi cột 1 bài đã giao cho lớp (điểm cao nhất, đã làm/muộn) */
+function classGradebook_(p, token) {
+  const me = requireTeacher_(token);
+  const c = rows_('Classes').find(function (x) { return x.id === p.classId; });
+  if (!c) throw new Error('Không tìm thấy lớp.');
+  if (!inScope_(me, c.name)) throw new Error('Lớp này không thuộc lớp bạn phụ trách.');
+  const seen = {};
+  const asg = rows_('Assignments')
+    .filter(function (a) { return a.className === c.name; })
+    .sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); })
+    .filter(function (a) { const k = a.kind + a.refId + '|' + a.game; if (seen[k]) return false; seen[k] = true; return true; })  // giao lại nhiều lần: giữ lần mới nhất
+    .reverse();
+  const data = asgData_();
+  const rows = rows_('Users')
+    .filter(function (u) { return u.role === 'student' && u.status === 'approved' && u.className === c.name; })
+    .map(function (u) {
+      return { fullName: u.fullName, username: u.username,
+        cells: asg.map(function (a) { const st = asgStatus_(a, u.id, data); return { d: st.done ? 1 : 0, l: st.late ? 1 : 0, b: st.best, at: st.at }; }) };
+    })
+    .sort(function (x, y) {
+      const lx = String(x.fullName).trim().split(/\s+/).pop(), ly = String(y.fullName).trim().split(/\s+/).pop();
+      return lx.localeCompare(ly, 'vi') || x.fullName.localeCompare(y.fullName, 'vi');
+    });
+  return { classId: c.id, className: c.name,
+    assignments: asg.map(function (a) { return { id: a.id, kind: a.kind, title: a.refTitle, game: a.game, dueAt: a.dueAt, createdAt: a.createdAt }; }),
+    rows: rows };
 }
 
 function deleteAssignment_(p, token) {
