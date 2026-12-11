@@ -59,11 +59,11 @@ eel soup | súp lươn | Eel soup is a famous dish in Nghe An. | lop7/unit5/eel-
 cheese | phô mai | Do you want some cheese in your sandwich? | lop7/unit5/cheese.jpg
 toast | bánh mì nướng | I usually have toast and milk in the morning. | lop7/unit5/toast.jpg
 mineral water | nước khoáng | Please give me a bottle of mineral water. | lop7/unit5/mineral-water.jpg
-winter melon juice | nước ép bí đao | Winter melon juice is very refreshing in summer.
+winter melon juice | nước ép bí đao | Winter melon juice is very refreshing in summer. | lop7/unit5/winter-melon-juice.jpg
 orange juice | nước cam | Orange juice is rich in vitamin C. | lop7/unit5/orange-juice.jpg
 green tea | trà xanh | My grandfather drinks green tea every afternoon. | lop7/unit5/green-tea.jpg
 lemonade | nước chanh | How many glasses of lemonade do you want? | lop7/unit5/lemonade.jpg
-seafood | hải sản | We ate a lot of seafood at the beach.
+seafood | hải sản | We ate a lot of seafood at the beach. | lop7/unit5/seafood.jpg
 
 Câu
 How much fish sauce do we need? | Chúng ta cần bao nhiêu nước mắm?
