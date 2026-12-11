@@ -3,6 +3,7 @@
 Cách nhập: Quản trị → Trò chơi → Nhập nhiều bộ → chọn file này.
 Cột thứ 4 là ảnh, nằm trong thư mục `docs/img/` của GitHub.
 Ngữ pháp Unit 4: so sánh với like, different from, (not) as … as.
+Ngữ pháp Unit 5: How much / How many; some, any, a lot of / lots of.
 
 ## Unit 4 – Music and Arts
 Cấp độ: THCS
@@ -37,3 +38,37 @@ The guitar is not as heavy as the piano. | Đàn ghi-ta không nặng bằng đ�
 Her painting looks like a real photo. | Bức tranh của cô ấy trông giống như một bức ảnh thật.
 This concert is not as long as the last one. | Buổi hòa nhạc này không dài bằng buổi trước.
 Your camera is the same as mine. | Máy ảnh của bạn giống hệt máy ảnh của tôi.
+
+## Unit 5 – Food and Drink
+Cấp độ: THCS
+Lớp: Lớp 7
+
+Từ vựng
+fish sauce | nước mắm | Vietnamese people often dip spring rolls in fish sauce. | lop7/unit5/fish-sauce.jpg
+roast chicken | gà quay | We had roast chicken for Sunday lunch. | lop7/unit5/roast-chicken.jpg
+fried tofu | đậu phụ rán | My sister likes fried tofu with tomato sauce. | lop7/unit5/fried-tofu.jpg
+shrimp | con tôm | Dad cooked some shrimp for dinner. | lop7/unit5/shrimp.jpg
+beef noodle soup | phở bò | Beef noodle soup is a popular breakfast in Ha Noi. | lop7/unit5/beef-noodle-soup.jpg
+spring roll | chả giò, nem rán | Mum makes spring rolls for Tet. | lop7/unit5/spring-roll.jpg
+omelette | trứng tráng | I can make an omelette with two eggs. | lop7/unit5/omelette.jpg
+pancake | bánh kếp | We put butter and honey on our pancakes. | lop7/unit5/pancake.jpg
+apple pie | bánh táo | Would you like a piece of apple pie? | lop7/unit5/apple-pie.jpg
+hot dog | bánh mì kẹp xúc xích | He bought a hot dog at the football stadium. | lop7/unit5/hot-dog.jpg
+sticky rice | xôi | Many students eat sticky rice for breakfast. | lop7/unit5/sticky-rice.jpg
+eel soup | súp lươn | Eel soup is a famous dish in Nghe An. | lop7/unit5/eel-soup.jpg
+cheese | phô mai | Do you want some cheese in your sandwich? | lop7/unit5/cheese.jpg
+toast | bánh mì nướng | I usually have toast and milk in the morning. | lop7/unit5/toast.jpg
+mineral water | nước khoáng | Please give me a bottle of mineral water. | lop7/unit5/mineral-water.jpg
+winter melon juice | nước ép bí đao | Winter melon juice is very refreshing in summer.
+orange juice | nước cam | Orange juice is rich in vitamin C. | lop7/unit5/orange-juice.jpg
+green tea | trà xanh | My grandfather drinks green tea every afternoon. | lop7/unit5/green-tea.jpg
+lemonade | nước chanh | How many glasses of lemonade do you want? | lop7/unit5/lemonade.jpg
+seafood | hải sản | We ate a lot of seafood at the beach.
+
+Câu
+How much fish sauce do we need? | Chúng ta cần bao nhiêu nước mắm?
+How many spring rolls did you eat? | Bạn đã ăn bao nhiêu cái nem rán?
+There is some orange juice in the fridge. | Có một ít nước cam trong tủ lạnh.
+We don't have any cheese left. | Chúng tôi không còn chút phô mai nào.
+Would you like some green tea? | Bạn có muốn uống chút trà xanh không?
+My family eats a lot of seafood in summer. | Gia đình tôi ăn nhiều hải sản vào mùa hè.
