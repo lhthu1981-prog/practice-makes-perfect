@@ -146,35 +146,26 @@ Ngữ pháp: Hiện tại hoàn thành · Danh động từ và to-infinitive ch
 
 **Từ vựng**
 ```
-invent | phát minh | Who invented the telephone?
-invention | phát minh, sự phát minh | The printing press was a great invention.
-inventor | nhà phát minh | Edison is a famous American inventor.
-device | thiết bị | This small device can translate forty languages.
-portable | có thể mang theo, xách tay | A portable charger is useful on long trips.
-laptop | máy tính xách tay | I do my homework on a laptop.
-artificial intelligence | trí tuệ nhân tạo | Artificial intelligence is changing the way we work.
-patent | bằng sáng chế | She got a patent for her new design.
-economical | tiết kiệm | This lamp is economical because it uses little power.
-technology | công nghệ | Modern technology makes life easier.
-useful | hữu ích | A dictionary app is very useful for students.
-benefit | lợi ích | What are the benefits of smartphones?
-3D printing | công nghệ in 3D | Our school uses 3D printing to make small models.
-battery | pin | My phone battery lasts all day.
-button | nút bấm | Press this button to turn on the machine.
-charge | sạc (pin) | You should charge your laptop before the trip.
-computer hardware | phần cứng máy tính | He repairs computer hardware such as keyboards and screens.
-designer | nhà thiết kế | The designer drew a new model of the car.
-display | màn hình hiển thị | This phone has a large, clear display.
-driverless car | xe ô tô tự lái | Driverless cars can park by themselves.
-educational apps | ứng dụng giáo dục | Educational apps help students learn new words.
-e-reader | máy đọc sách điện tử | I can carry hundreds of books on my e-reader.
-install | cài đặt | You need to install this app before using it.
-modern device | thiết bị hiện đại | A smartwatch is a modern device.
-processor speed | tốc độ bộ xử lý | A higher processor speed makes the computer run faster.
-robot | rô-bốt | This robot can clean the floor by itself.
-storage space | dung lượng lưu trữ | My phone doesn't have enough storage space for videos.
-technology fair | hội chợ công nghệ | Our class visited a technology fair last week.
-vacuum cleaner | máy hút bụi | A robot vacuum cleaner cleans the house automatically.
+3D printing | công nghệ in 3D | Our school uses 3D printing to make small models. | lop10/unit5/3d-printing.jpg
+artificial intelligence | trí tuệ nhân tạo | Artificial intelligence is changing the way we work. | lop10/unit5/artificial-intelligence.jpg
+battery | pin | My phone battery lasts all day. | lop10/unit5/battery.jpg
+button | nút bấm | Press this button to turn on the machine. | lop10/unit5/button.jpg
+charge | sạc (pin) | You should charge your phone before the trip. | lop10/unit5/charge.jpg
+computer hardware | phần cứng máy tính | Keyboards, monitors and hard disks are computer hardware. | lop10/unit5/computer-hardware.jpg
+designer | nhà thiết kế | The designer is drawing a new poster on her computer. | lop10/unit5/designer.jpg
+display | sự trưng bày; kệ trưng bày | The new robots are on display at the technology fair. | lop10/unit5/display.jpg
+driverless car | xe ô tô tự lái | Driverless cars can take you home without a driver. | lop10/unit5/driverless-car.jpg
+educational apps | ứng dụng giáo dục | Educational apps help students learn new words. | lop10/unit5/educational-apps.jpg
+e-reader | máy đọc sách điện tử | I can carry hundreds of books on my e-reader. | lop10/unit5/e-reader.jpg
+install | cài đặt | You need to install this app before using it. | lop10/unit5/install.jpg
+invention | phát minh, sự phát minh | The light bulb was one of Edison's greatest inventions. | lop10/unit5/invention.jpg
+laptop | máy tính xách tay | I do my homework on a laptop. | lop10/unit5/laptop.jpg
+modern device | thiết bị hiện đại | Smartphones and tablets are modern devices. | lop10/unit5/modern-device.jpg
+processor speed | tốc độ bộ xử lý | A higher processor speed makes the computer run faster. | lop10/unit5/processor-speed.jpg
+robot | rô-bốt | This robot can walk and talk like a human. | lop10/unit5/robot.jpg
+storage space | không gian lưu trữ, dung lượng lưu trữ | My phone doesn't have enough storage space for videos. | lop10/unit5/storage-space.jpg
+technology fair | hội chợ công nghệ | Our class visited a technology fair last week. | lop10/unit5/technology-fair.jpg
+vacuum cleaner | máy hút bụi | A vacuum cleaner makes cleaning the house much easier. | lop10/unit5/vacuum-cleaner.jpg
 ```
 **Câu**
 ```
