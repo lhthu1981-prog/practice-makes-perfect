@@ -158,6 +158,23 @@ economical | tiết kiệm | This lamp is economical because it uses little powe
 technology | công nghệ | Modern technology makes life easier.
 useful | hữu ích | A dictionary app is very useful for students.
 benefit | lợi ích | What are the benefits of smartphones?
+3D printing | công nghệ in 3D | Our school uses 3D printing to make small models.
+battery | pin | My phone battery lasts all day.
+button | nút bấm | Press this button to turn on the machine.
+charge | sạc (pin) | You should charge your laptop before the trip.
+computer hardware | phần cứng máy tính | He repairs computer hardware such as keyboards and screens.
+designer | nhà thiết kế | The designer drew a new model of the car.
+display | màn hình hiển thị | This phone has a large, clear display.
+driverless car | xe ô tô tự lái | Driverless cars can park by themselves.
+educational apps | ứng dụng giáo dục | Educational apps help students learn new words.
+e-reader | máy đọc sách điện tử | I can carry hundreds of books on my e-reader.
+install | cài đặt | You need to install this app before using it.
+modern device | thiết bị hiện đại | A smartwatch is a modern device.
+processor speed | tốc độ bộ xử lý | A higher processor speed makes the computer run faster.
+robot | rô-bốt | This robot can clean the floor by itself.
+storage space | dung lượng lưu trữ | My phone doesn't have enough storage space for videos.
+technology fair | hội chợ công nghệ | Our class visited a technology fair last week.
+vacuum cleaner | máy hút bụi | A robot vacuum cleaner cleans the house automatically.
 ```
 **Câu**
 ```
