@@ -3882,6 +3882,7 @@ C. organises
 D. is organising
 Đáp án: A`;
 
+const AUDIO_HOST = /drive\.google|docs\.google|usercontent\.google|github|dropbox|onedrive|1drv\.ms|sharepoint|\.(mp3|m4a|wav|ogg|aac)(\?|$)/i;
 function parseExamText(text) {
   const meta = {}, sections = [], errors = [];
   let part = '', sec = null, mode = null, buf = [];
@@ -3893,7 +3894,7 @@ function parseExamText(text) {
     else if (mode === 'pas') sec.passage = txt;
     else if (mode === 'aud') buf.forEach(raw => {
       const l = raw.trim(); if (!l) return; let m;
-      if ((m = l.match(/^(link|audio|file nghe|link nghe|nghe)\s*:\s*(https?:\/\/\S+)/i)) || (m = l.match(/^()(https?:\/\/\S+)$/))) { sec.audioUrl = m[2]; return; }
+      if ((m = l.match(/https?:\/\/[^\s<>"')\]]+/)) && (AUDIO_HOST.test(m[0]) || /^\W*(https?:|link|audio|file|nghe|bài nghe|track)/i.test(l))) { sec.audioUrl = m[0].replace(/[.,;]+$/, ''); return; }
       if ((m = l.match(/^([^:]{1,28}):\s+(.+)$/)) && !/^https?$/i.test(m[1])) sec.script.push([m[1].trim(), m[2].trim()]);
       else if (sec.script.length) sec.script[sec.script.length - 1][1] += ' ' + l; else sec.script.push(['', l]);
     });
@@ -3910,7 +3911,7 @@ function parseExamText(text) {
       const mm = /huong dan/.test(k) ? 'ins' : /nghe|listen|audio/.test(k) ? 'aud' : /bai doc|doc|passage|text/.test(k) ? 'pas' : /cau hoi|question/.test(k) ? 'q' : null;
       if (mm) { flush(); if (!sec) newSec(''); mode = mm; if (mm === 'aud') sec.listen = true; return; }
     }
-    if (!mode && !sections.length && (m = l.match(/^(file nghe|link nghe|audio|link)\s*:\s*(https?:\/\/\S+)/i))) { meta.audio = m[2]; return; }
+    if (!mode && !sections.length && (m = l.match(/https?:\/\/[^\s<>"')\]]+/))) { meta.audio = m[0].replace(/[.,;]+$/, ''); return; }
     if (!mode && !sections.length && (m = l.match(/^(khối|khoi|loại|loai|thời gian|thoi gian|xem đáp án|xem dap an|số lần làm|so lan lam|chống gian lận|chong gian lan)\s*:\s*(.+)$/i))) {
       const k = m[1].toLowerCase(), v = m[2].trim();
       if (/^ch/.test(k)) meta.antiCheat = /tắt|tat|off|không|khong/i.test(v) ? 'off' : /nghiêm|nghiem|strict|tự nộp|tu nop/i.test(v) ? 'strict' : 'warn';
@@ -3926,6 +3927,7 @@ function parseExamText(text) {
   flush();
   // "File nghe:" ở đầu file dùng chung cho mọi phần [NGHE] chưa có link riêng
   sections.forEach(s => { if (s.listen && !s.audioUrl && meta.audio) s.audioUrl = meta.audio; });
+  sections.forEach((s, i) => { if (s.listen && !s.audioUrl) { const prev = sections.slice(0, i).reverse().find(x => x.part === s.part && x.listen && x.audioUrl); if (prev) s.audioUrl = prev.audioUrl; } });
   sections.forEach(s => { if (s.audioUrl && /drive\.google\.com\/drive\/folders/.test(s.audioUrl)) errors.push(`Phần “${s.part}${s.title ? ' – ' + s.title : ''}”: link là THƯ MỤC Google Drive. Hãy mở file mp3 → Chia sẻ → Sao chép đường liên kết của chính file đó.`); });
   let n = 0;
   sections.forEach(s => {
@@ -4031,7 +4033,7 @@ function renderExamPreview() {
   let lastPart = '';
   $('#xePrev').innerHTML = p.sections.length ? `<table class="lb"><thead><tr><th>Phần</th><th>Section</th><th>Nghe</th><th>Bài đọc</th><th>Số câu</th></tr></thead><tbody>
     ${p.sections.map(s => { const r = `<tr><td>${s.part !== lastPart ? `<b>${esc(s.part)}</b>` : ''}</td><td>${esc(s.title || '—')}</td>
-      <td>${s.audioUrl ? (driveId(s.audioUrl) ? '🔗 Google Drive' : '🔗 file mp3') + (s.script.length ? `<div class="muted small">+ lời thoại ${s.script.length} lượt (chỉ hiện trong đáp án)</div>` : '') : s.script.length ? `🗣 ${s.script.length} lượt lời<div class="small" style="margin-top:3px">${voiceLine(s.script)}</div>` : '—'}</td><td>${s.passage ? s.passage.split(/\s+/).length + ' từ' : '—'}</td><td>${s.questions.length}</td></tr>`; lastPart = s.part; return r; }).join('')}
+      <td>${!s.audioUrl && s.script.length ? '<div class="small" style="color:#b45309;font-weight:700">⚠️ Chưa có link file nghe → máy sẽ đọc lời thoại</div>' : ''}${s.audioUrl ? (driveId(s.audioUrl) ? '🔗 Google Drive' : '🔗 file mp3') + (s.script.length ? `<div class="muted small">+ lời thoại ${s.script.length} lượt (chỉ hiện trong đáp án)</div>` : '') : s.script.length ? `🗣 ${s.script.length} lượt lời<div class="small" style="margin-top:3px">${voiceLine(s.script)}</div>` : '—'}</td><td>${s.passage ? s.passage.split(/\s+/).length + ' từ' : '—'}</td><td>${s.questions.length}</td></tr>`; lastPart = s.part; return r; }).join('')}
     </tbody></table><p style="margin:10px 0 0"><b>Tổng: ${p.count} câu</b></p>
     ${(() => { const urls = [...new Set(p.sections.map(s => s.audioUrl).filter(Boolean))]; return urls.length ? `<div class="card" style="margin-top:10px;padding:12px 14px"><b>🎧 Nghe thử file nghe (${urls.length})</b>
       <div class="muted small" style="margin:2px 0 8px">Bấm ▶ để kiểm tra trước khi lưu. File Google Drive phải chia sẻ “Bất kì ai có đường liên kết”.</div>
