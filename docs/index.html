@@ -403,7 +403,7 @@
       .submitbar .progress span{font-size:13px}
     }
 
-    .drive-player{width:100%;height:64px;border:0;border-radius:10px;background:#f1f3f4}
+    .drive-player{width:100%;height:96px;border:0;border-radius:10px;background:#202124;display:block}
     .aplayer audio{display:block}
     .flt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
     .flt-lbl{min-width:64px;font-size:13px;font-weight:700;color:var(--navy,#0b2e6f)}
@@ -3534,17 +3534,12 @@ function submitWaitBtns(sel, wait, label) {
 }
 /** Trình phát file nghe: link Google Drive → phát trực tiếp; nếu trình duyệt không phát được thì tự chuyển sang trình phát của Drive */
 function driveId(u) { const m = String(u || '').match(/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{20,})/) || String(u || '').match(/drive\.usercontent\.google\.com\/.*?[?&]id=([\w-]{20,})/); return m ? m[1] : ''; }
-function audioPlayer(url, orig) {
+function audioPlayer(url) {
   const id = driveId(url);
   if (!id) return `<audio controls preload="none" src="${esc(url)}" style="width:100%"></audio>`;
-  return `<div class="aplayer"><audio controls preload="none" src="https://drive.google.com/uc?export=download&amp;id=${esc(id)}" style="width:100%" onerror="driveFallback(this,'${esc(id)}')"></audio>
-    <div class="muted small">Không nghe được? <a href="#" onclick="driveFallback(this.parentNode.previousElementSibling,'${esc(id)}');return false">Dùng trình phát Google Drive</a> · <a href="https://drive.google.com/file/d/${esc(id)}/view" target="_blank" rel="noopener">Mở ở tab mới</a></div></div>`;
-}
-function driveFallback(el, id) {
-  if (!el || el.tagName !== 'AUDIO') return;
-  const f = document.createElement('iframe');
-  f.src = 'https://drive.google.com/file/d/' + id + '/preview'; f.allow = 'autoplay'; f.className = 'drive-player'; f.title = 'Trình phát Google Drive';
-  el.replaceWith(f);
+  // Google Drive không cho trang web khác phát trực tiếp file (thẻ <audio> bị chặn) → dùng trình phát nhúng của Drive
+  return `<div class="aplayer"><iframe class="drive-player" src="https://drive.google.com/file/d/${esc(id)}/preview" allow="autoplay" title="Trình phát Google Drive" loading="lazy"></iframe>
+    <div class="muted small">Bấm ▶ trong khung để nghe. Không thấy khung phát? <a href="https://drive.google.com/file/d/${esc(id)}/view" target="_blank" rel="noopener">Mở file nghe ở tab mới</a></div></div>`;
 }
 function examLeft() { return X.e.duration * 60 - (Date.now() - X.st.startedAt) / 1000; }
 function tickExam() {
