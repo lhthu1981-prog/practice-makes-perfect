@@ -401,6 +401,8 @@
       .submitbar .progress span{font-size:13px}
     }
 
+    .drive-player{width:100%;height:64px;border:0;border-radius:10px;background:#f1f3f4}
+    .aplayer audio{display:block}
     .flt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
     .flt-lbl{min-width:64px;font-size:13px;font-weight:700;color:var(--navy,#0b2e6f)}
     .gb-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
@@ -966,8 +968,7 @@ function renderExercise() {
   const e = S.ex;
   if (isCloze(e.format)) return renderClozeExercise();
   const side = [];
-  if (e.audioUrl) side.push(`<section class="card"><h3>🎧 Bài nghe</h3><audio controls preload="none" src="${esc(e.audioUrl)}"></audio>
-    <a class="small" href="${esc(e.audioOriginal || e.audioUrl)}" target="_blank" rel="noopener">Không nghe được? Mở file nghe ở tab mới</a></section>`);
+  if (e.audioUrl) side.push(`<section class="card"><h3>🎧 Bài nghe</h3>${audioPlayer(e.audioUrl)}</section>`);
   if (e.passage) { side.push(`<section class="card"><h3>📖 Bài đọc</h3><div class="ptext">${esc(e.passage)}</div></section>`); READ.e = `<div class="ptext">${esc(e.passage)}</div>`; }
   app.innerHTML = `<div class="page">
     <button class="back" data-act="${e.preview ? 'admin' : 'practice'}" ${e.preview ? 'data-tab="bank"' : ''}>← Quay lại</button>
@@ -2062,7 +2063,7 @@ function renderClozeExercise() {
     <div class="crumbs">${esc(levelName(e.level))} · ${esc(e.subLevel)} · ${esc(e.skill)} · ${esc(FORMATS[e.format])}${e.preview ? ' · <b>Chế độ xem trước của GV</b>' : ''}</div>
     <h1>${esc(e.title)}</h1>${igNotice(e.antiCheat)}
     ${e.instruction ? `<div class="cz-ins">${fmt(e.instruction)}</div>` : ''}
-    ${e.audioUrl ? `<div class="card" style="margin:12px 0"><audio controls preload="none" src="${esc(e.audioUrl)}" style="width:100%"></audio></div>` : ''}
+    ${e.audioUrl ? `<div class="card" style="margin:12px 0">${audioPlayer(e.audioUrl)}</div>` : ''}
     <div class="split" style="margin-top:14px"><div class="split-left"><h4>📖 Bài đọc · bấm vào chỗ trống để tới câu hỏi</h4><div class="cz-text" id="czLeft">${czLeft(e)}</div></div>
       <div class="split-right ex-main">${readBtn('e')}${e.questions.map((q, i) => czQHTML(q, i, gaps[i] || i + 1)).join('')}</div></div>
   </div>
@@ -3514,6 +3515,20 @@ function submitWaitBtns(sel, wait, label) {
     b.title = wait > 0 ? 'Phải làm ít nhất một nửa thời gian quy định mới được nộp' : '';
   });
 }
+/** Trình phát file nghe: link Google Drive → phát trực tiếp; nếu trình duyệt không phát được thì tự chuyển sang trình phát của Drive */
+function driveId(u) { const m = String(u || '').match(/(?:drive|docs)\.google\.com\/.*?(?:\/d\/|[?&]id=)([\w-]{20,})/) || String(u || '').match(/drive\.usercontent\.google\.com\/.*?[?&]id=([\w-]{20,})/); return m ? m[1] : ''; }
+function audioPlayer(url, orig) {
+  const id = driveId(url);
+  if (!id) return `<audio controls preload="none" src="${esc(url)}" style="width:100%"></audio>`;
+  return `<div class="aplayer"><audio controls preload="none" src="https://drive.google.com/uc?export=download&amp;id=${esc(id)}" style="width:100%" onerror="driveFallback(this,'${esc(id)}')"></audio>
+    <div class="muted small">Không nghe được? <a href="#" onclick="driveFallback(this.parentNode.previousElementSibling,'${esc(id)}');return false">Dùng trình phát Google Drive</a> · <a href="https://drive.google.com/file/d/${esc(id)}/view" target="_blank" rel="noopener">Mở ở tab mới</a></div></div>`;
+}
+function driveFallback(el, id) {
+  if (!el || el.tagName !== 'AUDIO') return;
+  const f = document.createElement('iframe');
+  f.src = 'https://drive.google.com/file/d/' + id + '/preview'; f.allow = 'autoplay'; f.className = 'drive-player'; f.title = 'Trình phát Google Drive';
+  el.replaceWith(f);
+}
 function examLeft() { return X.e.duration * 60 - (Date.now() - X.st.startedAt) / 1000; }
 function tickExam() {
   const left = examLeft();
@@ -3532,7 +3547,7 @@ function renderExam() {
     const plays = st.plays[si] || 0;
     h += `<section class="card xsec">${s.title ? `<h3 style="margin-bottom:6px">${esc(s.title)}</h3>` : ''}
       ${s.instruction ? `<div class="xins">${fmt(s.instruction)}</div>` : ''}
-      ${s.audioUrl ? `<div class="xaudio"><audio controls preload="none" src="${esc(s.audioUrl)}"></audio></div>`
+      ${s.audioUrl ? `<div class="xaudio">${audioPlayer(s.audioUrl)}</div>`
         : s.script.length ? `<div class="xaudio"><button class="btn ${plays >= 2 && !e.preview ? '' : 'primary'}" id="tts-${si}" data-act="xListen" data-si="${si}" ${plays >= 2 && !e.preview ? 'disabled' : ''}>
             ${plays >= 2 && !e.preview ? '🔇 Đã nghe đủ 2 lần' : `🎧 Nghe bài (còn ${Math.max(0, 2 - plays)} lượt)`}</button>
             <span class="muted small" id="ttsInfo-${si}"></span></div>` : ''}
@@ -3883,7 +3898,7 @@ function parseExamText(text) {
     else if (mode === 'pas') sec.passage = txt;
     else if (mode === 'aud') buf.forEach(raw => {
       const l = raw.trim(); if (!l) return; let m;
-      if ((m = l.match(/^(link|audio)\s*:\s*(https?:\/\/\S+)/i))) { sec.audioUrl = m[2]; return; }
+      if ((m = l.match(/^(link|audio|file nghe|link nghe|nghe)\s*:\s*(https?:\/\/\S+)/i)) || (m = l.match(/^()(https?:\/\/\S+)$/))) { sec.audioUrl = m[2]; return; }
       if ((m = l.match(/^([^:]{1,28}):\s+(.+)$/)) && !/^https?$/i.test(m[1])) sec.script.push([m[1].trim(), m[2].trim()]);
       else if (sec.script.length) sec.script[sec.script.length - 1][1] += ' ' + l; else sec.script.push(['', l]);
     });
@@ -3898,8 +3913,9 @@ function parseExamText(text) {
     if ((m = l.match(/^\[(.+)\]$/))) {
       const k = m[1].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
       const mm = /huong dan/.test(k) ? 'ins' : /nghe|listen|audio/.test(k) ? 'aud' : /bai doc|doc|passage|text/.test(k) ? 'pas' : /cau hoi|question/.test(k) ? 'q' : null;
-      if (mm) { flush(); if (!sec) newSec(''); mode = mm; return; }
+      if (mm) { flush(); if (!sec) newSec(''); mode = mm; if (mm === 'aud') sec.listen = true; return; }
     }
+    if (!mode && !sections.length && (m = l.match(/^(file nghe|link nghe|audio|link)\s*:\s*(https?:\/\/\S+)/i))) { meta.audio = m[2]; return; }
     if (!mode && !sections.length && (m = l.match(/^(khối|khoi|loại|loai|thời gian|thoi gian|xem đáp án|xem dap an|số lần làm|so lan lam|chống gian lận|chong gian lan)\s*:\s*(.+)$/i))) {
       const k = m[1].toLowerCase(), v = m[2].trim();
       if (/^ch/.test(k)) meta.antiCheat = /tắt|tat|off|không|khong/i.test(v) ? 'off' : /nghiêm|nghiem|strict|tự nộp|tu nop/i.test(v) ? 'strict' : 'warn';
@@ -3913,8 +3929,12 @@ function parseExamText(text) {
     if (mode) buf.push(raw.replace(/\s+$/, ''));
   });
   flush();
+  // "File nghe:" ở đầu file dùng chung cho mọi phần [NGHE] chưa có link riêng
+  sections.forEach(s => { if (s.listen && !s.audioUrl && meta.audio) s.audioUrl = meta.audio; });
+  sections.forEach(s => { if (s.audioUrl && /drive\.google\.com\/drive\/folders/.test(s.audioUrl)) errors.push(`Phần “${s.part}${s.title ? ' – ' + s.title : ''}”: link là THƯ MỤC Google Drive. Hãy mở file mp3 → Chia sẻ → Sao chép đường liên kết của chính file đó.`); });
   let n = 0;
   sections.forEach(s => {
+    delete s.listen;
     s._q.join('\n\n').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).forEach(block => {
       n++;
       const q = { type: 'mcq', q: '', options: {}, answer: '', explanation: '' }, ql = [];
@@ -4016,8 +4036,11 @@ function renderExamPreview() {
   let lastPart = '';
   $('#xePrev').innerHTML = p.sections.length ? `<table class="lb"><thead><tr><th>Phần</th><th>Section</th><th>Nghe</th><th>Bài đọc</th><th>Số câu</th></tr></thead><tbody>
     ${p.sections.map(s => { const r = `<tr><td>${s.part !== lastPart ? `<b>${esc(s.part)}</b>` : ''}</td><td>${esc(s.title || '—')}</td>
-      <td>${s.audioUrl ? '🔗 file' : s.script.length ? `🗣 ${s.script.length} lượt lời<div class="small" style="margin-top:3px">${voiceLine(s.script)}</div>` : '—'}</td><td>${s.passage ? s.passage.split(/\s+/).length + ' từ' : '—'}</td><td>${s.questions.length}</td></tr>`; lastPart = s.part; return r; }).join('')}
+      <td>${s.audioUrl ? (driveId(s.audioUrl) ? '🔗 Google Drive' : '🔗 file mp3') + (s.script.length ? `<div class="muted small">+ lời thoại ${s.script.length} lượt (chỉ hiện trong đáp án)</div>` : '') : s.script.length ? `🗣 ${s.script.length} lượt lời<div class="small" style="margin-top:3px">${voiceLine(s.script)}</div>` : '—'}</td><td>${s.passage ? s.passage.split(/\s+/).length + ' từ' : '—'}</td><td>${s.questions.length}</td></tr>`; lastPart = s.part; return r; }).join('')}
     </tbody></table><p style="margin:10px 0 0"><b>Tổng: ${p.count} câu</b></p>
+    ${(() => { const urls = [...new Set(p.sections.map(s => s.audioUrl).filter(Boolean))]; return urls.length ? `<div class="card" style="margin-top:10px;padding:12px 14px"><b>🎧 Nghe thử file nghe (${urls.length})</b>
+      <div class="muted small" style="margin:2px 0 8px">Bấm ▶ để kiểm tra trước khi lưu. File Google Drive phải chia sẻ “Bất kì ai có đường liên kết”.</div>
+      ${urls.map(u => `<div style="margin-bottom:8px">${audioPlayer(u)}</div>`).join('')}</div>` : ''; })()}
     ${p.errors.length ? `<div class="msg err">⚠️ ${p.errors.map(esc).join('<br>⚠️ ')}</div>` : '<div class="msg ok">✓ Đề hợp lệ, có thể lưu.</div>'}`
     : '<div class="muted">Chưa đọc được phần nào. Hãy dán nội dung đề (hoặc bấm “Xem mẫu”).</div>';
   const b = $('#xeSave'); if (b) b.disabled = !p.count || p.errors.length > 0;
