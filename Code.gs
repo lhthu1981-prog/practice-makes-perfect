@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 15;
+const SERVER_VERSION = 16;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -162,7 +162,8 @@ function api(action, payload, token) {
     if (!fn) throw new Error('Không có chức năng: ' + action);
     return { ok: true, data: fn(payload || {}, token) };
   } catch (e) {
-    const msg = String((e && e.message) || e);
+    let msg = String((e && e.message) || e);
+    if (/lock|too many|simultaneous|invoked|quá nhiều|rate limit/i.test(msg) && msg !== 'AUTH') msg = 'BUSY: Máy chủ đang bận, vui lòng thử lại sau vài giây.';
     return { ok: false, error: msg === 'AUTH' ? 'AUTH' : msg };
   }
 }
@@ -226,6 +227,8 @@ const ACTIONS = {
   listAssignments: listAssignments_,
   assignmentDetail: assignmentDetail_,
   classGradebook: classGradebook_,
+  archiveResults: archiveResults_,
+  clearCache: clearCache_,
   deleteAssignment: deleteAssignment_,
 
   // ---- Luyện đề ----
@@ -301,7 +304,7 @@ function catalog_(p, token) {
   const count = {};
   rows_('Questions').forEach(function (q) { count[q.exerciseId] = (count[q.exerciseId] || 0) + 1; });
   const best = {}, tries = {};
-  rows_('Results').forEach(function (r) {
+  userRows_('Results', u.id).forEach(function (r) {
     if (r.userId !== u.id) return;
     tries[r.exerciseId] = (tries[r.exerciseId] || 0) + 1;
     if (r.percent === '') return;
@@ -380,7 +383,7 @@ function similarFlags_(list, keyOf) {
 
 /* ---- Giới hạn số lần làm (0 = không giới hạn; giáo viên không bị giới hạn) ---- */
 function triesOf_(sheet, field, refId, userId) {
-  return rows_(sheet).filter(function (r) { return r[field] === refId && r.userId === userId; }).length;
+  return userRows_(sheet, userId).filter(function (r) { return r[field] === refId && r.userId === userId; }).length;
 }
 function checkAttempts_(u, max, used, what) {
   if (u.role === 'teacher' || !(max > 0)) return;
@@ -410,8 +413,14 @@ function getExercise_(p, token) {
   };
 }
 
+/** Trang web tự gửi lại khi mạng chập chờn: cùng mã nộp bài → trả lại kết quả đã lưu, không lưu 2 lần */
+function dupOf_(u, p) { return p && p.nonce ? cache_().get('nc_' + u.id + '_' + String(p.nonce).slice(0, 40)) : null; }
+function markNonce_(u, p, id) { if (p && p.nonce) try { cache_().put('nc_' + u.id + '_' + String(p.nonce).slice(0, 40), id, 21600); } catch (e) {} }
+
 function submit_(p, token) {
   const u = currentUser_(token);
+  const dup = dupOf_(u, p);
+  if (dup) return resultDetail_({ id: dup }, token);
   const e = findExercise_(p.id);
   if (e.status !== 'open' && u.role !== 'teacher') throw new Error('Bài tập này đang đóng.');
   checkAttempts_(u, num_(e.maxAttempts), triesOf_('Results', 'exerciseId', e.id, u.id), 'bài tập');
@@ -452,7 +461,8 @@ function submit_(p, token) {
     integrity: u.role === 'teacher' ? '' : cleanIntegrity_(p.integrity, qs.length),
     seconds: clampInt_(p.seconds, 0, 86400)
   };
-  withLock_(function () { append_('Results', row); });
+  append_('Results', row);
+  markNonce_(u, p, row.id);
   clearStart_('ex', u, e.id);
   const out = buildResult_(row);
   out.passage = e.passage;
@@ -463,7 +473,7 @@ function submit_(p, token) {
 
 function myResults_(p, token) {
   const u = currentUser_(token);
-  return rows_('Results')
+  return userRows_('Results', u.id)
     .filter(function (r) { return r.userId === u.id; })
     .map(resultSummary_)
     .sort(byDateDesc_);
@@ -471,7 +481,7 @@ function myResults_(p, token) {
 
 function resultDetail_(p, token) {
   const u = currentUser_(token);
-  const r = rows_('Results').find(function (x) { return x.id === p.id; });
+  const r = findById_('Results', p.id);
   if (!r) throw new Error('Không tìm thấy kết quả.');
   if (r.userId !== u.id && (u.role !== 'teacher' || !inScope_(u, r.className))) throw new Error('Bạn không có quyền xem kết quả này.');
   const out = buildResult_(r);
@@ -486,7 +496,7 @@ function resultDetail_(p, token) {
 function overview_(p, token) {
   const me = requireTeacher_(token);
   const users = rows_('Users').filter(function (u) { return studentInScope_(me, u); });
-  const res = rows_('Results').filter(function (r) { return inScope_(me, r.className); }), ex = rows_('Exercises').filter(function (e) { return seesDoc_(me, e); });
+  const res = rowsLite_('Results').filter(function (r) { return inScope_(me, r.className); }), ex = rows_('Exercises').filter(function (e) { return seesDoc_(me, e); });
   const weekAgo = Date.now() - 7 * 864e5;
   const graded = res.filter(function (r) { return r.percent !== ''; });
   const avg = graded.length ? Math.round(graded.reduce(function (s, r) { return s + num_(r.percent); }, 0) / graded.length) : 0;
@@ -520,7 +530,7 @@ function overview_(p, token) {
 function listUsers_(p, token) {
   const me = requireTeacher_(token);
   const attempts = {};
-  rows_('Results').forEach(function (r) { attempts[r.userId] = (attempts[r.userId] || 0) + 1; });
+  rowsLite_('Results').forEach(function (r) { attempts[r.userId] = (attempts[r.userId] || 0) + 1; });
   return rows_('Users').filter(function (u) { return u.id === me.id || studentInScope_(me, u); }).map(function (u) {
     const o = publicUser_(u); o.attempts = attempts[u.id] || 0; return o;
   }).sort(byDateDesc_);
@@ -592,12 +602,12 @@ function deleteUser_(p, token) {
     let removed = 0;
     if (p.withResults) {
       ['Results', 'ExamResults', 'GameScores'].forEach(function (name) {
-        rows_(name).filter(function (r) { return r.userId === u.id; })
+        rowsLite_(name).filter(function (r) { return r.userId === u.id; })
           .sort(function (a, b) { return b._row - a._row; })            // xoá từ dưới lên để số dòng không bị lệch
-          .forEach(function (r) { sh_(name).deleteRow(r._row); removed++; });
+          .forEach(function (r) { delRow_(name, r._row); removed++; });
       });
     }
-    sh_('Users').deleteRow(findUser_(u.id)._row);
+    delRow_('Users', findUser_(u.id)._row);
     return { removed: removed };
   });
 }
@@ -637,7 +647,7 @@ function listResults_(p, token) {
 
 function gradeResult_(p, token) {
   const me = requireTeacher_(token);
-  const r = rows_('Results').find(function (x) { return x.id === p.id; });
+  const r = findById_('Results', p.id);
   if (!r) throw new Error('Không tìm thấy kết quả.');
   if (!inScope_(me, r.className)) throw new Error('Kết quả này không thuộc lớp bạn phụ trách.');
   const essayTotal = num_(r.essayTotal);
@@ -660,7 +670,7 @@ function listExercises_(p, token) {
   const me = requireTeacher_(token);
   const count = {}, attempts = {};
   rows_('Questions').forEach(function (q) { count[q.exerciseId] = (count[q.exerciseId] || 0) + 1; });
-  rows_('Results').forEach(function (r) { if (inScope_(me, r.className)) attempts[r.exerciseId] = (attempts[r.exerciseId] || 0) + 1; });
+  rowsLite_('Results').forEach(function (r) { if (inScope_(me, r.className)) attempts[r.exerciseId] = (attempts[r.exerciseId] || 0) + 1; });
   return rows_('Exercises').filter(function (e) { return seesDoc_(me, e); }).map(function (e) {
     return {
       id: e.id, title: e.title, level: e.level, subLevel: e.subLevel, skill: e.skill, status: e.status,
@@ -752,7 +762,7 @@ function deleteExercise_(p, token) {
   return withLock_(function () {
     const e = findExercise_(p.id);
     requireEdit_(me, e);
-    sh_('Exercises').deleteRow(e._row);
+    delRow_('Exercises', e._row);
     replaceQuestions_(e.id, []);
     return true;
   });
@@ -787,7 +797,7 @@ function wordSets_(p, token) {
     if (w.kind === 'sentence') c.sentences++; else { c.words++; if (w.image) c.pictures++; }
   });
   const best = {};
-  rows_('GameScores').forEach(function (g) {
+  userRows_('GameScores', u.id).forEach(function (g) {
     if (g.userId !== u.id) return;
     const b = best[g.setId] || (best[g.setId] = {});
     if (!(g.game in b) || num_(g.score) > b[g.game]) b[g.game] = num_(g.score);
@@ -816,14 +826,14 @@ function saveScore_(p, token) {
   if (!GAMES[p.game]) throw new Error('Trò chơi không hợp lệ.');
   const s = findSet_(p.setId);
   const total = clampInt_(p.total, 0, 500);
-  withLock_(function () {
+  (function () {
     append_('GameScores', {
       id: newId_('G'), userId: u.id, username: u.username, fullName: u.fullName, className: u.className,
       setId: s.id, setTitle: s.title, level: s.level, game: p.game,
       score: clampInt_(p.score, 0, total * ({ flashcard: 1, match: 100, scramble: 100, speed: 150, picture: 150, spelling: 100 })[p.game]), correct: clampInt_(p.correct, 0, total), total: total,
       seconds: clampInt_(p.seconds, 0, 36000), playedAt: now_()
     });
-  });
+  })();
   return leaderboard_({ setId: s.id, game: p.game }, token);
 }
 
@@ -938,7 +948,7 @@ function deleteWordSet_(p, token) {
   return withLock_(function () {
     const s = findSet_(p.id);
     requireEdit_(me, s);
-    sh_('WordSets').deleteRow(s._row);
+    delRow_('WordSets', s._row);
     replaceChildren_('Words', 'setId', s.id, []);
     return true;
   });
@@ -986,10 +996,10 @@ function deleteClass_(p, token) {
   return withLock_(function () {
     const c = rows_('Classes').find(function (x) { return x.id === p.id; });
     if (!c) throw new Error('Không tìm thấy lớp.');
-    sh_('Classes').deleteRow(c._row);
+    delRow_('Classes', c._row);
     // xoá các bài đã giao cho lớp này (từ dưới lên để không lệch số dòng)
     rows_('Assignments').filter(function (a) { return a.classId === c.id; }).reverse()
-      .forEach(function (a) { sh_('Assignments').deleteRow(a._row); });
+      .forEach(function (a) { delRow_('Assignments', a._row); });
     return true;
   });
 }
@@ -1015,7 +1025,7 @@ function renameUser_(p, token) {
       const rng = s.getRange(2, iN + 1, last - 1, 1), names = rng.getValues();
       let changed = false;
       ids.forEach(function (r, i) { if (String(r[0]) === u.id && names[i][0] !== name) { names[i][0] = name; changed = true; n++; } });
-      if (changed) rng.setValues(names);
+      if (changed) { rng.setValues(names); bumpUserSheet_(sheet); }
     });
     return { fullName: name, updated: n };
   });
@@ -1055,7 +1065,10 @@ function assign_(p, token) {
 }
 
 /** Tình trạng làm bài của một học sinh với một bài được giao */
-function asgData_() { return { results: rows_('Results'), scores: rows_('GameScores'), exams: rows_('ExamResults') }; }
+function asgData_(uid) {
+  if (uid) return { results: userRows_('Results', uid), scores: userRows_('GameScores', uid), exams: userRows_('ExamResults', uid) };
+  return { results: rowsLite_('Results'), scores: rowsLite_('GameScores'), exams: rowsLite_('ExamResults') };
+}
 function asgStatus_(a, userId, data) {
   const results = data.results, scores = data.scores;
   let done = false, onTime = false, best = null, at = '';
@@ -1093,7 +1106,7 @@ function assignedIds_(u, kind) {
 
 function myAssignments_(u) {
   if (!u.className) return [];
-  const data = asgData_();
+  const data = asgData_(u.id);
   // "lớp" (khối) của từng bài để học sinh lọc: bài tập/bộ từ lấy "Lớp / cấp nhỏ", đề thi lấy "Lớp " + khối
   const grade = {}, alive = {}, maxA = {}, tries = {};
   rows_('Exercises').forEach(function (e) { grade['exercise' + e.id] = e.subLevel; alive['exercise' + e.id] = e.status === 'open'; maxA['exercise' + e.id] = num_(e.maxAttempts); });
@@ -1180,7 +1193,7 @@ function deleteAssignment_(p, token) {
     const a = rows_('Assignments').find(function (x) { return x.id === p.id; });
     if (!a) throw new Error('Không tìm thấy bài đã giao.');
     if (!inScope_(me, a.className)) throw new Error('Bài giao này không thuộc lớp bạn phụ trách.');
-    sh_('Assignments').deleteRow(a._row);
+    delRow_('Assignments', a._row);
     return true;
   });
 }
@@ -1215,7 +1228,7 @@ function canSeeAnswers_(e, u) { return u.role === 'teacher' || e.answerMode !== 
 function examsList_(p, token) {
   const u = currentUser_(token);
   const best = {}, tries = {};
-  rows_('ExamResults').forEach(function (r) {
+  userRows_('ExamResults', u.id).forEach(function (r) {
     if (r.userId !== u.id) return;
     tries[r.examId] = (tries[r.examId] || 0) + 1;
     if (!(r.examId in best) || num_(r.score) > best[r.examId]) best[r.examId] = num_(r.score);
@@ -1266,6 +1279,8 @@ function gradeExam_(sections, answers) {
 
 function examSubmit_(p, token) {
   const u = currentUser_(token);
+  const dup = dupOf_(u, p);
+  if (dup) return examResultDetail_({ id: dup }, token);
   const e = findExam_(p.id);
   if (e.status !== 'open' && u.role !== 'teacher') throw new Error('Đề này đang đóng.');
   checkAttempts_(u, num_(e.maxAttempts), triesOf_('ExamResults', 'examId', e.id, u.id), 'đề');
@@ -1283,7 +1298,8 @@ function examSubmit_(p, token) {
     integrity: u.role === 'teacher' ? '' : cleanIntegrity_(Object.assign({}, p.integrity, { sec: p.seconds }), g.total,
       g.items.reduce(function (m, it) { if (!it.ok && String(it.given).trim()) m[it.n] = norm_(it.given); return m; }, {}))
   };
-  withLock_(function () { append_('ExamResults', row); });
+  append_('ExamResults', row);
+  markNonce_(u, p, row.id);
   clearStart_('exam', u, e.id);
   return examResultView_(row, e, secs, u);
 }
@@ -1324,12 +1340,12 @@ function examSummary_(r) {
 
 function examMyResults_(p, token) {
   const u = currentUser_(token);
-  return rows_('ExamResults').filter(function (r) { return r.userId === u.id; }).map(examSummary_).sort(byDateDesc_);
+  return userRows_('ExamResults', u.id).filter(function (r) { return r.userId === u.id; }).map(examSummary_).sort(byDateDesc_);
 }
 
 function examResultDetail_(p, token) {
   const u = currentUser_(token);
-  const r = rows_('ExamResults').find(function (x) { return x.id === p.id; });
+  const r = findById_('ExamResults', p.id);
   if (!r) throw new Error('Không tìm thấy kết quả.');
   if (r.userId !== u.id && (u.role !== 'teacher' || !inScope_(u, r.className))) throw new Error('Bạn không có quyền xem kết quả này.');
   const e = rows_('Exams').find(function (x) { return x.id === r.examId; });
@@ -1340,7 +1356,7 @@ function examResultDetail_(p, token) {
 function examsAdmin_(p, token) {
   const me = requireTeacher_(token);
   const stat = {};
-  rows_('ExamResults').forEach(function (r) {
+  rowsLite_('ExamResults').forEach(function (r) {
     if (!inScope_(me, r.className)) return;
     const s = stat[r.examId] || (stat[r.examId] = { n: 0, sum: 0 });
     s.n++; s.sum += num_(r.score);
@@ -1428,7 +1444,7 @@ function examDelete_(p, token) {
   return withLock_(function () {
     const e = findExam_(p.id);
     requireEdit_(me, e);
-    sh_('Exams').deleteRow(e._row);
+    delRow_('Exams', e._row);
     replaceChildren_('ExamParts', 'examId', e.id, []);
     return true;
   });
@@ -1494,16 +1510,22 @@ function resultSummary_(r) {
 
 
 // ===================== 10. HÀM TIỆN ÍCH =====================
+let DB_ = null;
+const SHEETS_ = {};
 function db_() {
+  if (DB_) return DB_;
   const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
-  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  DB_ = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  return DB_;
 }
 
 const SHEET_OK_ = {};  // trang tính đã kiểm tra tiêu đề trong lần chạy này
 function sh_(name) {
+  if (SHEETS_[name]) return SHEETS_[name];
   const ss = db_();
   let s = ss.getSheetByName(name);
   if (!s) {
+    bump_(name);
     s = ss.insertSheet(name);
     s.getRange(1, 1, 1, SCHEMA[name].length).setValues([SCHEMA[name]]).setFontWeight('bold').setBackground('#ede9fe');
     s.setFrozenRows(1);
@@ -1517,37 +1539,242 @@ function sh_(name) {
       if (need > 0) s.insertColumnsAfter(s.getMaxColumns(), need);
       s.getRange(1, last + 1, 1, missing.length).setValues([missing]).setFontWeight('bold').setBackground('#ede9fe');
       s.getRange(1, last + 1, s.getMaxRows(), missing.length).setNumberFormat('@');
+      delete HEADERS_[name];
+      bump_(name);
     }
   }
   SHEET_OK_[name] = true;
+  SHEETS_[name] = s;
   return s;
 }
 
-/** Đọc cả trang tính thành mảng đối tượng; _row là số dòng thật trong Sheet */
-function rows_(name) {
+/* ===================== TĂNG TỐC: BỘ NHỚ ĐỆM =====================
+   - Các trang ít thay đổi (bài tập, câu hỏi, đề, lớp, bài giao, tài khoản…) được lưu trong bộ nhớ đệm của Google 10 phút;
+     mỗi lần ghi/sửa/xoá qua webapp thì tự làm mới. Sửa tay trong Google Sheet: chậm nhất 10 phút sau webapp thấy
+     (hoặc bấm "Làm mới dữ liệu" trong Quản trị → Tổng quan).
+   - Kết quả (Results, ExamResults, GameScores) không đọc cả trang cho học sinh: mỗi học sinh có bản tóm tắt riêng. */
+const CACHED_SHEETS_ = { Users: 1, Exercises: 1, Questions: 1, Exams: 1, ExamParts: 1, Classes: 1, Assignments: 1, WordSets: 1, Words: 1 };
+const HEAVY_COLS_ = { Results: ['answersJson', 'integrity'], ExamResults: ['answersJson', 'integrity'], GameScores: [] };
+const DATA_TTL_ = 600, USER_TTL_ = 21600;
+const MEMO_ = {};
+function cache_() { return CacheService.getScriptCache(); }
+function stamp_() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function ver_(name) {
+  const c = cache_(); let v = c.get('ver_' + name);
+  if (!v) { v = stamp_(); try { c.put('ver_' + name, v, 21600); } catch (e) {} }
+  return v;
+}
+/** Dữ liệu trang tính đã đổi: xoá ghi nhớ + đổi phiên bản bộ nhớ đệm */
+function bump_(name) {
+  Object.keys(MEMO_).forEach(function (k) { if (k === name || k.indexOf(name + '|') === 0) delete MEMO_[k]; });
+  try { cache_().put('ver_' + name, stamp_(), 21600); } catch (e) {}
+}
+/** Chuỗi dài được chia nhỏ (mỗi ô nhớ tối đa 100 KB) */
+function cacheGetBig_(key) {
+  const c = cache_(), n = Number(c.get(key + '#n'));
+  if (!n) return null;
+  const keys = []; for (let i = 0; i < n; i++) keys.push(key + '#' + i);
+  const got = c.getAll(keys); let out = '';
+  for (let i = 0; i < n; i++) { const part = got[key + '#' + i]; if (part == null) return null; out += part; }
+  return out;
+}
+function cachePutBig_(key, str, ttl) {
+  const SIZE = 30000, parts = [];
+  for (let i = 0; i < str.length;) {
+    let j = Math.min(i + SIZE, str.length);
+    const cc = str.charCodeAt(j - 1); if (j < str.length && cc >= 0xD800 && cc <= 0xDBFF) j--;   // không cắt đôi kí tự emoji
+    parts.push(str.slice(i, j)); i = j;
+  }
+  if (!parts.length || parts.length > 80) return;
+  const obj = {}; parts.forEach(function (x, i) { obj[key + '#' + i] = x; });
+  try { const c = cache_(); c.putAll(obj, ttl); c.put(key + '#n', String(parts.length), ttl); } catch (e) {}
+}
+function copyRows_(list) { return list.map(function (o) { return Object.assign({}, o); }); }
+function toObj_(head, r, rowNo) {
+  const o = { _row: rowNo };
+  head.forEach(function (h, j) {
+    if (!h) return;
+    let v = r[j];
+    if (v instanceof Date) v = v.toISOString();
+    else if (v === null || v === undefined) v = '';
+    else if (typeof v !== 'string') v = String(v);
+    o[h] = v;
+  });
+  return o;
+}
+function readSheet_(name) {
   const values = sh_(name).getDataRange().getValues();
   if (values.length < 2) return [];
-  const head = values[0].map(String);
-  const out = [];
+  const head = values[0].map(String), out = [];
   for (let i = 1; i < values.length; i++) {
     const r = values[i];
     if (r.every(function (v) { return v === '' || v === null; })) continue;
-    const o = { _row: i + 1 };
-    head.forEach(function (h, j) {
-      let v = r[j];
-      if (v instanceof Date) v = v.toISOString();
-      else if (v === null || v === undefined) v = '';
-      else if (typeof v !== 'string') v = String(v);
-      o[h] = v;
-    });
-    out.push(o);
+    out.push(toObj_(head, r, i + 1));
   }
   return out;
 }
 
+/** Đọc cả trang tính thành mảng đối tượng; _row là số dòng thật trong Sheet */
+function rows_(name) {
+  if (MEMO_[name]) return copyRows_(MEMO_[name]);
+  let list = null;
+  if (CACHED_SHEETS_[name]) {
+    const key = 'rows_' + name + '_' + ver_(name);   // lấy phiên bản TRƯỚC khi đọc trang tính
+    const hit = cacheGetBig_(key);
+    if (hit) { try { list = JSON.parse(hit); } catch (e) { list = null; } }
+    if (!list) { list = readSheet_(name); cachePutBig_(key, JSON.stringify(list), DATA_TTL_); }
+  } else list = readSheet_(name);
+  MEMO_[name] = list;
+  return copyRows_(list);
+}
+
+/** Đọc trang kết quả nhưng bỏ các cột nặng (chi tiết bài làm) – dùng cho thống kê, danh sách */
+function rowsLite_(name) {
+  const mk = name + '|lite';
+  if (MEMO_[name]) return copyRows_(MEMO_[name]);
+  if (MEMO_[mk]) return copyRows_(MEMO_[mk]);
+  const s = sh_(name), last = s.getLastRow(), head = header_(name);
+  if (last < 2) return [];
+  const skip = HEAVY_COLS_[name] || [], keepIdx = [];
+  head.forEach(function (h, j) { if (h && skip.indexOf(h) < 0) keepIdx.push(j); });
+  const segs = []; keepIdx.forEach(function (j) { const g = segs[segs.length - 1]; if (g && g[1] === j - 1) g[1] = j; else segs.push([j, j]); });
+  const cols = segs.map(function (g) { return s.getRange(2, g[0] + 1, last - 1, g[1] - g[0] + 1).getValues(); });
+  const out = [];
+  for (let i = 0; i < last - 1; i++) {
+    const r = new Array(head.length).fill('');
+    segs.forEach(function (g, k) { for (let j = g[0]; j <= g[1]; j++) r[j] = cols[k][i][j - g[0]]; });
+    if (r.every(function (v) { return v === '' || v === null; })) continue;
+    const o = toObj_(head, r, i + 2);
+    skip.forEach(function (h) { o[h] = ''; });
+    out.push(o);
+  }
+  MEMO_[mk] = out;
+  return copyRows_(out);
+}
+
+/** Kết quả của MỘT học sinh (bỏ cột nặng), lưu đệm riêng từng học sinh */
+function userRows_(name, uid) {
+  const mk = name + '|u|' + uid;
+  if (MEMO_[mk]) return copyRows_(MEMO_[mk]);
+  const key = 'ur_' + name + '_' + ver_('ep_' + name) + '_' + uid;
+  let list = null;
+  const hit = cacheGetBig_(key);
+  if (hit) { try { list = JSON.parse(hit); } catch (e) { list = null; } }
+  if (!list) {
+    const all = rowsLite_(name);
+    list = all.filter(function (r) { return r.userId === uid; });
+    cachePutBig_(key, JSON.stringify(list), USER_TTL_);
+    warmUsers_(name, all, uid);
+  }
+  MEMO_[mk] = list;
+  return copyRows_(list);
+}
+/** Đã đọc cả trang thì chuẩn bị sẵn bản tóm tắt cho mọi học sinh khác (đầu giờ cả lớp vào cùng lúc không phải đọc lại) */
+function warmUsers_(name, all, skipUid) {
+  try {
+    const c = cache_(), ep = ver_('ep_' + name), groups = {};
+    all.forEach(function (r) { if (r.userId && r.userId !== skipUid) (groups[r.userId] = groups[r.userId] || []).push(r); });
+    const uids = Object.keys(groups);
+    for (let b = 0; b < uids.length; b += 100) {
+      const part = uids.slice(b, b + 100), probe = [];
+      part.forEach(function (u) { probe.push('ur_' + name + '_' + ep + '_' + u + '#n', 'dirty_' + name + '_' + u); });
+      const have = c.getAll(probe), obj = {};
+      part.forEach(function (u) {
+        const k = 'ur_' + name + '_' + ep + '_' + u;
+        if (have[k + '#n'] || have['dirty_' + name + '_' + u]) return;
+        const str = JSON.stringify(groups[u]); if (str.length > 30000) return;
+        obj[k + '#0'] = str; obj[k + '#n'] = '1';
+      });
+      if (Object.keys(obj).length) c.putAll(obj, DATA_TTL_);
+    }
+  } catch (e) {}
+}
+/** Vừa nộp bài: thêm dòng mới vào bản tóm tắt của học sinh (không phải đọc lại cả trang) */
+function userRowsAdd_(name, uid, obj) {
+  const key = 'ur_' + name + '_' + ver_('ep_' + name) + '_' + uid;
+  const hit = cacheGetBig_(key);
+  delete MEMO_[name + '|u|' + uid]; delete MEMO_[name + '|lite']; delete MEMO_[name];
+  if (!hit) { try { cache_().put('dirty_' + name + '_' + uid, '1', 120); } catch (e) {} return; }
+  try {
+    const list = JSON.parse(hit), o = Object.assign({ _row: 0 }, obj);
+    (HEAVY_COLS_[name] || []).forEach(function (h) { o[h] = ''; });
+    Object.keys(o).forEach(function (k) { if (o[k] === null || o[k] === undefined) o[k] = ''; else if (typeof o[k] !== 'string' && k !== '_row') o[k] = String(o[k]); });
+    list.push(o);
+    cachePutBig_(key, JSON.stringify(list), USER_TTL_);
+  } catch (e) { try { cache_().remove(key + '#n'); } catch (x) {} }
+}
+function userRowsDrop_(name, uid) {
+  delete MEMO_[name + '|u|' + uid]; delete MEMO_[name + '|lite']; delete MEMO_[name];
+  try { cache_().remove('ur_' + name + '_' + ver_('ep_' + name) + '_' + uid + '#n'); } catch (e) {}
+}
+/** Xoá/sắp xếp lại dòng của trang kết quả: mọi bản tóm tắt học sinh phải làm mới */
+function bumpUserSheet_(name) { bump_(name); bump_('ep_' + name); }
+
+/** Tìm 1 dòng theo id mà không đọc cả trang (chỉ đọc cột id rồi đọc đúng dòng đó) */
+function findById_(name, id) {
+  if (!id) return null;
+  const s = sh_(name), last = s.getLastRow(), head = header_(name), iId = head.indexOf('id');
+  if (last < 2 || iId < 0) return null;
+  const ids = s.getRange(2, iId + 1, last - 1, 1).getValues();
+  for (let i = ids.length - 1; i >= 0; i--) {
+    if (String(ids[i][0]) === String(id)) return toObj_(head, s.getRange(i + 2, 1, 1, head.length).getValues()[0], i + 2);
+  }
+  return null;
+}
+
+function delRow_(name, row) {
+  sh_(name).deleteRow(row);
+  if (HEAVY_COLS_[name]) bumpUserSheet_(name); else bump_(name);
+}
+
+/** Quản trị: làm mới toàn bộ bộ nhớ đệm (sau khi sửa tay trong Google Sheet) */
+function clearCache_(p, token) {
+  requireAdmin_(token);
+  Object.keys(SCHEMA).forEach(function (n) { bump_(n); if (HEAVY_COLS_[n]) bump_('ep_' + n); });
+  return true;
+}
+
+/** Quản trị: chuyển kết quả cũ (trước ngày chọn) sang trang lưu trữ để trang kết quả luôn gọn, webapp chạy nhanh */
+function archiveResults_(p, token) {
+  requireAdmin_(token);
+  const before = new Date(p.before);
+  if (isNaN(before.getTime())) throw new Error('Hãy chọn ngày hợp lệ.');
+  const cut = before.toISOString();
+  const tag = clean_(p.label, 40).replace(/[^\wÀ-ỹ\- ]/g, '').trim() || Utilities.formatDate(before, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  const out = {};
+  withLock_(function () {
+    const ss = db_();
+    [['Results', 'submittedAt'], ['ExamResults', 'submittedAt'], ['GameScores', 'playedAt']].forEach(function (pair) {
+      const name = pair[0], s = sh_(name), all = s.getDataRange().getValues();
+      if (all.length < 2) { out[name] = 0; return; }
+      const head = all[0].map(String), iD = head.indexOf(pair[1]);
+      const keep = [], move = [];
+      all.slice(1).forEach(function (r) {
+        if (r.every(function (v) { return v === '' || v === null; })) return;
+        let d = r[iD]; d = d instanceof Date ? d.toISOString() : String(d || '');
+        (d && d < cut ? move : keep).push(r);
+      });
+      out[name] = move.length;
+      if (!move.length) return;
+      const arcName = 'LuuTru ' + name + ' ' + tag;
+      let a = ss.getSheetByName(arcName);
+      if (!a) { a = ss.insertSheet(arcName); a.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#e6eefb'); a.setFrozenRows(1); }
+      const start = Math.max(a.getLastRow(), 1) + 1;
+      a.getRange(start, 1, move.length, head.length).setNumberFormat('@').setValues(move.map(function (r) { return r.map(function (v) { return v instanceof Date ? v.toISOString() : v; }); }));
+      s.getRange(2, 1, all.length - 1, head.length).clearContent();
+      if (keep.length) s.getRange(2, 1, keep.length, head.length).setNumberFormat('@').setValues(keep.map(function (r) { return r.map(function (v) { return v instanceof Date ? v.toISOString() : v; }); }));
+      bumpUserSheet_(name);
+    });
+  });
+  return out;
+}
+
+const HEADERS_ = {};
 function header_(name) {
+  if (HEADERS_[name]) return HEADERS_[name];
   const s = sh_(name);
-  return s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String);
+  HEADERS_[name] = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String);
+  return HEADERS_[name];
 }
 
 /** Chặn công thức: chuỗi bắt đầu bằng = + - @ sẽ được lưu dạng chữ */
@@ -1559,7 +1786,9 @@ function safe_(v) {
 
 function append_(name, obj) {
   const head = header_(name);
-  sh_(name).appendRow(head.map(function (h) { return safe_(obj[h]); }));
+  sh_(name).appendRow(head.map(function (h) { return safe_(obj[h]); }));   // appendRow là thao tác nguyên tử, nhiều người nộp cùng lúc vẫn an toàn
+  if (HEAVY_COLS_[name]) { if (obj.userId) userRowsAdd_(name, obj.userId, obj); else bumpUserSheet_(name); }
+  else bump_(name);
 }
 
 function update_(name, row, obj) {
@@ -1568,6 +1797,8 @@ function update_(name, row, obj) {
   const range = s.getRange(row, 1, 1, head.length);
   const cur = range.getValues()[0];
   range.setValues([head.map(function (h, j) { return Object.prototype.hasOwnProperty.call(obj, h) ? safe_(obj[h]) : cur[j]; })]);
+  if (HEAVY_COLS_[name]) { const iU = head.indexOf('userId'); if (iU >= 0 && cur[iU]) userRowsDrop_(name, String(cur[iU])); else bumpUserSheet_(name); }
+  else bump_(name);
 }
 
 /** Ghi lại các dòng con thuộc một mục cha (xoá cũ, thêm mới), ví dụ Words của một bộ từ */
@@ -1589,6 +1820,7 @@ function replaceChildren_(name, keyField, keyValue, objs) {
     rng.setNumberFormat('@');
     rng.setValues(data);
   }
+  bump_(name);
 }
 
 /** Ghi lại toàn bộ câu hỏi của một bài (xoá cũ, thêm mới) */
@@ -1610,6 +1842,7 @@ function replaceQuestions_(exerciseId, qs) {
     rng.setNumberFormat('@');
     rng.setValues(data);
   }
+  bump_('Questions');
 }
 
 function questionsOf_(exerciseId) {

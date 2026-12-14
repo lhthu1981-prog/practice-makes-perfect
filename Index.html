@@ -544,8 +544,32 @@ function toast(msg, type) {
 function busy(on) { document.body.classList.toggle('busy', !!on); }
 function skeleton(n) { return `<div class="page"><div class="grid">${'<div class="skeleton"></div>'.repeat(n || 6)}</div></div>`; }
 
-/** Gọi máy chủ Apps Script */
-function call(action, payload) {
+/* ---- Gọi máy chủ: tự gửi lại khi máy chủ bận + nhớ tạm dữ liệu chỉ đọc ---- */
+const READ_TTL = { catalog: 45, examsList: 45, wordSets: 90, wordSet: 600, publicInfo: 300, myResults: 30, examMyResults: 30, leaderboard: 20 };
+const RCACHE = new Map();
+// Máy chủ từ chối (chưa chạy) → gửi lại luôn an toàn; mất mạng giữa chừng → chỉ gửi lại việc đọc dữ liệu hoặc nộp bài có mã chống trùng
+const isBusyErr = m => /BUSY|too many|simultaneous|invoked|Unexpected token|JSON|<!DOCTYPE|429|503/i.test(String(m || ''));
+const isNetErr = m => /Failed to fetch|NetworkError|Load failed|network|timed? ?out|Mất kết nối|502|504/i.test(String(m || ''));
+const RETRY_NET = { submit: 1, examSubmit: 1, getExercise: 1, examGet: 1, me: 1, config: 1, login: 1, overview: 1, listResults: 1, examResults: 1, classGradebook: 1, listAssignments: 1, listUsers: 1 };
+async function call(action, payload) {
+  const ttl = READ_TTL[action], key = ttl ? action + '|' + (S.token || '') + '|' + JSON.stringify(payload || {}) : '';
+  if (ttl) { const h = RCACHE.get(key); if (h && h.t > Date.now()) return JSON.parse(h.v); }
+  else RCACHE.clear();                       // có ghi dữ liệu → bỏ dữ liệu nhớ tạm
+  const waits = [1500, 3000, 5000, 8000];
+  for (let i = 0; ; i++) {
+    try {
+      const data = await call1(action, payload);
+      if (ttl) RCACHE.set(key, { t: Date.now() + ttl * 1000, v: JSON.stringify(data) });
+      if (i) toast('✓ Đã kết nối lại máy chủ', 'ok');
+      return data;
+    } catch (e) {
+      if (i >= waits.length || !(isBusyErr(e.message) || (isNetErr(e.message) && (ttl || RETRY_NET[action])))) throw new Error(String(e.message || e).replace(/^BUSY:\s*/, ''));
+      toast(`⏳ Máy chủ đang bận, đang tự gửi lại (lần ${i + 1}/${waits.length})…`, '');
+      await new Promise(r => setTimeout(r, waits[i] + Math.random() * 800));
+    }
+  }
+}
+function call1(action, payload) {
   busy(true);
   return new Promise((resolve, reject) => {
     google.script.run
@@ -706,6 +730,8 @@ const ACTS = {
   asgCls: d => { S.f.asgClass = d.k || ''; renderAdmin(); },
   asgKind: d => { S.f.asgKind = d.k || ''; renderAdmin(); },
   gbExcel: () => gbExcel(),
+  archive: () => archiveOld(),
+  clearCache: () => run(async () => { await call('clearCache'); toast('Đã làm mới dữ liệu từ Google Sheet', 'ok'); }),
   mrF: d => { S.mr[d.k] = d.id || ''; renderMyResults(); },
   delAssign: d => delAssign(d.id),
   // nhập nhiều bộ
@@ -1043,7 +1069,7 @@ async function submitExercise(force) {
   }
   if (!force && missing && !(await confirmBox(`Bạn còn ${missing} câu chưa làm. Vẫn nộp bài chứ?`, 'Nộp bài'))) return;
   await run(async () => {
-    const r = await call('submit', { id: e.id, answers: S.answers, integrity: igPayload(), seconds: Math.round((Date.now() - (e.t0 || Date.now())) / 1000), auto: !!force });
+    const r = await call('submit', { id: e.id, answers: S.answers, integrity: igPayload(), seconds: Math.round((Date.now() - (e.t0 || Date.now())) / 1000), auto: !!force, nonce: e.id + '_' + (e.t0 || '') });
     igDone();
     store('draft_' + e.id, null); store('start_' + e.id, null); store('st_' + e.id, null);
     clearInterval(S.exTimer); S.exTimer = null;
@@ -1230,7 +1256,25 @@ function aOverview() {
     <div class="card tablewrap"><h3 style="margin-bottom:8px">Theo cấp độ</h3>
       <table><thead><tr><th>Cấp độ</th><th>Bài đang mở</th><th>Học sinh</th><th>Lượt làm</th><th>Điểm TB</th></tr></thead><tbody>
       ${o.byLevel.map(l => `<tr><td><b>${esc(l.name)}</b></td><td>${l.open} / ${l.exercises}</td><td>${l.students}</td><td>${l.attempts}</td><td>${l.avg == null ? '—' : l.avg + '%'}</td></tr>`).join('')}
-      </tbody></table></div>`;
+      </tbody></table></div>
+    ${isMainAdmin() ? `<div class="card" style="margin-top:16px"><h3>⚡ Giữ webapp chạy nhanh</h3>
+      <div class="muted small" style="margin:4px 0 12px">Cuối mỗi học kì, chuyển kết quả cũ sang trang lưu trữ (vẫn nằm trong Google Sheet, không mất). Trang kết quả gọn thì mọi thao tác nhanh hơn.
+        Lưu ý: số lần làm bài và bảng điểm sẽ chỉ tính các bài làm sau ngày chọn.</div>
+      <div class="toolbar" style="gap:10px;align-items:flex-end">
+        <div><label class="f">Lưu trữ kết quả làm TRƯỚC ngày</label><input class="inp" type="date" id="arcDate"></div>
+        <div><label class="f">Tên đợt lưu trữ</label><input class="inp" id="arcLabel" placeholder="VD: HK1 2026-2027" style="min-width:200px"></div>
+        <button class="btn primary" data-act="archive">🗄️ Lưu trữ kết quả cũ</button>
+        <button class="btn" data-act="clearCache" title="Dùng khi vừa sửa trực tiếp trong Google Sheet mà webapp chưa thấy">🔄 Làm mới dữ liệu</button></div></div>` : ''}`;
+}
+async function archiveOld() {
+  const d = $('#arcDate').value, label = $('#arcLabel').value.trim();
+  if (!d) return toast('Hãy chọn ngày.', 'err');
+  if (!(await confirmBox(`Chuyển mọi kết quả làm bài TRƯỚC ngày ${d.split('-').reverse().join('/')} sang trang lưu trữ${label ? ' “' + label + '”' : ''}?`, 'Lưu trữ'))) return;
+  await run(async () => {
+    const r = await call('archiveResults', { before: d + 'T00:00:00+07:00', label });
+    toast(`Đã lưu trữ: ${r.Results || 0} bài tập · ${r.ExamResults || 0} bài thi · ${r.GameScores || 0} lượt chơi`, 'ok');
+    S.adm.overview = null; await loadAdmin('overview');
+  });
 }
 
 /* ---- Tab Duyệt tài khoản: chia theo lớp ---- */
@@ -3631,7 +3675,7 @@ async function examSubmit(auto) {
   stopExamTimers();
   try {
     const seconds = Math.min(X.e.duration * 60, Math.round((Date.now() - X.st.startedAt) / 1000));
-    const r = await call('examSubmit', { id: X.e.id, answers: X.st.answers, seconds, integrity: igPayload(), auto: !!auto });
+    const r = await call('examSubmit', { id: X.e.id, answers: X.st.answers, seconds, integrity: igPayload(), auto: !!auto, nonce: X.e.id + '_' + (X.st.startedAt || '') });
     igDone();
     store('exam_' + X.e.id, null);
     X.submitting = false;
@@ -4073,7 +4117,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 15; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 16; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {
