@@ -403,6 +403,39 @@
       .submitbar .progress span{font-size:13px}
     }
 
+    /* ---- Hệ thống kiến thức bên cạnh đề ---- */
+    .xwrap.wide{max-width:1640px}
+    .kx{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:20px;align-items:start}
+    .kpanel{position:sticky;top:140px;max-height:calc(100vh - 156px);display:flex;flex-direction:column;background:#fff;border:1px solid #dbe4f0;border-top:4px solid var(--navy,#0b2e6f);border-radius:14px;box-shadow:0 4px 18px rgba(15,35,64,.08);overflow:hidden}
+    .khead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 6px;color:var(--navy,#0b2e6f);font-size:16px}
+    .kclose{display:none}
+    .ksearch{margin:0 12px 8px;width:auto}
+    .ktabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px;border-bottom:1px solid #e6ecf5}
+    .ktab{border:1px solid #d5dfee;background:#f5f8fc;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:600;color:#33475f;cursor:pointer}
+    .ktab span{color:#8a9ab0;font-weight:500;margin-left:2px}
+    .ktab.on{background:var(--navy,#0b2e6f);border-color:var(--navy,#0b2e6f);color:#fff}.ktab.on span{color:#cfe0ff}
+    .kbody{overflow:auto;padding:10px 12px 16px;flex:1}
+    .kitem{border:1px solid #e3eaf4;border-left:4px solid #f5b800;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fcfdff}
+    .kitem.hl,.xq.hl{animation:khl 2.2s ease}
+    @keyframes khl{0%,60%{background:#fff6d6;box-shadow:0 0 0 3px #f5b800}100%{box-shadow:none}}
+    .ktitle{font-weight:800;color:var(--navy,#0b2e6f);margin-bottom:4px}
+    .krefs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+    .kref{border:0;background:#e6eefb;color:#123577;border-radius:6px;padding:1px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    .kref:hover{background:#c9d8f2}
+    .ktext{font-size:14px;line-height:1.55}.ktext p{margin:0 0 4px}
+    .kli{padding-left:14px;text-indent:-10px;margin:2px 0}.kli::before{content:'• ';color:#c8102e;font-weight:800}
+    .kbtn{border:1px solid #c9d8f2;background:#eef4fd;color:#123577;border-radius:8px;padding:2px 8px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:auto;margin-right:6px}
+    .kbtn:hover{background:#dce8fa}
+    .kmain{min-width:0}
+    .page .kpanel{top:84px;max-height:calc(100vh - 100px)}
+    .kfab{display:none}
+    @media (max-width:1000px){
+      .kx{display:block}
+      .kpanel{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(420px,92vw);max-height:none;z-index:60;border-radius:0;transform:translateX(105%);transition:transform .25s}
+      body.kopen .kpanel{transform:none}
+      .kclose{display:inline-flex}
+      .kfab{display:block;position:fixed;right:14px;bottom:84px;z-index:55;border:0;border-radius:999px;padding:11px 16px;background:var(--navy,#0b2e6f);color:#fff;font:inherit;font-weight:800;box-shadow:0 6px 18px rgba(8,33,82,.35)}
+    }
     .drive-player{width:100%;height:96px;border:0;border-radius:10px;background:#202124;display:block}
     .aplayer audio{display:block}
     .flt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
@@ -778,6 +811,11 @@ const ACTS = {
   xaView: d => xaView(d.id),
   xeSample: () => openModal(`<h3>Mẫu nội dung đề</h3><textarea class="inp mono" rows="22" readonly>${esc(EXAM_SAMPLE)}</textarea><div class="m-actions"><button class="btn" data-act="closeModal">Đóng</button></div>`, true),
   xeSave: () => saveExamEdit(),
+  kTab: d => { KN.tab = +d.id; KN.q = ''; const inp = document.querySelector('.ksearch'); if (inp) inp.value = ''; kSearch(''); },
+  kOpen: d => kOpen(+d.n),
+  kRef: d => kRef(+d.n),
+  kToggle: () => document.body.classList.toggle('kopen'),
+  xaTemplate: () => downloadTemplate(),
   assignExam: d => openAssign({ kind: 'exam', refId: d.id }),
   readOpen: d => readOpen(d.id)
 };
@@ -3484,6 +3522,16 @@ function passageHTML(t) {
 
 /* ---------- Xem bài đọc (dùng trên điện thoại) ---------- */
 const READ = {};
+/** Tải file đề mẫu (đặt trên GitHub Pages: docs/mau/) */
+async function downloadTemplate() {
+  const base = IMG.replace(/img\/$/, '');
+  await run(async () => {
+    const res = await fetch(base + 'mau/de-mau-ktck1-k12-de-so-1.txt?v=' + Date.now());
+    if (!res.ok) throw new Error('Không tải được file mẫu, thử lại sau.');
+    const t = await res.text();
+    downloadBlob(new Blob(['\ufeff' + t], { type: 'text/plain;charset=utf-8' }), 'de-mau-ktck1-k12-de-so-1.txt');
+  });
+}
 function readBtn(key, label) { return `<button class="btn sm mread" data-act="readOpen" data-id="${key}">📖 ${label || 'Xem bài đọc'}</button>`; }
 function readOpen(key) { openModal(`<div style="display:flex;justify-content:space-between;align-items:center"><h3>📖 Bài đọc</h3><button class="btn sm" data-act="closeModal">✕ Đóng</button></div>
   <div class="xpassage">${READ[key] || ''}</div>`, true); }
@@ -3596,6 +3644,7 @@ function saveExamDraft() { store('exam_' + X.e.id, X.st); }
 
 function renderExam() {
   const e = X.e, st = X.st;
+  X.K = e.knowledge ? parseKnowledge(e.knowledge) : null; KN.K = X.K; KN.q = '';
   let lastPart = '';
   const body = e.sections.map((s, si) => {
     let h = '';
@@ -3614,16 +3663,16 @@ function renderExam() {
     return h;
   }).join('');
   const grid = e.sections.map(s => s.questions.map(q => `<button class="xn" id="xn-${q.n}" data-act="xJump" data-n="${q.n}">${q.n}</button>`).join('')).join('');
-  app.innerHTML = `<div class="xwrap">
+  app.innerHTML = `<div class="xwrap ${X.K && X.K.items.length ? 'wide' : ''}">
     <div class="xtop"><span class="xclock">⏱ --:--</span>
       <div class="xgrid">${grid}</div>
       <span class="muted small" id="xcount" style="white-space:nowrap"></span>
       <button class="btn sm xgridbtn" data-act="xGridOpen">📋 Câu hỏi</button>
       <button class="btn sm primary" data-act="xSubmit">📤 Nộp bài</button></div>
     <div class="crumbs">${esc(typeName(e.examType))} · Khối ${esc(e.grade)}${e.preview ? ' · <b>Giáo viên làm thử</b>' : ''} · <span class="muted">🟦 đã làm · 🟧 đánh dấu xem lại</span></div>
-    <h1 style="margin-bottom:10px">${esc(e.title)}</h1>${body}
+    <h1 style="margin-bottom:10px">${esc(e.title)}</h1>${knowWrap(X.K, body + `
     <div class="card" style="text-align:center;margin-top:20px"><p>Bạn đã làm xong? Kiểm tra lại các câu được đánh dấu 🚩 rồi nộp bài.</p>
-      <button class="btn primary" data-act="xSubmit">📤 Nộp bài</button></div>
+      <button class="btn primary" data-act="xSubmit">📤 Nộp bài</button></div>`)}
   </div>`;
   updateExamGrid();
 }
@@ -3640,7 +3689,7 @@ function examQHTML(q) {
       <input type="radio" name="xq${q.n}" value="${k}" data-xq="${q.n}" ${v === k ? 'checked' : ''}><b>${'ABCDE'[oi]}</b><span>${fmt(q.options[k])}</span></label>`).join('')}</div>`;
   }
   return `<div class="xq" id="xq-${q.n}"><div class="qhead"><span class="qnum">Câu ${q.n}</span>
-      <button class="flag ${fl ? 'on' : ''}" data-act="xFlag" data-n="${q.n}" title="Đánh dấu xem lại">🚩</button></div>
+      ${kBtn(q.n)}<button class="flag ${fl ? 'on' : ''}" data-act="xFlag" data-n="${q.n}" title="Đánh dấu xem lại">🚩</button></div>
     ${blank ? `<div class="muted small" style="margin-bottom:8px">Chọn đáp án đúng cho chỗ trống (${q.n})</div>` : stemHTML(q.q, fmt)}
     ${body}</div>`;
 }
@@ -3822,8 +3871,8 @@ function examReviewHTML(r) {
           const right = k === it.answerText, chosen = k === String(it.given).toUpperCase();
           return `<div class="opt-line ${right ? 'right' : chosen ? 'wrong' : ''}"><b>${k}.</b> ${fmt(it.options[k])}${right ? ' ✓' : ''}${chosen && !right ? ' (bạn chọn)' : ''}</div>`;
         }).join('') : `<div><span class="k">Bạn trả lời:</span> <b>${esc(it.given) || '<i class="muted">(bỏ trống)</i>'}</b></div>${it.correct ? '' : `<div><span class="k">Đáp án:</span> <b style="color:var(--ok)">${esc(it.answerText)}</b></div>`}`;
-        return `<div class="xq rv ${it.correct ? 'ok' : 'bad'}" style="padding-left:12px"><div class="qhead"><span class="qnum">Câu ${it.n}</span>
-          ${it.correct ? '<span class="tag ok">✓ Đúng</span>' : it.given ? '<span class="tag bad">✗ Sai</span>' : '<span class="tag warn">Bỏ trống</span>'}</div>
+        return `<div class="xq rv ${it.correct ? 'ok' : 'bad'}" id="xr-${it.n}" style="padding-left:12px"><div class="qhead"><span class="qnum">Câu ${it.n}</span>
+          ${it.correct ? '<span class="tag ok">✓ Đúng</span>' : it.given ? '<span class="tag bad">✗ Sai</span>' : '<span class="tag warn">Bỏ trống</span>'}${kBtn(it.n)}</div>
           ${it.question && !/^\(\d+\)$/.test(it.question.trim()) ? stemHTML(it.question, fmt) : ''}
           <div class="ans">${opts}</div>
           <div class="solution"><b class="h">✔ Đáp án: ${esc(it.answerText)}</b>${it.explanation ? `<br>💡 <b>Lời giải chi tiết:</b> ${esc(it.explanation)}` : ''}</div></div>`;
@@ -3836,12 +3885,13 @@ function examReviewHTML(r) {
 function showExamResult(r, from) {
   renderTopbar(from === 'results' ? 'results' : 'exams');
   window.scrollTo(0, 0);
-  app.innerHTML = `<div class="page" style="max-width:1400px">
+  const K = r.knowledge ? parseKnowledge(r.knowledge) : null; KN.K = K; KN.q = '';
+  app.innerHTML = `<div class="page" style="max-width:${K && K.items.length ? 1640 : 1400}px">
     <button class="back" data-act="${from === 'results' ? 'myResults' : 'exams'}">← ${from === 'results' ? 'Kết quả của tôi' : 'Luyện đề'}</button>
     ${examScoreCard(r)}
     <div style="display:flex;gap:10px;margin:16px 0;flex-wrap:wrap"><button class="btn primary" data-act="xOpen" data-id="${esc(r.examId)}">↻ Làm lại đề này</button>
       <button class="btn" data-act="exams">Chọn đề khác</button></div>
-    ${examReviewHTML(r)}</div>`;
+    ${knowWrap(K, examReviewHTML(r))}</div>`;
 }
 
 /* ---------- Giáo viên: tab "Đề thi" ---------- */
@@ -3852,6 +3902,7 @@ function aExams() {
   return `<div class="chips"><button class="chip ${!S.f.examGrade ? 'on' : ''}" data-act="xaGrade" data-id="">Tất cả (${all.length})</button>
       ${EXAM.grades.map(g => `<button class="chip ${S.f.examGrade === g ? 'on' : ''}" data-act="xaGrade" data-id="${g}">Khối ${g} (${all.filter(e => e.grade === g).length})</button>`).join('')}</div>
     <div class="toolbar"><span class="muted small">Đề có công tắc <b>Đáp án</b>: “Ngay” = xem ngay sau khi nộp; “GV mở” = chỉ hiện khi bạn bấm mở.</span><span style="flex:1"></span>
+      <button class="btn" data-act="xaTemplate" title="Đề ôn tập KTCK I – K12 – Đề số 1: có link file nghe Google Drive và Hệ thống kiến thức">⬇ Tải đề mẫu (.txt)</button>
       <button class="btn primary" data-act="xaNew">+ Thêm đề</button></div>
     <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Đề</th><th>Khối · Loại</th><th>Câu · Phút</th><th>Lượt làm · ĐTB</th><th>Mở</th><th>Đáp án</th><th></th></tr></thead><tbody>
       ${list.map(e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${esc(e.createdBy || '')}</div></td>
@@ -3945,7 +3996,7 @@ D. is organising
 
 const AUDIO_HOST = /drive\.google|docs\.google|usercontent\.google|github|dropbox|onedrive|1drv\.ms|sharepoint|\.(mp3|m4a|wav|ogg|aac)(\?|$)/i;
 function parseExamText(text) {
-  const meta = {}, sections = [], errors = [];
+  const meta = {}, sections = [], errors = [], warnings = [], kbuf = [];
   let part = '', sec = null, mode = null, buf = [];
   const newSec = title => { sec = { part: part || 'Đề thi', title: title || '', instruction: '', passage: '', audioUrl: '', script: [], questions: [], _q: [] }; sections.push(sec); };
   const flush = () => {
@@ -3955,6 +4006,7 @@ function parseExamText(text) {
     else if (mode === 'pas') sec.passage = txt;
     else if (mode === 'aud') buf.forEach(raw => {
       const l = raw.trim(); if (!l) return; let m;
+      if (/^(link|file nghe|link nghe|audio)\s*[:：]/i.test(l) && !/https?:\/\//.test(l)) { warnings.push(`Phần “${sec.part}${sec.title ? ' – ' + sec.title : ''}”: chưa dán link file nghe (dòng “${l.slice(0, 40)}…”) → máy sẽ đọc lời thoại.`); return; }
       if ((m = l.match(/https?:\/\/[^\s<>"')\]]+/)) && (AUDIO_HOST.test(m[0]) || /^\W*(https?:|link|audio|file|nghe|bài nghe|track)/i.test(l))) { sec.audioUrl = m[0].replace(/[.,;]+$/, ''); return; }
       if ((m = l.match(/^([^:]{1,28}):\s+(.+)$/)) && !/^https?$/i.test(m[1])) sec.script.push([m[1].trim(), m[2].trim()]);
       else if (sec.script.length) sec.script[sec.script.length - 1][1] += ' ' + l; else sec.script.push(['', l]);
@@ -3964,6 +4016,8 @@ function parseExamText(text) {
   };
   String(text || '').replace(/\r/g, '').split('\n').forEach(raw => {
     const l = raw.trim(); let m;
+    if (meta._k) { kbuf.push(raw.replace(/\s+$/, '')); return; }        // phần [KIẾN THỨC] ở cuối file
+    if (/^\[\s*(kiến thức|kien thuc|knowledge)\s*\]$/i.test(l)) { flush(); mode = null; meta._k = true; return; }
     if (/^#\s+/.test(l) && !/^##/.test(l)) { flush(); mode = null; meta.title = l.replace(/^#\s+/, '').trim(); return; }
     if (/^##\s+/.test(l) && !/^###/.test(l)) { flush(); mode = null; part = l.replace(/^##\s+/, '').trim(); sec = null; return; }
     if (/^###\s+/.test(l)) { flush(); mode = null; newSec(l.replace(/^###\s+/, '').trim()); return; }
@@ -3973,6 +4027,9 @@ function parseExamText(text) {
       if (mm) { flush(); if (!sec) newSec(''); mode = mm; if (mm === 'aud') sec.listen = true; return; }
     }
     if (!mode && !sections.length && (m = l.match(/https?:\/\/[^\s<>"')\]]+/))) { meta.audio = m[0].replace(/[.,;]+$/, ''); return; }
+    if (!mode && !sections.length && (m = l.match(/^(xem kiến thức|xem kien thuc)\s*:\s*(.+)$/i))) {
+      meta.knowMode = /sau|after/i.test(m[2]) ? 'after' : /ẩn|tắt|off|không|khong|an$/i.test(m[2]) ? 'off' : 'during'; return;
+    }
     if (!mode && !sections.length && (m = l.match(/^(khối|khoi|loại|loai|thời gian|thoi gian|xem đáp án|xem dap an|số lần làm|so lan lam|chống gian lận|chong gian lan)\s*:\s*(.+)$/i))) {
       const k = m[1].toLowerCase(), v = m[2].trim();
       if (/^ch/.test(k)) meta.antiCheat = /tắt|tat|off|không|khong/i.test(v) ? 'off' : /nghiêm|nghiem|strict|tự nộp|tu nop/i.test(v) ? 'strict' : 'warn';
@@ -4011,11 +4068,94 @@ function parseExamText(text) {
     delete s._q;
     if (!s.questions.length) errors.push(`Phần “${s.part}${s.title ? ' – ' + s.title : ''}” chưa có câu hỏi nào.`);
   });
-  return { meta, sections, errors, count: n };
+  const knowledge = kbuf.join('\n').trim();
+  delete meta._k;
+  if (knowledge) {
+    const K = parseKnowledge(knowledge), bad = [];
+    K.items.forEach(it => it.refs.forEach(r => { if (r < 1 || r > n) bad.push(`“${it.title}” ghi Câu ${r}`); }));
+    if (bad.length) warnings.push('Kiến thức nhắc tới câu không có trong đề: ' + bad.slice(0, 6).join('; ') + (bad.length > 6 ? '…' : ''));
+  }
+  return { meta, sections, errors, warnings, knowledge, count: n };
 }
 
+/* ---------- Hệ thống kiến thức của đề ----------
+   # Nhóm (thành tab)   ### Tên mục (Câu 7, 12)   các dòng nội dung: - gạch đầu dòng, **đậm**, //nghiêng//, ~~gạch chân~~ */
+function parseRefs(s) {
+  const out = [];
+  String(s || '').replace(/(\d+)\s*(?:[–—-]\s*(\d+))?/g, (m0, a, b) => { a = +a; b = b ? +b : a; for (let i = Math.min(a, b); i <= Math.max(a, b) && out.length < 80; i++) out.push(i); return ''; });
+  return [...new Set(out)];
+}
+function parseKnowledge(text) {
+  const groups = [], items = [];
+  let g = null, it = null;
+  String(text || '').replace(/\r/g, '').split('\n').forEach(raw => {
+    const l = raw.trim();
+    if (/^#\s+/.test(l) && !/^##/.test(l)) { g = { name: l.replace(/^#\s+/, ''), items: [] }; groups.push(g); it = null; return; }
+    if (/^#{2,3}\s+/.test(l)) {
+      if (!g) { g = { name: 'Kiến thức', items: [] }; groups.push(g); }
+      let title = l.replace(/^#{2,3}\s+/, ''), refs = [];
+      const m = title.match(/\(\s*(?:câu|cau|question|q)\.?\s*([^)]*)\)\s*$/i);
+      if (m) { refs = parseRefs(m[1]); title = title.slice(0, m.index).trim(); }
+      it = { id: 'k' + items.length, title, refs, body: [], g: groups.length - 1 }; g.items.push(it); items.push(it); return;
+    }
+    if (!it) { if (!l) return; if (!g) { g = { name: 'Kiến thức', items: [] }; groups.push(g); } it = { id: 'k' + items.length, title: '', refs: [], body: [], g: groups.length - 1 }; g.items.push(it); items.push(it); }
+    it.body.push(raw);
+  });
+  items.forEach(x => { x.body = x.body.join('\n').trim(); x.text = (groups[x.g].name + ' ' + x.title + ' ' + x.body).toLowerCase(); });
+  const byQ = {}; items.forEach(x => x.refs.forEach(r => (byQ[r] = byQ[r] || []).push(x.id)));
+  return { groups, items, byQ };
+}
+const KN = { K: null, tab: 0, q: '' };
+function knowBody(t) {
+  return String(t || '').split('\n').map(l => {
+    const x = l.trim(); if (!x) return '';
+    if (x.startsWith('- ')) return `<div class="kli">${fmt(x.slice(2))}</div>`;
+    return `<p>${fmt(x)}</p>`;
+  }).join('');
+}
+function knowPanel(K) {
+  KN.K = K; if (KN.tab >= K.groups.length) KN.tab = 0;
+  return `<aside class="kpanel" id="kpanel"><div class="khead"><b>📘 Hệ thống kiến thức</b><button class="btn sm kclose" data-act="kToggle">✕</button></div>
+    <input class="inp ksearch" placeholder="🔍 Tìm: since, collocation, Câu 12…" oninput="kSearch(this.value)" value="${esc(KN.q)}">
+    <div class="ktabs">${K.groups.map((g, i) => `<button class="ktab ${i === KN.tab && !KN.q ? 'on' : ''}" data-act="kTab" data-id="${i}">${esc(g.name)} <span>${g.items.length}</span></button>`).join('')}</div>
+    <div class="kbody" id="kbody">${knowList()}</div></aside>
+    <button class="kfab" data-act="kToggle" title="Hệ thống kiến thức">📘 Kiến thức</button>`;
+}
+function knowList() {
+  const K = KN.K; if (!K) return '';
+  const q = KN.q.trim().toLowerCase(), qn = (q.match(/^(?:câu|cau|q)\s*(\d+)$/) || [])[1];
+  const list = q ? K.items.filter(it => qn ? it.refs.includes(+qn) : it.text.includes(q)) : (K.groups[KN.tab] || { items: [] }).items;
+  if (!list.length) return '<div class="muted small" style="padding:10px">Không tìm thấy mục nào.</div>';
+  return list.map(it => `<div class="kitem" id="${it.id}">${it.title ? `<div class="ktitle">${fmt(it.title)}</div>` : ''}
+    ${it.refs.length ? `<div class="krefs">${it.refs.map(r => `<button class="kref" data-act="kRef" data-n="${r}">Câu ${r}</button>`).join('')}</div>` : ''}
+    <div class="ktext">${knowBody(it.body)}</div></div>`).join('');
+}
+function kSearch(v) { KN.q = v || ''; const b = $('#kbody'); if (b) b.innerHTML = knowList(); document.querySelectorAll('.ktab').forEach((t, i) => t.classList.toggle('on', !KN.q && i === KN.tab)); }
+function kOpen(n) {
+  const K = KN.K; if (!K) return;
+  const ids = K.byQ[n] || []; if (!ids.length) return;
+  const first = K.items.find(x => x.id === ids[0]);
+  KN.q = ''; KN.tab = first.g;
+  const inp = document.querySelector('.ksearch'); if (inp) inp.value = '';
+  kSearch('');
+  document.body.classList.add('kopen');
+  setTimeout(() => {
+    ids.forEach(id => { const el = document.getElementById(id); if (el) { el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl'); } });
+    const el = document.getElementById(ids[0]), box = $('#kbody');
+    if (el && box) box.scrollTop = el.offsetTop - box.offsetTop - 6;
+  }, 30);
+}
+function kRef(n) {
+  if (window.innerWidth < 1000) document.body.classList.remove('kopen');
+  const el = document.getElementById('xq-' + n) || document.getElementById('xr-' + n);
+  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl'); }
+}
+function kBtn(n) { return KN.K && (KN.K.byQ[n] || []).length ? `<button class="kbtn" data-act="kOpen" data-n="${n}" title="Xem kiến thức liên quan">📘 Kiến thức</button>` : ''; }
+function knowWrap(K, inner) { return K && K.items.length ? `<div class="kx">${knowPanel(K)}<div class="kmain">${inner}</div></div>` : inner; }
+
 function examToText(m, sections) {
-  const out = [`# ${m.title}`, `Khối: ${m.grade}`, `Loại: ${m.examType}`, `Thời gian: ${m.duration}`, `Xem đáp án: ${m.answerMode === 'teacher' ? 'giáo viên mở' : 'ngay'}`].concat(m.maxAttempts > 0 ? [`Số lần làm: ${m.maxAttempts}`] : []).concat(m.antiCheat && m.antiCheat !== 'warn' ? [`Chống gian lận: ${m.antiCheat === 'off' ? 'tắt' : 'nghiêm ngặt'}`] : []);
+  const out = [`# ${m.title}`, `Khối: ${m.grade}`, `Loại: ${m.examType}`, `Thời gian: ${m.duration}`, `Xem đáp án: ${m.answerMode === 'teacher' ? 'giáo viên mở' : 'ngay'}`]
+    .concat(m.knowledge ? [`Xem kiến thức: ${m.knowMode === 'after' ? 'sau khi nộp' : m.knowMode === 'off' ? 'ẩn' : 'trong khi làm'}`] : []).concat(m.maxAttempts > 0 ? [`Số lần làm: ${m.maxAttempts}`] : []).concat(m.antiCheat && m.antiCheat !== 'warn' ? [`Chống gian lận: ${m.antiCheat === 'off' ? 'tắt' : 'nghiêm ngặt'}`] : []);
   let part = null, n = 0;
   sections.forEach(s => {
     if (s.part !== part) { out.push('', `## ${s.part}`); part = s.part; }
@@ -4033,6 +4173,7 @@ function examToText(m, sections) {
       out.push('');
     });
   });
+  if (m.knowledge) out.push('[KIẾN THỨC]', m.knowledge);
   return out.join('\n');
 }
 
@@ -4040,13 +4181,13 @@ async function showExamEditor(id) {
   renderTopbar('admin');
   window.scrollTo(0, 0);
   if (!id) {
-    S.xEdit = { id: '', title: '', grade: S.f.examGrade || '12', examType: 'CK1', duration: 60, answerMode: 'instant', status: 'open', maxAttempts: 0, antiCheat: 'warn', text: '' };
+    S.xEdit = { id: '', title: '', grade: S.f.examGrade || '12', examType: 'CK1', duration: 60, answerMode: 'instant', status: 'open', maxAttempts: 0, antiCheat: 'warn', knowMode: 'during', text: '' };
     return renderExamEditor();
   }
   app.innerHTML = skeleton(2);
   await run(async () => {
     const m = await call('examFull', { id });
-    S.xEdit = { id: m.id, title: m.title, grade: m.grade, examType: m.examType, duration: m.duration, answerMode: m.answerMode, status: m.status, maxAttempts: m.maxAttempts || 0, antiCheat: m.antiCheat || 'warn', text: examToText(m, m.sections) };
+    S.xEdit = { id: m.id, title: m.title, grade: m.grade, examType: m.examType, duration: m.duration, answerMode: m.answerMode, status: m.status, maxAttempts: m.maxAttempts || 0, antiCheat: m.antiCheat || 'warn', knowMode: m.knowMode || 'during', text: examToText(m, m.sections) };
     renderExamEditor();
   });
 }
@@ -4065,14 +4206,15 @@ function renderExamEditor() {
         <div><label class="f">Thời gian (phút)</label><input class="inp" type="number" min="5" max="240" data-xe="duration" value="${esc(x.duration)}"></div>
         <div><label class="f">Số lần làm tối đa (0 = không giới hạn)</label><input class="inp" type="number" min="0" max="50" data-xe="maxAttempts" value="${esc(x.maxAttempts || 0)}"></div>
         <div><label class="f">🛡️ Chống gian lận</label><select class="inp" data-xe="antiCheat">${['warn', 'strict', 'off'].map(k => `<option value="${k}" ${(x.antiCheat || 'warn') === k ? 'selected' : ''}>${AC_LABEL[k]}</option>`).join('')}</select></div>
+        <div><label class="f">📘 Học sinh xem kiến thức</label><select class="inp" data-xe="knowMode">${opt('during', x.knowMode, 'Trong khi làm bài')}${opt('after', x.knowMode, 'Chỉ sau khi nộp')}${opt('off', x.knowMode, 'Ẩn')}</select></div>
         <div><label class="f">Xem đáp án</label><select class="inp" data-xe="answerMode">${opt('instant', x.answerMode, 'Ngay sau khi nộp')}${opt('teacher', x.answerMode, 'Khi giáo viên mở')}</select></div>
         <div><label class="f">Trạng thái</label><select class="inp" data-xe="status">${opt('open', x.status, 'Mở cho học sinh')}${opt('closed', x.status, 'Đóng (ẩn)')}</select></div>
       </div>
     </div>
     <div class="card" style="margin-top:16px">
       <div class="page-head" style="margin-bottom:6px"><h3>Nội dung đề</h3>
-        <div style="display:flex;gap:8px;align-items:center"><input type="file" id="xeFile" accept=".md,.txt,text/plain" style="max-width:230px"><button class="btn sm" data-act="xeSample">Xem mẫu</button></div></div>
-      <div class="hint">Dán cả đề theo mẫu: <b>## Phần</b>, <b>### Section</b>, rồi các khối <b>[HƯỚNG DẪN]</b>, <b>[NGHE]</b> (mỗi dòng “Tên người nói: lời”), <b>[BÀI ĐỌC]</b>, <b>[CÂU HỎI]</b>. Câu hỏi viết như “Dán nhanh”: A. B. C. D. + “Đáp án:”. Trong bài đọc: **đậm**, ~~gạch chân~~, //nghiêng//.</div>
+        <div style="display:flex;gap:8px;align-items:center"><input type="file" id="xeFile" accept=".md,.txt,text/plain" style="max-width:230px"><button class="btn sm" data-act="xaTemplate">⬇ Tải đề mẫu (.txt)</button><button class="btn sm" data-act="xeSample">Xem mẫu</button></div></div>
+      <div class="hint">Cuối file có thể thêm khối <b>[KIẾN THỨC]</b>: dòng <b># Nhóm</b> (thành tab), <b>### Tên mục (Câu 7, 12)</b>, rồi nội dung. Link file nghe Google Drive: dòng <b>Link: https://drive.google.com/…</b> ngay dưới <b>[NGHE]</b>.<br>Dán cả đề theo mẫu: <b>## Phần</b>, <b>### Section</b>, rồi các khối <b>[HƯỚNG DẪN]</b>, <b>[NGHE]</b> (mỗi dòng “Tên người nói: lời”), <b>[BÀI ĐỌC]</b>, <b>[CÂU HỎI]</b>. Câu hỏi viết như “Dán nhanh”: A. B. C. D. + “Đáp án:”. Trong bài đọc: **đậm**, ~~gạch chân~~, //nghiêng//.</div>
       <textarea class="inp mono" rows="20" data-xe="text" style="margin-top:10px">${esc(x.text)}</textarea>
     </div>
     <div class="card" style="margin-top:16px"><h3>Xem trước</h3><div id="xePrev" style="margin-top:8px"></div></div>
@@ -4086,7 +4228,7 @@ function renderExamEditor() {
 }
 function applyExamMeta() {
   const p = parseExamText(S.xEdit.text);
-  ['title', 'grade', 'examType', 'duration', 'answerMode', 'maxAttempts', 'antiCheat'].forEach(k => { if (p.meta[k] != null && p.meta[k] !== '') S.xEdit[k] = p.meta[k]; });
+  ['title', 'grade', 'examType', 'duration', 'answerMode', 'maxAttempts', 'antiCheat', 'knowMode'].forEach(k => { if (p.meta[k] != null && p.meta[k] !== '') S.xEdit[k] = p.meta[k]; });
 }
 function renderExamPreview() {
   const p = parseExamText(S.xEdit.text);
@@ -4099,6 +4241,10 @@ function renderExamPreview() {
     ${(() => { const urls = [...new Set(p.sections.map(s => s.audioUrl).filter(Boolean))]; return urls.length ? `<div class="card" style="margin-top:10px;padding:12px 14px"><b>🎧 Nghe thử file nghe (${urls.length})</b>
       <div class="muted small" style="margin:2px 0 8px">Bấm ▶ để kiểm tra trước khi lưu. File Google Drive phải chia sẻ “Bất kì ai có đường liên kết”.</div>
       ${urls.map(u => `<div style="margin-bottom:8px">${audioPlayer(u)}</div>`).join('')}</div>` : ''; })()}
+    ${(() => { if (!p.knowledge) return '<div class="muted small" style="margin-top:8px">📘 Đề chưa có phần [KIẾN THỨC].</div>'; const K = parseKnowledge(p.knowledge);
+      return `<div class="card" style="margin-top:10px;padding:12px 14px"><b>📘 Hệ thống kiến thức: ${K.items.length} mục</b> · ${K.groups.map(g => esc(g.name) + ' (' + g.items.length + ')').join(' · ')}
+        <div class="muted small">Gắn với ${Object.keys(K.byQ).length}/${p.count} câu hỏi.</div></div>`; })()}
+    ${p.warnings && p.warnings.length ? `<div class="msg" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa">⚠️ ${p.warnings.map(esc).join('<br>⚠️ ')}</div>` : ''}
     ${p.errors.length ? `<div class="msg err">⚠️ ${p.errors.map(esc).join('<br>⚠️ ')}</div>` : '<div class="msg ok">✓ Đề hợp lệ, có thể lưu.</div>'}`
     : '<div class="muted">Chưa đọc được phần nào. Hãy dán nội dung đề (hoặc bấm “Xem mẫu”).</div>';
   const b = $('#xeSave'); if (b) b.disabled = !p.count || p.errors.length > 0;
@@ -4123,7 +4269,7 @@ async function saveExamEdit() {
   const x = S.xEdit, p = parseExamText(x.text);
   if (p.errors.length) return toast('Đề còn lỗi, xem phần “Xem trước”.', 'err');
   await run(async () => {
-    const r = await call('examSave', { exam: { id: x.id, title: x.title, grade: x.grade, examType: x.examType, duration: x.duration, answerMode: x.answerMode, status: x.status, maxAttempts: x.maxAttempts, antiCheat: x.antiCheat }, sections: p.sections });
+    const r = await call('examSave', { exam: { id: x.id, title: x.title, grade: x.grade, examType: x.examType, duration: x.duration, answerMode: x.answerMode, status: x.status, maxAttempts: x.maxAttempts, antiCheat: x.antiCheat, knowMode: x.knowMode }, sections: p.sections, knowledge: p.knowledge || '' });
     toast(`Đã lưu đề (${r.questions} câu) ✓`, 'ok');
     S.xEdit = null; S.adm.exams = null;
     showAdmin('exams');
@@ -4134,7 +4280,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 16; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 17; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {

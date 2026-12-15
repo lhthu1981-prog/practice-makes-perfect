@@ -51,7 +51,7 @@ const SCHEMA = {
                'score', 'correct', 'total', 'seconds', 'playedAt'],
   Classes:     ['id', 'name', 'level', 'createdBy', 'createdAt'],
   Assignments: ['id', 'classId', 'className', 'kind', 'refId', 'refTitle', 'level', 'game', 'dueAt', 'note', 'createdBy', 'createdAt'],
-  Exams:       ['id', 'title', 'grade', 'examType', 'duration', 'answerMode', 'released', 'status', 'questionCount', 'createdBy', 'createdAt', 'updatedAt', 'ownerId', 'maxAttempts', 'antiCheat'],
+  Exams:       ['id', 'title', 'grade', 'examType', 'duration', 'answerMode', 'released', 'status', 'questionCount', 'createdBy', 'createdAt', 'updatedAt', 'ownerId', 'maxAttempts', 'antiCheat', 'knowMode'],
   ExamParts:   ['examId', 'order', 'json'],
   ExamResults: ['id', 'userId', 'username', 'fullName', 'className', 'examId', 'title', 'grade', 'examType',
                 'score', 'correct', 'total', 'partsJson', 'answersJson', 'seconds', 'submittedAt', 'integrity']
@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 16;
+const SERVER_VERSION = 17;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -1210,17 +1210,21 @@ function findExam_(id) {
   if (!e) throw new Error('Không tìm thấy đề.');
   return e;
 }
-function examSections_(id) {
+function examParts_(id) {
   return rows_('ExamParts')
     .filter(function (r) { return r.examId === id; })
     .sort(function (a, b) { return num_(a.order) - num_(b.order); })
     .map(function (r) { try { return JSON.parse(r.json); } catch (e) { return null; } })
     .filter(Boolean);
 }
+function examSections_(id) { return examParts_(id).filter(function (s) { return s.kind !== 'know'; }); }
+/** Hệ thống kiến thức của đề (lưu thành các dòng {kind:'know'} trong ExamParts) */
+function examKnowledge_(id) { return examParts_(id).filter(function (s) { return s.kind === 'know'; }).map(function (s) { return s.t || ''; }).join(''); }
+function knowMode_(v) { return v === 'after' || v === 'off' ? v : 'during'; }
 function examMeta_(e) {
   return { id: e.id, title: e.title, grade: e.grade, examType: e.examType, duration: num_(e.duration) || 60,
            answerMode: e.answerMode === 'teacher' ? 'teacher' : 'instant', released: isTrue_(e.released),
-           status: e.status, questionCount: num_(e.questionCount), maxAttempts: num_(e.maxAttempts) || 0, antiCheat: acMode_(e.antiCheat) };
+           status: e.status, questionCount: num_(e.questionCount), maxAttempts: num_(e.maxAttempts) || 0, antiCheat: acMode_(e.antiCheat), knowMode: knowMode_(e.knowMode) };
 }
 function canSeeAnswers_(e, u) { return u.role === 'teacher' || e.answerMode !== 'teacher' || isTrue_(e.released); }
 
@@ -1255,7 +1259,9 @@ function examGet_(p, token) {
              script: s.script || [],
              questions: (s.questions || []).map(function (q) { n++; return { n: n, type: q.type, q: q.q, options: q.options || null }; }) };
   });
-  const m = examMeta_(e); m.sections = sections; m.tries = used; return m;
+  const m = examMeta_(e); m.sections = sections; m.tries = used;
+  m.knowledge = (m.knowMode === 'during' || u.role === 'teacher') ? examKnowledge_(e.id) : '';
+  return m;
 }
 
 function gradeExam_(sections, answers) {
@@ -1312,7 +1318,8 @@ function examResultView_(r, e, secs, viewer) {
   const out = {
     id: r.id, examId: r.examId, title: r.title, grade: r.grade, examType: r.examType, fullName: r.fullName, className: r.className,
     username: r.username, score: num_(r.score), correct: num_(r.correct), total: num_(r.total), seconds: num_(r.seconds),
-    submittedAt: r.submittedAt, parts: parts, answerMode: e ? e.answerMode : '', canSee: false, sections: null
+    submittedAt: r.submittedAt, parts: parts, answerMode: e ? e.answerMode : '', canSee: false, sections: null,
+    knowledge: e && (knowMode_(e.knowMode) !== 'off' || viewer.role === 'teacher') ? examKnowledge_(e.id) : ''
   };
   if (!e || !canSeeAnswers_(e, viewer)) return out;
   out.canSee = true;
@@ -1373,7 +1380,7 @@ function examFull_(p, token) {
   const me = requireTeacher_(token);
   const e = findExam_(p.id);
   requireSees_(me, e);
-  const m = examMeta_(e); m.sections = examSections_(e.id); return m;
+  const m = examMeta_(e); m.sections = examSections_(e.id); m.knowledge = examKnowledge_(e.id); return m;
 }
 
 function examSave_(p, token) {
@@ -1408,9 +1415,11 @@ function examSave_(p, token) {
     return { json: json };
   });
   if (!count) throw new Error('Đề cần ít nhất 1 câu hỏi.');
+  const know = String(p.knowledge == null ? '' : p.knowledge).replace(/\r\n/g, '\n').trim().slice(0, 300000);
+  for (let i = 0; i < know.length; i += 20000) secs.push({ json: JSON.stringify({ kind: 'know', t: know.slice(i, i + 20000) }) });
   return withLock_(function () {
     let id = x.id;
-    const data = { title: title, grade: String(x.grade), examType: x.examType, duration: duration,
+    const data = { title: title, grade: String(x.grade), examType: x.examType, duration: duration, knowMode: knowMode_(x.knowMode),
                    answerMode: x.answerMode === 'teacher' ? 'teacher' : 'instant', status: x.status === 'closed' ? 'closed' : 'open',
                    questionCount: count, updatedAt: now_(), maxAttempts: clampInt_(x.maxAttempts, 0, 50), antiCheat: acMode_(x.antiCheat) };
     const old = id ? rows_('Exams').find(function (e) { return e.id === id; }) : null;
