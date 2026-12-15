@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 17;
+const SERVER_VERSION = 18;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -228,6 +228,8 @@ const ACTIONS = {
   assignmentDetail: assignmentDetail_,
   classGradebook: classGradebook_,
   archiveResults: archiveResults_,
+  getSettings: getSettings_,
+  saveSettings: saveSettings_,
   clearCache: clearCache_,
   deleteAssignment: deleteAssignment_,
 
@@ -349,6 +351,22 @@ function checkMinTime_(kind, u, id, limitSec, auto) {
 }
 function clearStart_(kind, u, id) { try { CacheService.getScriptCache().remove(startKey_(kind, u, id)); } catch (e) {} }
 
+/* ---- Cài đặt chung (quản trị viên): tắt chống gian lận toàn bộ / cho phép bôi đen, đánh dấu văn bản ---- */
+function settings_() {
+  const pr = PropertiesService.getScriptProperties();
+  return { acOff: pr.getProperty('AC_OFF') === '1', hl: pr.getProperty('HL_OFF') !== '1' };
+}
+function getSettings_(p, token) { requireTeacher_(token); return settings_(); }
+function saveSettings_(p, token) {
+  requireAdmin_(token);
+  const pr = PropertiesService.getScriptProperties();
+  if (p.acOff != null) pr.setProperty('AC_OFF', p.acOff ? '1' : '0');
+  if (p.hl != null) pr.setProperty('HL_OFF', p.hl ? '0' : '1');
+  return settings_();
+}
+/** Mức chống gian lận thực tế khi học sinh làm bài (quản trị viên tắt chung thì mọi bài đều tắt) */
+function acEff_(v) { return settings_().acOff ? 'off' : acMode_(v); }
+
 function acMode_(v) { return ['off', 'warn', 'strict'].indexOf(v) >= 0 ? v : 'warn'; }
 /** Thông tin máy học sinh gửi lên: số lần rời trang, giây rời trang, số lần dán/sao chép, thời gian làm, tự nộp */
 function cleanIntegrity_(x, n, wrong) {
@@ -409,7 +427,7 @@ function getExercise_(p, token) {
     id: e.id, title: e.title, level: e.level, subLevel: e.subLevel, skill: e.skill,
     passage: e.passage, audioUrl: audioSrc_(e.audioUrl), audioOriginal: e.audioUrl, questions: questions,
     format: exExtra_(e).format, instruction: exExtra_(e).instruction, timeLimit: exExtra_(e).timeLimit, wordBank: exExtra_(e).wordBank,
-    maxAttempts: exExtra_(e).maxAttempts, tries: triesOf_('Results', 'exerciseId', e.id, u.id), antiCheat: exExtra_(e).antiCheat
+    maxAttempts: exExtra_(e).maxAttempts, tries: triesOf_('Results', 'exerciseId', e.id, u.id), antiCheat: acEff_(exExtra_(e).antiCheat), hl: settings_().hl
   };
 }
 
@@ -1260,6 +1278,7 @@ function examGet_(p, token) {
              questions: (s.questions || []).map(function (q) { n++; return { n: n, type: q.type, q: q.q, options: q.options || null }; }) };
   });
   const m = examMeta_(e); m.sections = sections; m.tries = used;
+  m.antiCheat = acEff_(m.antiCheat); m.hl = settings_().hl;
   m.knowledge = (m.knowMode === 'during' || u.role === 'teacher') ? examKnowledge_(e.id) : '';
   return m;
 }

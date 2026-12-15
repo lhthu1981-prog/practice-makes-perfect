@@ -170,6 +170,7 @@
     .ig-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:9px 14px;margin:10px 0;font-size:14px}
     body.ig-on .page{-webkit-user-select:none;user-select:none}
     body.ig-on .page input, body.ig-on .page textarea{-webkit-user-select:text;user-select:text}
+    body.ig-on.hl-ok .page, body.ig-on.hl-ok .xwrap{-webkit-user-select:text;user-select:text}
     .igtag{display:inline-block;margin:2px 0;white-space:normal;line-height:1.35}
     .btn.waiting{opacity:.75;background:#e6ecf5!important;color:#123577!important;box-shadow:none}
     .arr-hint{font-size:13px;color:#173f96;font-weight:600;margin:2px 0 8px}
@@ -483,6 +484,8 @@
     }
     .drive-player{width:100%;height:96px;border:0;border-radius:10px;background:#202124;display:block}
     .aplayer audio{display:block}
+    .sw-row{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid #e1e8f2;border-radius:10px;margin-top:10px;cursor:pointer}
+    .sw-row input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#1e4fb8}
     .flt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
     .flt-lbl{min-width:64px;font-size:13px;font-weight:700;color:var(--navy,#0b2e6f)}
     .gb-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
@@ -897,6 +900,11 @@ function onField(e) {
   if (el.dataset.xq && X.st) onExamField(el);
   if (S.xEdit && el.dataset.xe) onExamEditField(el, e.type);
   if (el.dataset.userclass && e.type === 'change') setUserClass(el.dataset.userclass, el.value);
+  if (el.dataset.setting && e.type === 'change') run(async () => {
+    S.adm.settings = await call('saveSettings', { [el.dataset.setting]: el.checked });
+    toast(el.dataset.setting === 'acOff' ? (el.checked ? 'Đã TẮT chống gian lận cho mọi bài' : 'Đã BẬT lại chống gian lận theo từng bài') : (el.checked ? 'Đã cho phép bôi đen, đánh dấu văn bản' : 'Đã chặn bôi đen văn bản'), 'ok');
+    renderAdmin();
+  });
   if ((el.dataset.pend || el.dataset.pendall) && e.type === 'change') {
     S.pendSel = S.pendSel || new Set();
     const ids = el.dataset.pend ? [el.dataset.pend] : (S.adm.users || []).filter(u => u.status === 'pending' && pendKey(u) === el.dataset.pendall).map(u => u.id);
@@ -1108,7 +1116,7 @@ function renderExercise() {
   </div>
   <div class="submitbar">${exClockHTML()}<div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptext"></span></div>
     <button class="btn primary" data-act="submit">Nộp bài</button></div>`;
-  updateProgress(); exTimerStart(); igStart(e.antiCheat, 'ex_' + e.id, () => submitExercise(true));
+  updateProgress(); exTimerStart(); igStart(e.antiCheat, 'ex_' + e.id, () => submitExercise(true), e.hl);
 }
 
 function questionHTML(q, i) {
@@ -1300,7 +1308,7 @@ async function showAdmin(tab) {
 
 async function loadAdmin(tab) {
   await run(async () => {
-    if (tab === 'overview') S.adm.overview = await call('overview');
+    if (tab === 'overview') { S.adm.overview = await call('overview'); S.adm.settings = await call('getSettings').catch(() => null); }
     if (tab === 'teachers') { S.adm.teachers = await call('listTeachers'); S.adm.classes = await call('listClasses'); }
     if (tab === 'pending' || tab === 'users') S.adm.users = await call('listUsers');
     if (tab === 'users' || tab === 'assign' || tab === 'pending') S.adm.classes = await call('listClasses');
@@ -1357,6 +1365,12 @@ function aOverview() {
       <table><thead><tr><th>Cấp độ</th><th>Bài đang mở</th><th>Học sinh</th><th>Lượt làm</th><th>Điểm TB</th></tr></thead><tbody>
       ${o.byLevel.map(l => `<tr><td><b>${esc(l.name)}</b></td><td>${l.open} / ${l.exercises}</td><td>${l.students}</td><td>${l.attempts}</td><td>${l.avg == null ? '—' : l.avg + '%'}</td></tr>`).join('')}
       </tbody></table></div>
+    ${isMainAdmin() && S.adm.settings ? `<div class="card" style="margin-top:16px"><h3>🛡️ Chống gian lận khi làm bài</h3>
+      <label class="sw-row"><input type="checkbox" data-setting="acOff" ${S.adm.settings.acOff ? 'checked' : ''}>
+        <span><b>Tắt chống gian lận cho TẤT CẢ bài tập và đề thi</b><br><span class="muted small">Không theo dõi rời trang, không chặn sao chép/dán, không xáo đáp án – bỏ qua cài đặt riêng của từng bài. Bỏ tick để dùng lại cài đặt của từng bài.</span></span></label>
+      <label class="sw-row"><input type="checkbox" data-setting="hl" ${S.adm.settings.hl ? 'checked' : ''}>
+        <span><b>Cho phép bôi đen và đánh dấu văn bản (Super Simple Highlighter)</b><br><span class="muted small">Học sinh bôi đen, chuột phải để tô màu bài đọc, câu hỏi. Vẫn chặn sao chép/dán; mở cửa sổ tiện ích dưới 4 giây không bị tính là rời trang.</span></span></label>
+      ${S.adm.settings.acOff ? '<div class="msg" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;margin-top:8px">⚠️ Chống gian lận đang TẮT cho mọi bài.</div>' : ''}</div>` : ''}
     ${isMainAdmin() ? `<div class="card" style="margin-top:16px"><h3>⚡ Giữ webapp chạy nhanh</h3>
       <div class="muted small" style="margin:4px 0 12px">Cuối mỗi học kì, chuyển kết quả cũ sang trang lưu trữ (vẫn nằm trong Google Sheet, không mất). Trang kết quả gọn thì mọi thao tác nhanh hơn.
         Lưu ý: số lần làm bài và bảng điểm sẽ chỉ tính các bài làm sau ngày chọn.</div>
@@ -2213,7 +2227,7 @@ function renderClozeExercise() {
   </div>
   <div class="submitbar">${exClockHTML()}<div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptext"></span></div>
     <button class="btn primary" data-act="submit">Nộp bài</button></div>`;
-  updateProgress(); exTimerStart(); igStart(e.antiCheat, 'ex_' + e.id, () => submitExercise(true));
+  updateProgress(); exTimerStart(); igStart(e.antiCheat, 'ex_' + e.id, () => submitExercise(true), e.hl);
 }
 function czSync() {
   if (!S.ex || !isCloze(S.ex.format)) return;
@@ -2267,7 +2281,9 @@ function czReviewLeft(r) {
 const AC_LABEL = { warn: 'Nhắc nhở + ghi nhận', strict: 'Nghiêm ngặt (tự nộp sau 3 lần rời trang)', off: 'Tắt' };
 const IG = { on: false };
 const isStudent = () => S.user && S.user.role !== 'teacher';
-function igStart(mode, key, onAuto) {
+function igStart(mode, key, onAuto, hl) {
+  document.body.classList.toggle('hl-ok', hl !== false);      // cho phép bôi đen, đánh dấu (Super Simple Highlighter…)
+  IG.hl = hl !== false;
   if (!isStudent() || mode === 'off') { igStop(); return; }
   if (IG.on && IG.key === key) { IG.onAuto = onAuto; return; }
   const saved = load('ig_' + key);
@@ -2285,7 +2301,7 @@ function igLeave() { if (IG.on && !IG.hiddenAt) IG.hiddenAt = Date.now(); }
 function igBack() {
   if (!IG.on || !IG.hiddenAt) return;
   const d = (Date.now() - IG.hiddenAt) / 1000; IG.hiddenAt = 0;
-  if (d < 1.5) return;                       // chớp nhoáng (thông báo hệ thống…) thì bỏ qua
+  if (d < (IG.hl ? 4 : 1.5)) return;          // chớp nhoáng (thông báo hệ thống, cửa sổ tiện ích đánh dấu…) thì bỏ qua
   IG.lv++; IG.aw += d; igSave();
   if (IG.mode === 'strict' && IG.lv >= 3) {
     IG.auto = true;
@@ -2303,6 +2319,7 @@ window.addEventListener('blur', igLeave);
 window.addEventListener('focus', igBack);
 ['copy', 'cut', 'contextmenu', 'dragstart', 'paste'].forEach(ev => document.addEventListener(ev, e => {
   if (!IG.on) return;
+  if (IG.hl && (ev === 'contextmenu' || ev === 'dragstart')) return;   // menu chuột phải của tiện ích đánh dấu
   e.preventDefault();
   if (ev === 'paste') { IG.ps++; igSave(); toast('Không được dán vào bài làm – hãy tự gõ câu trả lời.', 'err'); }
   else if (ev === 'copy' || ev === 'cut') { IG.cp++; igSave(); toast('Không được sao chép nội dung bài làm.', 'err'); }
@@ -3657,7 +3674,7 @@ function examStart(fresh) {
   renderExam();
   X.timer = setInterval(tickExam, 1000);
   tickExam();
-  igStart(X.e.antiCheat, 'exam_' + id, () => examSubmit(true));
+  igStart(X.e.antiCheat, 'exam_' + id, () => examSubmit(true), X.e.hl);
 }
 /** Số giây còn phải chờ trước khi được nộp (phải làm ít nhất 1/2 thời gian quy định) */
 function minWait(t0, limitSec) { return t0 && limitSec > 0 ? Math.max(0, limitSec / 2 - (Date.now() - t0) / 1000) : 0; }
@@ -4328,7 +4345,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 17; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 18; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {
