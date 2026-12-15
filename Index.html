@@ -407,7 +407,7 @@
     .kpanel{position:sticky;top:140px;max-height:calc(100vh - 156px);display:flex;flex-direction:column;background:#fff;border:1px solid #dbe4f0;border-top:4px solid var(--navy,#0b2e6f);border-radius:14px;box-shadow:0 4px 18px rgba(15,35,64,.08);overflow:hidden}
     .khead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 6px;color:var(--navy,#0b2e6f);font-size:16px}
     .kclose{display:none}
-    .ksearch{margin:0 12px 8px;width:auto}
+    .ksearch{margin:0 12px 10px;width:auto}
     .ktabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px;border-bottom:1px solid #e6ecf5}
     .ktab{border:1px solid #d5dfee;background:#f5f8fc;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:600;color:#33475f;cursor:pointer}
     .ktab span{color:#8a9ab0;font-weight:500;margin-left:2px}
@@ -416,7 +416,9 @@
     .kitem{border:1px solid #e3eaf4;border-left:4px solid #f5b800;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fcfdff}
     .kitem.hl,.xq.hl{animation:khl 2.2s ease}
     @keyframes khl{0%,60%{background:#fff6d6;box-shadow:0 0 0 3px #f5b800}100%{box-shadow:none}}
-    .ktitle{font-weight:800;color:var(--navy,#0b2e6f);margin-bottom:4px}
+    .ktitle{font-weight:800;color:#c8102e;font-size:15.5px;margin-bottom:4px}
+    .kgroup{position:sticky;top:-10px;z-index:1;margin:6px -12px 10px;padding:7px 14px;background:var(--navy,#0b2e6f);color:#fff;font-weight:800;font-size:13.5px;text-transform:uppercase;letter-spacing:.4px}
+    .kgroup:first-child{margin-top:-10px}
     .krefs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
     .kref{border:0;background:#e6eefb;color:#123577;border-radius:6px;padding:1px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
     .kref:hover{background:#c9d8f2}
@@ -4100,20 +4102,20 @@ function knowPanel(K) {
   KN.K = K; if (KN.tab >= K.groups.length) KN.tab = 0;
   return `<aside class="kpanel" id="kpanel"><div class="khead"><b>📘 Hệ thống kiến thức</b><button class="btn sm kclose" data-act="kToggle">✕</button></div>
     <input class="inp ksearch" placeholder="🔍 Tìm: since, collocation, Câu 12…" oninput="kSearch(this.value)" value="${esc(KN.q)}">
-    <div class="ktabs">${K.groups.map((g, i) => `<button class="ktab ${i === KN.tab && !KN.q ? 'on' : ''}" data-act="kTab" data-id="${i}">${esc(g.name)} <span>${g.items.length}</span></button>`).join('')}</div>
     <div class="kbody" id="kbody">${knowList()}</div></aside>
     <button class="kfab" data-act="kToggle" title="Hệ thống kiến thức">📘 Kiến thức</button>`;
 }
 function knowList() {
   const K = KN.K; if (!K) return '';
   const q = KN.q.trim().toLowerCase(), qn = (q.match(/^(?:câu|cau|q)\s*(\d+)$/) || [])[1];
-  const list = q ? K.items.filter(it => qn ? it.refs.includes(+qn) : it.text.includes(q)) : (K.groups[KN.tab] || { items: [] }).items;
+  const list = q ? K.items.filter(it => qn ? it.refs.includes(+qn) : it.text.includes(q)) : K.items;
   if (!list.length) return '<div class="muted small" style="padding:10px">Không tìm thấy mục nào.</div>';
-  return list.map(it => `<div class="kitem" id="${it.id}">${it.title ? `<div class="ktitle">${fmt(it.title)}</div>` : ''}
+  let lastG = -1;
+  return list.map(it => (it.g !== lastG ? (lastG = it.g, `<div class="kgroup">${esc(K.groups[it.g].name)}</div>`) : '') + `<div class="kitem" id="${it.id}">${it.title ? `<div class="ktitle">${fmt(it.title)}</div>` : ''}
     ${it.refs.length ? `<div class="krefs">${it.refs.map(r => `<button class="kref" data-act="kRef" data-n="${r}">Câu ${r}</button>`).join('')}</div>` : ''}
     <div class="ktext">${knowBody(it.body)}</div></div>`).join('');
 }
-function kSearch(v) { KN.q = v || ''; const b = $('#kbody'); if (b) b.innerHTML = knowList(); document.querySelectorAll('.ktab').forEach((t, i) => t.classList.toggle('on', !KN.q && i === KN.tab)); }
+function kSearch(v) { KN.q = v || ''; const b = $('#kbody'); if (b) b.innerHTML = knowList(); }
 function kOpen(n) {
   const K = KN.K; if (!K) return;
   const ids = K.byQ[n] || []; if (!ids.length) return;
@@ -4125,7 +4127,7 @@ function kOpen(n) {
   setTimeout(() => {
     ids.forEach(id => { const el = document.getElementById(id); if (el) { el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl'); } });
     const el = document.getElementById(ids[0]), box = $('#kbody');
-    if (el && box) box.scrollTop = el.offsetTop - box.offsetTop - 6;
+    if (el && box) box.scrollTop = el.offsetTop - box.offsetTop - 44;
   }, 30);
 }
 function kRef(n) {
