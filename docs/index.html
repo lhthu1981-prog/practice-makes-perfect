@@ -358,6 +358,49 @@
     @media(max-width:600px){.opts.xshort{gap:6px}.opts.xshort .opt{padding:9px 10px;gap:8px}}
     .flag{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;opacity:.45;padding:2px 8px}
     .flag.on{opacity:1;background:#ffedd5;border-color:#fdba74}
+    /* ---- Thẻ câu hỏi khi làm đề ---- */
+    .xq.xcard{container-type:inline-size;background:#fff;border:1px solid #e1e8f2;border-left:4px solid #c9d6ea;border-radius:14px;padding:14px 16px 16px;margin:12px 0;box-shadow:0 1px 4px rgba(15,35,64,.05);transition:border-color .2s}
+    .xq.xcard.answered{border-left-color:#1e4fb8}
+    .xq.xcard .qhead{gap:8px;margin-bottom:10px;flex-wrap:wrap}
+    .qbadge{background:var(--navy,#0b2e6f);color:#fff;font-weight:800;font-size:13.5px;border-radius:8px;padding:4px 11px;letter-spacing:.2px}
+    .xq.answered .qbadge{background:#1e4fb8}
+    .qhint{color:#56657a;font-size:13.5px;font-weight:600}
+    .qtools{margin-left:auto;display:flex;gap:6px;align-items:center}
+    .qtools .kbtn{margin:0;padding:5px 10px;border-radius:8px}
+    .qtools .flag{margin:0;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;color:#9a3412;display:flex;align-items:center;gap:3px}
+    .qstem{font-size:16px;line-height:1.6;margin-bottom:12px;color:#0f2340}
+    .xopts{display:grid;gap:10px}
+    .xopts.o4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .xopts.o2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .xopts.o1{grid-template-columns:1fr}
+    .xopts .opt{position:relative;align-items:center;gap:12px;padding:12px 38px 12px 12px;border:1.5px solid #d9e2ef;border-radius:12px;background:#fff;font-size:15.5px;line-height:1.4;min-height:52px}
+    .xopts .opt:hover{border-color:#8fb0e6;background:#f6f9fe}
+    .xopts .opt b{width:30px;height:30px;font-size:14px;background:#fff;border:2px solid #b9c9e2;color:#173f96}
+    .xopts .opt.on{border-color:#1e4fb8;background:#eaf1fd;box-shadow:0 0 0 1px #1e4fb8 inset}
+    .xopts .opt.on b{background:#1e4fb8;border-color:#1e4fb8;color:#fff}
+    .xopts .opt span{min-width:0;overflow-wrap:break-word}
+    .otick{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:900;color:#1e4fb8;opacity:0}
+    .xopts .opt.on .otick{opacity:1}
+    .xq.xcard .inp{font-size:16px;padding:12px 14px;border-radius:12px}
+    @container (max-width:600px){ .xopts.o4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @container (max-width:520px){ .xopts.o2.long{grid-template-columns:1fr} }
+    @container (max-width:360px){ .xopts.o2{grid-template-columns:1fr} }
+    @container (max-width:250px){ .xopts.o4{grid-template-columns:1fr} }
+    @container (max-width:420px){
+      .qhint{display:none}
+      .xopts .opt{padding:10px 10px;gap:8px}
+      .xopts .opt b{width:26px;height:26px;font-size:13px}
+      .otick{display:none}
+    }
+    @media (max-width:700px){
+      .xq.xcard{padding:12px 12px 14px;margin:10px 0;border-radius:12px}
+      .xopts{gap:8px}
+      .xopts .opt{padding:11px 30px 11px 10px;gap:9px;font-size:15px;min-height:50px}
+      .xopts .opt b{width:28px;height:28px}
+      .qtools .kbtn,.qtools .flag{padding:5px 8px}
+      .flag span{display:none}
+    }
+
     .xbar{display:none}
     @media (max-width:1100px){
       .xtop .xgrid{display:none}
@@ -3686,13 +3729,15 @@ function examQHTML(q) {
   if (q.type === 'fill') body = `<input class="inp" data-xq="${q.n}" value="${esc(v)}" placeholder="Nhập câu trả lời..." autocomplete="off" autocapitalize="off" spellcheck="false">`;
   else {
     const opts = optOrder(q.options, X.e.id + '|' + q.n, X.e.antiCheat);
-    const short = opts.every(k => String(q.options[k]).length <= 22);
-    body = `<div class="opts ${short ? 'xshort' : ''}">${opts.map((k, oi) => `<label class="opt ${v === k ? 'on' : ''}">
-      <input type="radio" name="xq${q.n}" value="${k}" data-xq="${q.n}" ${v === k ? 'checked' : ''}><b>${'ABCDE'[oi]}</b><span>${fmt(q.options[k])}</span></label>`).join('')}</div>`;
+    const len = Math.max(...opts.map(k => String(q.options[k]).replace(/[*~#/]/g, '').length));
+    const cols = opts.length === 2 && len <= 30 ? 'o2' : len <= 16 && opts.length === 4 ? 'o4' : len <= 40 ? 'o2' : 'o1';
+    body = `<div class="opts xopts ${cols} ${len > 18 ? 'long' : ''}">${opts.map((k, oi) => `<label class="opt ${v === k ? 'on' : ''}">
+      <input type="radio" name="xq${q.n}" value="${k}" data-xq="${q.n}" ${v === k ? 'checked' : ''}><b>${'ABCDE'[oi]}</b><span>${fmt(q.options[k])}</span><i class="otick">✓</i></label>`).join('')}</div>`;
   }
-  return `<div class="xq" id="xq-${q.n}"><div class="qhead"><span class="qnum">Câu ${q.n}</span>
-      ${kBtn(q.n)}<button class="flag ${fl ? 'on' : ''}" data-act="xFlag" data-n="${q.n}" title="Đánh dấu xem lại">🚩</button></div>
-    ${blank ? `<div class="muted small" style="margin-bottom:8px">Chọn đáp án đúng cho chỗ trống (${q.n})</div>` : stemHTML(q.q, fmt)}
+  return `<div class="xq xcard ${String(v).trim() ? 'answered' : ''}" id="xq-${q.n}"><div class="qhead"><span class="qbadge">Câu ${q.n}</span>
+      ${blank ? `<span class="qhint">Chỗ trống (${q.n})</span>` : ''}
+      <span class="qtools">${kBtn(q.n)}<button class="flag ${fl ? 'on' : ''}" data-act="xFlag" data-n="${q.n}" title="Đánh dấu để xem lại">🚩<span> Xem lại</span></button></span></div>
+    ${blank ? '' : `<div class="qstem">${stemHTML(q.q, fmt)}</div>`}
     ${body}</div>`;
 }
 
@@ -3711,6 +3756,7 @@ function updateExamGrid() {
 function onExamField(el) {
   X.st.answers[el.dataset.xq] = el.value;
   if (el.type === 'radio') el.closest('.opts').querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
+  const card = document.getElementById('xq-' + el.dataset.xq); if (card) card.classList.toggle('answered', !!String(el.value).trim());
   saveExamDraft(); updateExamGrid();
 }
 function examFlag(n) {
