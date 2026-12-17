@@ -1,0 +1,489 @@
+# Đề ôn tập Kiểm tra cuối kì I – Tiếng Anh 12 – Đề số 2
+Khối: 12
+Loại: CK1
+Thời gian: 60
+Xem đáp án: ngay
+Xem kiến thức: trong khi làm
+
+## PART A. LISTENING (1.5 points)
+### Task 1. True / False (Questions 1 – 4)
+[HƯỚNG DẪN]
+Listen to a talk about a young woman who fights for girls' education. Decide whether the following statements are True (A) or False (B). You will hear the recording TWICE.
+[NGHE]
+Link: https://drive.google.com/file/d/1X8wHU7n2-sI67dexreNkYVNdcgQHlhrp/view?usp=sharing
+Speaker (nữ): Good afternoon, everyone. Today I'd like to talk about Malala Yousafzai, a young woman who has fought bravely for girls' right to education. Malala was born in 1997 in the Swat Valley in Pakistan, where her father ran a school. When she was only eleven, she started writing an online diary for the BBC about life in her valley, where many girls were being stopped from going to school. In 2012, she was seriously injured in an attack on her way home from school because of her campaign. Many people thought she would not survive, but after months of treatment in the United Kingdom, she recovered and continued her work even more strongly. Two years later, at the age of seventeen, she became the youngest person ever to receive the Nobel Peace Prize. Today, her organisation, the Malala Fund, helps girls around the world to go to school.
+[CÂU HỎI]
+1. Malala was born in Pakistan in 1997.
+A. True
+B. False
+Đáp án: A
+Giải thích: Bài nghe: "Malala was born in 1997 in the Swat Valley in Pakistan" → đúng.
+
+2. Malala started writing an online diary when she was thirteen.
+A. True
+B. False
+Đáp án: B
+Giải thích: Malala bắt đầu viết nhật kí năm 11 tuổi ("When she was only eleven") → sai.
+
+3. Malala received medical treatment in the United Kingdom.
+A. True
+B. False
+Đáp án: A
+Giải thích: Bài nghe: "after months of treatment in the United Kingdom" → đúng.
+
+4. After the attack, Malala stopped campaigning for girls' education.
+A. True
+B. False
+Đáp án: B
+Giải thích: "continued her work even more strongly" = tiếp tục mạnh mẽ hơn → không dừng lại → sai.
+
+### Task 2. Multiple choice (Questions 5 – 6)
+[HƯỚNG DẪN]
+Listen to a conversation between two neighbours. Choose the best answer A, B, C or D to each of the following questions. You will hear the recording TWICE.
+[NGHE]
+Link: https://drive.google.com/file/d/1eGVM7fztktpelImsY4ioYJNxtyJIcf54/view?usp=sharing
+Mai (nữ): Hi, Quang. Where are you taking that old fan?
+Quang (nam): To the Repair Café at the community centre. It opens every Sunday morning from 8 to 11.
+Mai: A Repair Café? What's that?
+Quang: It's a place where volunteers help people fix broken things for free, like fans, bikes or clothes. You only pay for any new parts.
+Mai: That's brilliant! Most people just throw things away and buy new ones.
+Quang: Exactly. Last month, they fixed my grandmother's radio, which is forty years old. She was so happy that she cried.
+Mai: Hmm, my laptop has been really slow lately. I was thinking of buying a new one, but maybe I should take it there first.
+Quang: Why not? Come with me next Sunday.
+[CÂU HỎI]
+5. What is the main purpose of the Repair Café?
+A. to help people repair things instead of throwing them away
+B. to sell second-hand electrical goods
+C. to teach people how to build radios
+D. to collect old things for recycling
+Đáp án: A
+Giải thích: Tình nguyện viên giúp sửa đồ hỏng miễn phí, thay vì vứt đi mua mới.
+
+6. Why is Mai thinking of taking her laptop to the Repair Café?
+A. Its screen is broken.
+B. It has been working slowly recently.
+C. She wants to sell it.
+D. Her grandmother asked her to.
+Đáp án: B
+Giải thích: "my laptop has been really slow lately" = máy chạy chậm gần đây.
+
+## PART B. LANGUAGE IN USE (2.75 points)
+### Advertisement (Questions 7 – 12)
+[HƯỚNG DẪN]
+Read the following advertisement and mark the letter A, B, C or D to indicate the option that best fits each of the numbered blanks from 7 to 12.
+[BÀI ĐỌC]
+= **SUMMER CODING CAMP FOR TEENS 2027**
+Our coding camp **(7)** _______ more than 2,000 young people how to build websites and apps since 2019. Last summer, a group of our students **(8)** _______ an app for a local farm when a big technology company noticed their project and offered to help!
+At the camp, you will:
+- get **(9)** _______ honest feedback on your work from experienced programmers;
+- focus **(10)** _______ practical skills that employers really need;
+- develop your **(11)** _______ by designing your own games.
+Places are limited, **(12)** _______ means you should register as early as possible.
+= **Date:** 5 – 30 July 2027 – **Venue:** Tech Hub Youth Centre
+[CÂU HỎI]
+7.
+A. teaches
+B. was teaching
+C. taught
+D. has taught
+Đáp án: D
+Giải thích: Hiện tại hoàn thành với "since 2019".
+
+8.
+A. were designing
+B. designed
+C. have designed
+D. had designed
+Đáp án: A
+Giải thích: Quá khứ tiếp diễn: hành động đang diễn ra thì có hành động khác xen vào (when … noticed).
+
+9.
+A. a
+B. an
+C. the
+D. Ø (no article)
+Đáp án: D
+Giải thích: "feedback" là danh từ không đếm được → không dùng mạo từ (Ø).
+
+10.
+A. in
+B. on
+C. at
+D. for
+Đáp án: B
+Giải thích: focus on sth: tập trung vào.
+
+11.
+A. create
+B. creative
+C. creativity
+D. creatively
+Đáp án: C
+Giải thích: Sau tính từ sở hữu "your" cần danh từ → creativity.
+
+12.
+A. which
+B. that
+C. what
+D. who
+Đáp án: A
+Giải thích: "which" thay cho cả mệnh đề phía trước (Places are limited).
+
+### Leaflet (Questions 13 – 17)
+[HƯỚNG DẪN]
+Read the following leaflet and mark the letter A, B, C or D to indicate the option that best fits each of the numbered blanks from 13 to 17.
+[BÀI ĐỌC]
+= **NEW TO THE CITY? STAY SAFE AND HAPPY!**
+Moving to a big city can be exciting. Follow these tips to enjoy your new life:
+- Look **(13)** _______ for motorbikes when you cross the street.
+- Save **(14)** _______ important numbers, such as the police and the hospital, in your phone.
+- Use **(15)** _______ taxi companies with clear prices.
+- The better you know your neighbourhood, **(16)** _______ you will feel.
+- **(17)** _______ the city may seem confusing at first, you will soon find your way around.
+[CÂU HỎI]
+13.
+A. up
+B. after
+C. out
+D. into
+Đáp án: C
+Giải thích: look out for sth (phrasal verb): để ý, coi chừng.
+
+14.
+A. a little
+B. much
+C. a few
+D. a great deal of
+Đáp án: C
+Giải thích: "numbers" là danh từ đếm được số nhiều → a few; a little/much/a great deal of đi với danh từ không đếm được.
+
+15.
+A. careless
+B. temporary
+C. dangerous
+D. reliable
+Đáp án: D
+Giải thích: reliable: đáng tin cậy.
+
+16.
+A. safer
+B. the safer
+C. the safest
+D. safe
+Đáp án: B
+Giải thích: So sánh kép: The better…, the safer…
+
+17.
+A. Although
+B. Because
+C. Unless
+D. So
+Đáp án: A
+Giải thích: Although + mệnh đề chỉ sự nhượng bộ (câu phức).
+
+## PART C. READING (2.5 points)
+### Reading passage (Questions 18 – 27)
+[HƯỚNG DẪN]
+Read the following passage and mark the letter A, B, C or D to indicate the best answer to each of the following questions from 18 to 27.
+[BÀI ĐỌC]
+Fast fashion refers to cheap, trendy clothes that are produced quickly to follow the latest styles. Over the last twenty years, it has changed the way people shop. Instead of buying a few high-quality items each season, many consumers now buy large amounts of cheap clothing and wear them only a few times before throwing them away. **[I]**
+Although fast fashion makes stylish clothes ##affordable## for everyone, it has a heavy environmental cost. Producing clothes requires ##huge## amounts of water. For example, it can take around 2,700 litres of water to make a single cotton T-shirt. **[II]** Factories also release harmful chemicals into rivers, and most cheap clothes are made from plastic-based fabrics that take hundreds of years to break down.
+The problem does not end there. Millions of tonnes of clothes end up in landfills every year. Many of ##them## could have been worn for much longer or recycled. ~~The more often people replace their clothes, the more waste the fashion industry creates.~~ **[III]**
+Fortunately, more and more people are changing their shopping habits. Some choose to buy second-hand clothes, while others swap clothes with friends or repair them instead of buying new ones. A number of brands have also started collecting old garments from customers in order to recycle them. **[IV]**
+Fashion does not have to cost the earth. If consumers think carefully before buying and choose quality over quantity, they can look good and protect the planet at the same time.
+[CÂU HỎI]
+18. According to paragraph 1, how has fast fashion changed people's shopping habits?
+A. People only buy clothes once a season.
+B. People prefer expensive, high-quality clothes.
+C. People make their own clothes at home.
+D. People buy more cheap clothes and wear them only a few times.
+Đáp án: D
+Giải thích: "…many consumers now buy large amounts of cheap clothing and wear them only a few times".
+
+19. The word "affordable" in paragraph 2 is CLOSEST in meaning to _______.
+A. expensive
+B. fashionable
+C. inexpensive
+D. available
+Đáp án: C
+Giải thích: affordable = inexpensive (giá phải chăng).
+
+20. The word "huge" in paragraph 2 is OPPOSITE in meaning to _______.
+A. enormous
+B. large
+C. tiny
+D. heavy
+Đáp án: C
+Giải thích: huge (khổng lồ) >< tiny (rất nhỏ).
+
+21. Which of the following is NOT mentioned as an environmental problem of fast fashion in paragraph 2?
+A. using a lot of water
+B. releasing chemicals into rivers
+C. using plastic-based fabrics
+D. causing noise pollution
+Đáp án: D
+Giải thích: Đoạn 2 không nhắc đến ô nhiễm tiếng ồn.
+
+22. The word "them" in paragraph 3 refers to _______.
+A. landfills
+B. clothes
+C. people
+D. years
+Đáp án: B
+Giải thích: "Millions of tonnes of clothes… Many of them (= clothes) could have been worn…"
+
+23. Which of the following best paraphrases the underlined sentence in paragraph 3?
+A. The fashion industry creates less waste when people buy more clothes.
+B. Replacing clothes more frequently leads to more waste from the fashion industry.
+C. People replace their clothes because the fashion industry creates waste.
+D. Although people often replace their clothes, the industry creates little waste.
+Đáp án: B
+Giải thích: The more often…, the more waste… = thay quần áo thường xuyên hơn dẫn đến nhiều rác thải hơn.
+
+24. Which of the following best summarises paragraph 4?
+A. More people and some brands are taking action to reduce clothing waste.
+B. Second-hand clothes are more fashionable than new ones.
+C. Brands are refusing to recycle old clothes.
+D. People have stopped buying clothes completely.
+Đáp án: A
+Giải thích: Đoạn 4 nêu hành động của người tiêu dùng và các nhãn hàng để giảm rác thải quần áo.
+
+25. It can be inferred from paragraph 5 that _______.
+A. people should stop caring about how they look
+B. fashion brands will soon disappear
+C. buying fewer but better clothes is good for the environment
+D. cheap clothes are better for the planet
+Đáp án: C
+Giải thích: "…choose quality over quantity, they can look good and protect the planet".
+
+26. Where in the passage does the following sentence best fit?
+"This 'buy, wear, throw away' habit has become normal for many young shoppers."
+A. [I]
+B. [II]
+C. [III]
+D. [IV]
+Đáp án: A
+Giải thích: Câu chèn tóm lại thói quen "mua – mặc – vứt" vừa nêu ở cuối đoạn 1.
+
+27. Which of the following best summarises the passage?
+A. Fast fashion is the only cause of water pollution.
+B. Everyone should buy second-hand clothes from now on.
+C. Cotton T-shirts are better than plastic-based clothes.
+D. Fast fashion harms the environment, but consumers and brands can help reduce its impact.
+Đáp án: D
+Giải thích: Bài nêu tác hại môi trường (đoạn 2, 3) và cách giảm thiểu (đoạn 4, 5).
+
+## PART D. WRITING (1.25 points)
+### Arrangement (Questions 28 – 32)
+[HƯỚNG DẪN]
+Mark the letter A, B, C or D to indicate the best arrangement of utterances or sentences to make a meaningful exchange or text in each of the following questions from 28 to 32.
+[CÂU HỎI]
+28. a. Hà: Hello. You must be Ken, our new classmate from Japan. I'm Hà, the class monitor. Nice to meet you.
+b. Hà: You're welcome. Let me show you around the school.
+c. Ken: Nice to meet you too, Hà. Thanks for coming to meet me.
+A. a – c – b
+B. b – c – a
+C. c – a – b
+D. a – b – c
+Đáp án: A
+Giải thích: Chào, giới thiệu (a) → đáp lại, cảm ơn (c) → đáp lời cảm ơn (b).
+
+29. a. Mum: You'll be fine. You've prepared really well. Just take a deep breath and speak slowly.
+b. Phương: I'm really worried about my scholarship interview tomorrow, Mum.
+c. Phương: Thanks, Mum. I feel a bit better now.
+d. Mum: What exactly are you worried about?
+e. Phương: I'm afraid I'll forget everything when the interviewers ask me questions.
+A. b – d – a – e – c
+B. d – b – e – a – c
+C. b – a – e – d – c
+D. b – d – e – a – c
+Đáp án: D
+Giải thích: Bày tỏ lo lắng (b) → hỏi (d) → nêu cụ thể (e) → trấn an (a) → cảm ơn (c).
+
+30. Dear Mr and Mrs Thành,
+a. I really enjoyed helping you pick strawberries on your farm and cooking dinner with your family every evening.
+b. I'm writing to thank you for letting me stay with your family in Đà Lạt last week.
+c. I hope I can visit you again next summer, and please say hello to little Bông for me.
+d. Thanks to you, I also learnt a lot about Vietnamese family life and traditions.
+e. Moreover, the walk around Xuân Hương Lake that you took me on was the highlight of my trip.
+Best wishes,
+Emma
+A. a – b – e – d – c
+B. b – a – e – d – c
+C. b – c – a – e – d
+D. b – d – c – e – a
+Đáp án: B
+Giải thích: Mục đích thư (b) → hoạt động (a) → "Moreover" (e) → điều học được (d) → kết thư (c).
+
+31. a. In 1835, he published his first collection of fairy tales, and he later wrote famous stories such as "The Ugly Duckling".
+b. Although he failed as an actor, he received help to go back to school and began writing poems and plays.
+c. Hans Christian Andersen was born into a poor family in Odense, Denmark, in 1805.
+d. Today, his stories have been translated into more than 125 languages and are loved by children all over the world.
+e. At the age of fourteen, he moved to Copenhagen, hoping to become an actor.
+A. c – b – e – a – d
+B. e – a – c – b – d
+C. c – e – b – a – d
+D. c – e – a – d – b
+Đáp án: C
+Giải thích: Sinh ra (c) → 14 tuổi (e) → thất bại làm diễn viên, đi học lại (b) → 1835 (a) → ngày nay (d).
+
+32. a. Admittedly, some shop owners worry that they may lose customers if cars are banned.
+b. I strongly believe that city centres should be closed to cars at weekends.
+c. For instance, after the area around Hoàn Kiếm Lake in Hà Nội became a pedestrian zone at weekends, it attracted many more visitors.
+d. The main reason is that car-free streets give people more space to walk, relax and enjoy the city.
+e. However, experience shows that pedestrian zones often bring more customers to local businesses, so the benefits outweigh the drawbacks.
+A. b – a – c – d – e
+B. b – d – c – a – e
+C. d – b – c – a – e
+D. b – d – a – c – e
+Đáp án: B
+Giải thích: Quan điểm (b) → lí do chính (d) → ví dụ (c) → ý phản biện (a) → bác bỏ, kết luận (e).
+
+[KIẾN THỨC]
+# Ngữ pháp
+### Thì hiện tại hoàn thành với since / for (Câu 7)
+- **S + have/has + V3/-ed + since + mốc thời gian**: since 2019, since she was a child…
+- **S + have/has + V3/-ed + for + khoảng thời gian**: for eight years, for a long time.
+- Dùng cho việc bắt đầu trong quá khứ và kéo dài hoặc còn kết quả đến hiện tại.
+- Ví dụ trong đề: Our coding camp **has taught** more than 2,000 young people … **since** 2019.
+- ⚠️ Có //since// → loại quá khứ đơn (taught) và hiện tại đơn (teaches).
+
+### Quá khứ tiếp diễn bị xen ngang: when / while (Câu 8)
+- **S + was/were + V-ing … when + S + V2/-ed**: việc đang diễn ra thì việc khác xen vào.
+- **While + S + was/were + V-ing, S + V2/-ed**.
+- Ví dụ trong đề: a group of our students **were designing** an app … **when** a big technology company **noticed** their project.
+- ⚠️ Chủ ngữ số nhiều (a group of students → they) → were.
+
+### Mạo từ a / an / the / Ø (Câu 9)
+- **Ø (không mạo từ)** + danh từ KHÔNG đếm được: feedback, advice, information, news, equipment, furniture, homework.
+- **a / an** chỉ đi với danh từ đếm được số ít · **the** cho vật đã xác định, duy nhất, so sánh nhất.
+- Ví dụ trong đề: get **Ø** honest feedback on your work.
+- ⚠️ Tính từ đứng trước (honest) KHÔNG làm danh từ không đếm được thành đếm được.
+
+### Động từ + giới từ (Câu 10)
+- focus **on** = concentrate **on**: tập trung vào · depend **on** · rely **on** · insist **on**
+- succeed **in** · result **in** · participate **in** · apply **for** · deal **with** · benefit **from**
+- Ví dụ trong đề: focus **on** practical skills that employers really need.
+
+### Từ loại – Word form (Câu 11)
+- Sau tính từ sở hữu (my, your, his…) / mạo từ → **danh từ**: develop your **creativity**.
+- Họ từ: create (v) – creative (adj) – **creativity** (n) – creatively (adv) – creator (n, người tạo ra).
+- Đuôi danh từ: -ity, -tion, -ment, -ness, -ence/-ance · tính từ: -ive, -ful, -able, -ous · trạng từ: -ly.
+
+### Mệnh đề quan hệ ", which" thay cho cả mệnh đề (Câu 12)
+- **Mệnh đề, which + V (số ít)…**: //which// thay cho cả ý đứng trước.
+- Ví dụ trong đề: Places are limited, **which** means you should register as early as possible.
+- ⚠️ Không dùng //that// sau dấu phẩy; //what// không thay thế cho mệnh đề đứng trước.
+
+### Lượng từ: a few / a little / much / a great deal of (Câu 14)
+- **a few / few / many** + danh từ ĐẾM ĐƯỢC số nhiều: a few important numbers.
+- **a little / little / much / a great deal of** + danh từ KHÔNG đếm được: a little money, a great deal of time.
+- **a lot of / lots of / plenty of** + cả hai loại.
+
+### So sánh kép: The more …, the more … (Câu 16, 23)
+- **The + so sánh hơn + S + V, the + so sánh hơn + S + V** = càng … càng …
+- Ví dụ trong đề: **The better** you know your neighbourhood, **the safer** you will feel.
+- Với danh từ: **The more often** people replace their clothes, **the more waste** the fashion industry creates.
+- ⚠️ Cả hai vế đều phải có //the//; không dùng so sánh nhất (the safest).
+
+### Câu phức với liên từ nhượng bộ: although / even though (Câu 17)
+- **Although / Even though / Though + S + V, S + V**: mặc dù … nhưng …
+- **Despite / In spite of + N / V-ing**: Despite the confusing streets, …
+- Ví dụ trong đề: **Although** the city may seem confusing at first, you will soon find your way around.
+- ⚠️ Không dùng //but// trong cùng câu với //although//; //because// chỉ nguyên nhân, //unless// = if … not.
+
+### Đại từ thay thế: it / they / them (Câu 22)
+- Tìm danh từ đứng TRƯỚC, cùng số, thay vào thấy hợp nghĩa.
+- Ví dụ trong đề: Millions of tonnes of **clothes** … Many of **them** could have been worn… → them = clothes.
+
+# Từ vựng – Word choice
+### careless / temporary / dangerous / reliable (Câu 15)
+- **reliable**: đáng tin cậy ✓ (reliable taxi companies)
+- careless: bất cẩn · temporary: tạm thời · dangerous: nguy hiểm.
+
+### Từ vựng Unit 3 – Green living (Câu 5, 18 – 27)
+- fast fashion: thời trang nhanh · trendy: hợp mốt · consumer: người tiêu dùng · garment: quần áo, hàng may mặc
+- landfill: bãi chôn lấp rác · fabric: vải · break down: phân hủy · second-hand: đồ cũ, đã qua sử dụng
+- swap: đổi · repair: sửa · recycle: tái chế · environmental cost: cái giá về môi trường
+- Repair Café: quán cà phê sửa đồ · volunteer: tình nguyện viên · spare parts: phụ tùng
+
+### Từ vựng Unit 4 – Urbanisation (Câu 13 – 17, 32)
+- neighbourhood: khu phố · pedestrian zone: phố đi bộ · car-free street: phố không ô tô
+- city centre: trung tâm thành phố · local business: cửa hàng, doanh nghiệp địa phương
+- find your way around: biết đường đi lại · confusing: khó hiểu, rối
+
+### Từ vựng Unit 1 & Unit 5 (Câu 1 – 4, 7 – 12, 31)
+- campaign (n, v): chiến dịch, vận động · girls' education: giáo dục cho trẻ em gái · injure: làm bị thương
+- treatment: sự điều trị · recover: hồi phục · Nobel Peace Prize: giải Nobel Hòa bình
+- coding camp: trại lập trình · programmer: lập trình viên · employer: nhà tuyển dụng · practical skills: kĩ năng thực hành
+- fairy tale: truyện cổ tích · collection: tuyển tập · translate into: dịch sang
+
+# Collocations
+### Collocations trong đề (Câu 7 – 12, 18 – 27)
+- **build websites and apps**: xây dựng trang web và ứng dụng · **get feedback on**: nhận phản hồi về
+- **register early**: đăng kí sớm · **follow the latest styles**: theo mốt mới nhất
+- **have a heavy environmental cost**: gây tổn hại lớn cho môi trường · **release chemicals into rivers**
+- **choose quality over quantity**: chọn chất lượng hơn số lượng · **cost the earth**: rất đắt; (ở đây) hủy hoại Trái Đất
+
+### Collocations trong phần nghe và viết (Câu 1 – 6, 28 – 32)
+- **fight for sb's right to education**: đấu tranh cho quyền được học · **run a school**: điều hành trường học
+- **fix things for free**: sửa đồ miễn phí · **throw things away**: vứt đi
+- **take a deep breath**: hít thở sâu · **show sb around**: dẫn ai đi tham quan
+- **the highlight of my trip**: điều đáng nhớ nhất của chuyến đi · **outweigh the drawbacks**: lợi nhiều hơn hại
+
+# Phrasal verbs
+### look out for (Câu 13)
+- Để ý, coi chừng: **Look out for** motorbikes when you cross the street.
+- Phân biệt: look up (tra cứu) · look after (chăm sóc) · look into (điều tra, xem xét).
+
+### throw away / end up / break down (Câu 5, 18, 21, 22)
+- **throw away**: vứt bỏ · **end up (in)**: rốt cuộc nằm ở · **break down**: phân hủy (còn có nghĩa: hỏng máy)
+
+### show around / find one's way around (Câu 17, 28)
+- **show sb around**: dẫn ai đi tham quan · **find your way around**: tự biết đường đi lại
+
+# Từ đồng nghĩa – trái nghĩa
+### affordable = inexpensive (Câu 19)
+- affordable ≈ inexpensive, cheap, reasonably priced: giá phải chăng.
+- Trái nghĩa: expensive, costly.
+
+### huge ≠ tiny (Câu 20)
+- huge ≈ enormous, large, massive: khổng lồ.
+- Trái nghĩa: **tiny**, small. ⚠️ enormous, large là từ ĐỒNG nghĩa → không chọn.
+
+### Các cặp từ khác trong đề (Câu 6, 25, 30)
+- lately = recently: gần đây (Câu 6) · quality ≠ quantity (Câu 25)
+- Moreover = Furthermore = In addition: hơn nữa (Câu 30) · reliable = trustworthy
+
+# Kĩ năng làm bài
+### Nghe True / False (Câu 1 – 4)
+- Cẩn thận với số và tuổi: eleven (11) ≠ thirteen (13) · 1997 · seventeen (17).
+- Câu hỏi diễn đạt lại: "continued her work even more strongly" ≠ "stopped campaigning".
+
+### Nghe hội thoại: mục đích và lí do (Câu 5 – 6)
+- Câu hỏi mục đích: nghe phần giải thích "It's a place where…".
+- Câu hỏi lí do: diễn đạt lại "has been really slow lately" = "has been working slowly recently".
+
+### Đọc hiểu (Câu 18 – 27)
+- NOT mentioned: đánh dấu các ý có trong đoạn rồi loại dần.
+- Chèn câu: "This 'buy, wear, throw away' habit" phải đứng ngay sau câu mô tả thói quen đó.
+- Suy luận: chọn ý được nói gián tiếp (quality over quantity → mua ít nhưng tốt).
+- Tóm tắt cả bài: bao quát cả vấn đề và giải pháp.
+
+### Sắp xếp hội thoại, thư, đoạn văn (Câu 28 – 32)
+- Hội thoại giới thiệu: chào, giới thiệu → đáp lại, cảm ơn → You're welcome.
+- Thư cảm ơn: I'm writing to thank you… → chi tiết → Moreover… → Thanks to you… → I hope… / please say hello…
+- Tiểu sử: theo trình tự thời gian (1805 → 14 tuổi → 1835 → Today).
+- Đoạn nghị luận: I strongly believe → The main reason → For instance → Admittedly → However.
+
+# Everyday English
+### Giới thiệu và chào hỏi (Câu 28)
+- You must be…, I'm… Nice to meet you. → Nice to meet you too.
+- Cảm ơn và đáp lời: Thanks for… → You're welcome. / It's my pleasure.
+
+### Bày tỏ lo lắng và trấn an (Câu 29)
+- Lo lắng: I'm really worried about… / I'm afraid (that)… / I'm nervous about…
+- Trấn an: You'll be fine. / Don't worry. / Just take a deep breath.
+
+### Gợi ý (Câu 6)
+- Maybe I should… / Why not? / Come with me… / Why don't you…?
