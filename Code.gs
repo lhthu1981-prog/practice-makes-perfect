@@ -40,18 +40,18 @@ const SKILLS = ['Ngữ pháp', 'Từ vựng', 'Đọc hiểu', 'Nghe', 'Viết',
 // ===================== 2. CẤU TRÚC CÁC TRANG TÍNH =====================
 const SCHEMA = {
   Users:     ['id', 'username', 'passHash', 'salt', 'fullName', 'className', 'level', 'role', 'status', 'createdAt', 'scope', 'classes'],
-  Exercises: ['id', 'title', 'level', 'subLevel', 'skill', 'passage', 'audioUrl', 'status', 'createdBy', 'createdAt', 'updatedAt', 'format', 'instruction', 'timeLimit', 'wordBank', 'ownerId', 'maxAttempts', 'antiCheat'],
+  Exercises: ['id', 'title', 'level', 'subLevel', 'skill', 'passage', 'audioUrl', 'status', 'createdBy', 'createdAt', 'updatedAt', 'format', 'instruction', 'timeLimit', 'wordBank', 'ownerId', 'maxAttempts', 'antiCheat', 'acPin', 'sharedWith'],
   Questions: ['exerciseId', 'order', 'type', 'question', 'A', 'B', 'C', 'D', 'answer', 'explanation', 'points'],
   Results:   ['id', 'userId', 'username', 'fullName', 'className', 'exerciseId', 'title', 'level', 'subLevel',
               'autoScore', 'autoTotal', 'essayScore', 'essayTotal', 'percent', 'needsReview',
               'teacherComment', 'reviewedBy', 'answersJson', 'submittedAt', 'integrity', 'seconds'],
-  WordSets:   ['id', 'title', 'level', 'subLevel', 'status', 'createdBy', 'createdAt', 'updatedAt', 'ownerId'],
+  WordSets:   ['id', 'title', 'level', 'subLevel', 'status', 'createdBy', 'createdAt', 'updatedAt', 'ownerId', 'sharedWith'],
   Words:      ['setId', 'order', 'kind', 'text', 'meaning', 'example', 'image'],
   GameScores: ['id', 'userId', 'username', 'fullName', 'className', 'setId', 'setTitle', 'level', 'game',
                'score', 'correct', 'total', 'seconds', 'playedAt'],
   Classes:     ['id', 'name', 'level', 'createdBy', 'createdAt'],
   Assignments: ['id', 'classId', 'className', 'kind', 'refId', 'refTitle', 'level', 'game', 'dueAt', 'note', 'createdBy', 'createdAt'],
-  Exams:       ['id', 'title', 'grade', 'examType', 'duration', 'answerMode', 'released', 'status', 'questionCount', 'createdBy', 'createdAt', 'updatedAt', 'ownerId', 'maxAttempts', 'antiCheat', 'knowMode'],
+  Exams:       ['id', 'title', 'grade', 'examType', 'duration', 'answerMode', 'released', 'status', 'questionCount', 'createdBy', 'createdAt', 'updatedAt', 'ownerId', 'maxAttempts', 'antiCheat', 'knowMode', 'acPin', 'sharedWith'],
   ExamParts:   ['examId', 'order', 'json'],
   ExamResults: ['id', 'userId', 'username', 'fullName', 'className', 'examId', 'title', 'grade', 'examType',
                 'score', 'correct', 'total', 'partsJson', 'answersJson', 'seconds', 'submittedAt', 'integrity']
@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 18;
+const SERVER_VERSION = 19;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -232,6 +232,12 @@ const ACTIONS = {
   saveSettings: saveSettings_,
   clearCache: clearCache_,
   deleteAssignment: deleteAssignment_,
+
+  // ---- Chia sẻ tài liệu, chống gian lận từng bài ----
+  colleagues: colleagues_,
+  shareDoc: shareDoc_,
+  copyDoc: copyDoc_,
+  setAntiCheat: setAntiCheat_,
 
   // ---- Luyện đề ----
   examsList: examsList_,
@@ -364,8 +370,9 @@ function saveSettings_(p, token) {
   if (p.hl != null) pr.setProperty('HL_OFF', p.hl ? '0' : '1');
   return settings_();
 }
-/** Mức chống gian lận thực tế khi học sinh làm bài (quản trị viên tắt chung thì mọi bài đều tắt) */
-function acEff_(v) { return settings_().acOff ? 'off' : acMode_(v); }
+/** Mức chống gian lận thực tế khi học sinh làm bài.
+    Quản trị viên tắt chung thì mọi bài đều tắt, TRỪ bài/đề giáo viên đã bật riêng (acPin = '1'). */
+function acEff_(v, pin) { return settings_().acOff && String(pin) !== '1' ? 'off' : acMode_(v); }
 
 function acMode_(v) { return ['off', 'warn', 'strict'].indexOf(v) >= 0 ? v : 'warn'; }
 /** Thông tin máy học sinh gửi lên: số lần rời trang, giây rời trang, số lần dán/sao chép, thời gian làm, tự nộp */
@@ -427,7 +434,7 @@ function getExercise_(p, token) {
     id: e.id, title: e.title, level: e.level, subLevel: e.subLevel, skill: e.skill,
     passage: e.passage, audioUrl: audioSrc_(e.audioUrl), audioOriginal: e.audioUrl, questions: questions,
     format: exExtra_(e).format, instruction: exExtra_(e).instruction, timeLimit: exExtra_(e).timeLimit, wordBank: exExtra_(e).wordBank,
-    maxAttempts: exExtra_(e).maxAttempts, tries: triesOf_('Results', 'exerciseId', e.id, u.id), antiCheat: acEff_(exExtra_(e).antiCheat), hl: settings_().hl
+    maxAttempts: exExtra_(e).maxAttempts, tries: triesOf_('Results', 'exerciseId', e.id, u.id), antiCheat: acEff_(exExtra_(e).antiCheat, e.acPin), hl: settings_().hl
   };
 }
 
@@ -694,7 +701,8 @@ function listExercises_(p, token) {
       id: e.id, title: e.title, level: e.level, subLevel: e.subLevel, skill: e.skill, status: e.status,
       createdBy: e.createdBy, updatedAt: e.updatedAt || e.createdAt,
       questionCount: count[e.id] || 0, attempts: attempts[e.id] || 0, hasAudio: !!e.audioUrl, hasPassage: !!e.passage,
-      format: exExtra_(e).format, timeLimit: exExtra_(e).timeLimit, mine: canEdit_(me, e)
+      format: exExtra_(e).format, timeLimit: exExtra_(e).timeLimit, mine: canEdit_(me, e),
+      antiCheat: exExtra_(e).antiCheat, acPin: String(e.acPin) === '1', sharedWith: e.sharedWith || '', shared: !canEdit_(me, e) && sharedTo_(me, e)
     };
   });
 }
@@ -753,6 +761,7 @@ function saveExercise_(p, token) {
       antiCheat: acMode_(x.antiCheat)
     };
     const old = id ? rows_('Exercises').find(function (e) { return e.id === id; }) : null;
+    if (old ? acMode_(old.antiCheat) !== data.antiCheat : data.antiCheat !== 'warn') data.acPin = '1';
     if (old) {
       requireEdit_(me, old);
       update_('Exercises', old._row, data);
@@ -887,7 +896,8 @@ function listWordSets_(p, token) {
   return rows_('WordSets').filter(function (s) { return seesDoc_(me, s); }).map(function (s) {
     const c = cnt[s.id] || { words: 0, sentences: 0 };
     return { id: s.id, title: s.title, level: s.level, subLevel: s.subLevel, status: s.status, createdBy: s.createdBy,
-             updatedAt: s.updatedAt || s.createdAt, words: c.words, sentences: c.sentences, plays: plays[s.id] || 0, mine: canEdit_(me, s) };
+             updatedAt: s.updatedAt || s.createdAt, words: c.words, sentences: c.sentences, plays: plays[s.id] || 0, mine: canEdit_(me, s),
+             sharedWith: s.sharedWith || '', shared: !canEdit_(me, s) && sharedTo_(me, s) };
   });
 }
 
@@ -1278,7 +1288,7 @@ function examGet_(p, token) {
              questions: (s.questions || []).map(function (q) { n++; return { n: n, type: q.type, q: q.q, options: q.options || null }; }) };
   });
   const m = examMeta_(e); m.sections = sections; m.tries = used;
-  m.antiCheat = acEff_(m.antiCheat); m.hl = settings_().hl;
+  m.antiCheat = acEff_(m.antiCheat, e.acPin); m.hl = settings_().hl;
   m.knowledge = (m.knowMode === 'during' || u.role === 'teacher') ? examKnowledge_(e.id) : '';
   return m;
 }
@@ -1391,6 +1401,7 @@ function examsAdmin_(p, token) {
     const m = examMeta_(e), s = stat[e.id];
     m.attempts = s ? s.n : 0; m.avg = s ? Math.round(s.sum / s.n * 100) / 100 : null;
     m.createdBy = e.createdBy; m.updatedAt = e.updatedAt || e.createdAt; m.mine = canEdit_(me, e);
+    m.acPin = String(e.acPin) === '1'; m.sharedWith = e.sharedWith || ''; m.shared = !m.mine && sharedTo_(me, e);
     return m;
   });
 }
@@ -1442,6 +1453,7 @@ function examSave_(p, token) {
                    answerMode: x.answerMode === 'teacher' ? 'teacher' : 'instant', status: x.status === 'closed' ? 'closed' : 'open',
                    questionCount: count, updatedAt: now_(), maxAttempts: clampInt_(x.maxAttempts, 0, 50), antiCheat: acMode_(x.antiCheat) };
     const old = id ? rows_('Exams').find(function (e) { return e.id === id; }) : null;
+    if (old ? acMode_(old.antiCheat) !== data.antiCheat : data.antiCheat !== 'warn') data.acPin = '1';
     if (old) { requireEdit_(me, old); update_('Exams', old._row, data); }
     else { id = newId_('EZ'); append_('Exams', Object.assign({ id: id, released: 'FALSE', createdBy: me.fullName, createdAt: now_(), ownerId: me.id }, data)); }
     replaceChildren_('ExamParts', 'examId', id, secs);
@@ -1929,7 +1941,12 @@ function requireStudentScope_(me, u) { if (!studentInScope_(me, u)) throw new Er
 /** Bài tập / bộ từ / đề do ai tạo thì người đó (và quản trị viên) được sửa, xoá */
 function canEdit_(u, item) { return isAdmin_(u) || (item.ownerId ? item.ownerId === u.id : item.createdBy === u.fullName); }
 /** Giáo viên chỉ thấy tài liệu (bài tập, đề, bộ từ) do mình tạo; quản trị viên thấy tất cả. Học sinh không bị ảnh hưởng. */
-function seesDoc_(u, item) { return u.role !== 'teacher' || canEdit_(u, item); }
+function seesDoc_(u, item) { return u.role !== 'teacher' || canEdit_(u, item) || sharedTo_(u, item); }
+/** Tài liệu được chủ sở hữu chia sẻ cho giáo viên này (sharedWith = '*' là mọi giáo viên, hoặc danh sách id cách nhau dấu phẩy) */
+function sharedTo_(u, item) {
+  const s = String(item.sharedWith || '').trim();
+  return !!s && u.role === 'teacher' && (s === '*' || s.split(',').indexOf(u.id) >= 0);
+}
 function requireSees_(u, item) { if (!seesDoc_(u, item)) throw new Error('Tài liệu này do giáo viên khác tạo, bạn không xem được.'); }
 function requireEdit_(u, item) { if (!canEdit_(u, item)) throw new Error('Bạn chỉ được sửa, đóng/mở hoặc xoá tài liệu do chính mình tạo.'); }
 
@@ -2091,4 +2108,89 @@ function seedWordSet_() {
   replaceChildren_('Words', 'setId', id,
     words.map(function (w) { return { kind: 'word', text: w[0], meaning: w[1], example: w[2] }; })
       .concat(sentences.map(function (c) { return { kind: 'sentence', text: c[0], meaning: c[1], example: '' }; })));
+}
+
+
+// ===================== CHIA SẺ TÀI LIỆU GIỮA GIÁO VIÊN =====================
+/* Giáo viên được chia sẻ: thấy tài liệu trong danh sách, xem thử, giao cho lớp mình, xem kết quả lớp mình
+   và tạo "bản sao" để tự sửa. Chỉ chủ sở hữu (và quản trị viên) được sửa / xoá bản gốc. */
+const DOC_KINDS_ = {
+  ex:   { sheet: 'Exercises', find: function (id) { return findExercise_(id); }, label: 'bài tập' },
+  exam: { sheet: 'Exams',     find: function (id) { return findExam_(id); },     label: 'đề' },
+  set:  { sheet: 'WordSets',  find: function (id) { return findSet_(id); },      label: 'bộ từ' }
+};
+function docKind_(k) { const d = DOC_KINDS_[k]; if (!d) throw new Error('Loại tài liệu không hợp lệ.'); return d; }
+
+/** Danh sách đồng nghiệp (giáo viên đã duyệt, trừ bản thân) để chọn khi chia sẻ */
+function colleagues_(p, token) {
+  const me = requireTeacher_(token);
+  return rows_('Users').filter(function (u) { return u.role === 'teacher' && u.status === 'approved' && u.id !== me.id; })
+    .map(function (u) { return { id: u.id, fullName: u.fullName, username: u.username }; })
+    .sort(function (a, b) { return String(a.fullName).localeCompare(String(b.fullName), 'vi'); });
+}
+
+/** Chủ sở hữu chia sẻ tài liệu: p = { kind, id, all: true } hoặc { kind, id, ids: [...] } (ids rỗng = thôi chia sẻ) */
+function shareDoc_(p, token) {
+  const me = requireTeacher_(token), d = docKind_(p.kind);
+  return withLock_(function () {
+    const item = d.find(p.id);
+    requireEdit_(me, item);
+    let val = '';
+    if (p.all) val = '*';
+    else {
+      const ok = {};
+      rows_('Users').forEach(function (u) { if (u.role === 'teacher' && u.id !== item.ownerId) ok[u.id] = 1; });
+      val = (p.ids || []).map(String).filter(function (id, i, a) { return ok[id] && a.indexOf(id) === i; }).join(',');
+    }
+    update_(d.sheet, item._row, { sharedWith: val });
+    return { sharedWith: val };
+  });
+}
+
+/** Tạo bản sao (của mình) từ tài liệu mình xem được. Bản sao ở trạng thái Đóng để học sinh không thấy 2 bài giống nhau. */
+function copyDoc_(p, token) {
+  const me = requireTeacher_(token), d = docKind_(p.kind);
+  return withLock_(function () {
+    const src = d.find(p.id);
+    requireSees_(me, src);
+    const prefix = { ex: 'EX', exam: 'EZ', set: 'WS' }[p.kind], id = newId_(prefix);
+    const data = {};
+    SCHEMA[d.sheet].forEach(function (h) { data[h] = src[h] == null ? '' : src[h]; });
+    Object.assign(data, { id: id, title: String(src.title || '').slice(0, 185) + ' (bản sao)', status: 'closed',
+                          createdBy: me.fullName, createdAt: now_(), updatedAt: now_(), ownerId: me.id, sharedWith: '' });
+    if (p.kind === 'exam') data.released = 'FALSE';
+    if (p.kind === 'ex') {
+      const qs = rows_('Questions').filter(function (q) { return q.exerciseId === src.id; })
+        .sort(function (a, b) { return num_(a.order) - num_(b.order); })
+        .map(function (q) { const o = {}; SCHEMA.Questions.forEach(function (h) { if (h !== 'exerciseId' && h !== 'order') o[h] = q[h] == null ? '' : q[h]; }); return o; });
+      append_('Exercises', data);
+      replaceQuestions_(id, qs);
+    } else if (p.kind === 'exam') {
+      const parts = rows_('ExamParts').filter(function (r) { return r.examId === src.id; })
+        .sort(function (a, b) { return num_(a.order) - num_(b.order); }).map(function (r) { return { json: r.json }; });
+      append_('Exams', data);
+      replaceChildren_('ExamParts', 'examId', id, parts);
+    } else {
+      const words = rows_('Words').filter(function (w) { return w.setId === src.id; })
+        .sort(function (a, b) { return num_(a.order) - num_(b.order); })
+        .map(function (w) { return { kind: w.kind, text: w.text, meaning: w.meaning, example: w.example, image: w.image || '' }; });
+      append_('WordSets', data);
+      replaceChildren_('Words', 'setId', id, words);
+    }
+    return { id: id, title: data.title };
+  });
+}
+
+/** Đổi nhanh mức chống gian lận của một bài tập / đề (từ danh sách). Đánh dấu "bật riêng" để không bị công tắc tắt chung ghi đè. */
+function setAntiCheat_(p, token) {
+  const me = requireTeacher_(token);
+  if (p.kind !== 'ex' && p.kind !== 'exam') throw new Error('Chỉ đặt chống gian lận cho bài tập hoặc đề.');
+  const d = docKind_(p.kind);
+  return withLock_(function () {
+    const item = d.find(p.id);
+    requireEdit_(me, item);
+    const mode = acMode_(p.mode);
+    update_(d.sheet, item._row, { antiCheat: mode, acPin: '1' });
+    return { antiCheat: mode, acPin: true };
+  });
 }

@@ -67,6 +67,8 @@
     .chip{border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:999px;cursor:pointer;font-size:14px}
     .chip.on{background:#e6eefb;border-color:#a9c1ec;color:var(--violet-d);font-weight:600}
     .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#eef2f7;color:var(--muted)}
+    .tag.share{background:#e0f2fe;color:#075985;margin-left:4px} .shlist{max-height:300px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:6px 10px;margin:8px 0}
+    .acsel{min-width:150px;padding:6px 8px;font-size:13px} .acsel.ac-off{background:#f3f4f6;color:#6b7280} .acsel.ac-strict{background:#fef2f2;color:#991b1b}
     .tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.bad{background:var(--bad-bg);color:var(--bad)} .tag.warn{background:var(--warn-bg);color:var(--warn)}
     .empty{text-align:center;padding:40px 20px;color:var(--muted)}
     .inp,select.inp{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;background:#fff;outline:none}
@@ -613,7 +615,7 @@ const S = {
   token: load('token'), user: null,
   catalog: null, level: '', sub: '', skill: '',
   ex: null, answers: {},
-  adminTab: 'overview', adm: {}, f: { bankLevel: '', bankSub: '', bankQ: '', resItem: '', resClass: '', resState: '', resQ: '', userQ: '', userRole: '', userClass: '', pendCls: '', setLevel: '', asgClass: '', examGrade: '' },
+  adminTab: 'overview', adm: {}, f: { bankLevel: '', bankSub: '', bankQ: '', resItem: '', resClass: '', resGrade: '', resState: '', resQ: '', userQ: '', userRole: '', userClass: '', pendCls: '', setLevel: '', asgClass: '', examGrade: '' },
   edit: null
 };
 const app = document.getElementById('app');
@@ -774,6 +776,9 @@ const ACTS = {
   previewEx: d => openExercise(d.id, true),
   toggleEx: d => toggleEx(d.id),
   delEx: d => deleteEx(d.id, d.title),
+  shareOpen: d => shareOpen(d.kind, d.id),
+  shareDo: d => shareDo(d.kind, d.id),
+  copyDoc: d => copyDoc(d.kind, d.id),
   bankLevel: d => { S.f.bankLevel = d.id; S.f.bankSub = ''; renderAdmin(); },
   openSheet: () => { if (S.adm.overview) window.open(S.adm.overview.sheetUrl, '_blank'); },
   // soạn bài
@@ -899,6 +904,7 @@ function onField(e) {
   if (S.imp && el.dataset.imp) onImpField(el, e.type);
   if (el.dataset.xq && X.st) onExamField(el);
   if (S.xEdit && el.dataset.xe) onExamEditField(el, e.type);
+  if (el.dataset.acset && e.type === 'change') { const [k, id] = el.dataset.acset.split('|'); setAc(k, id, el.value); }
   if (el.dataset.userclass && e.type === 'change') setUserClass(el.dataset.userclass, el.value);
   if (el.dataset.setting && e.type === 'change') run(async () => {
     S.adm.settings = await call('saveSettings', { [el.dataset.setting]: el.checked });
@@ -1313,6 +1319,7 @@ async function loadAdmin(tab) {
     if (tab === 'pending' || tab === 'users') S.adm.users = await call('listUsers');
     if (tab === 'users' || tab === 'assign' || tab === 'pending') S.adm.classes = await call('listClasses');
     if (tab === 'assign') { S.adm.assigns = await call('listAssignments'); S.adm.gb = null; }
+    if ((tab === 'exams' || tab === 'bank') && !S.adm.settings) S.adm.settings = await call('getSettings').catch(() => null);
     if (tab === 'exams') S.adm.exams = await call('examsAdmin');
     if (tab === 'results') { S.adm.results = await call('listResults'); S.adm.examRes = await call('examResults', {}); S.adm.users = await call('listUsers'); }
     if (tab === 'bank') S.adm.exercises = await call('listExercises');
@@ -1367,10 +1374,10 @@ function aOverview() {
       </tbody></table></div>
     ${isMainAdmin() && S.adm.settings ? `<div class="card" style="margin-top:16px"><h3>🛡️ Chống gian lận khi làm bài</h3>
       <label class="sw-row"><input type="checkbox" data-setting="acOff" ${S.adm.settings.acOff ? 'checked' : ''}>
-        <span><b>Tắt chống gian lận cho TẤT CẢ bài tập và đề thi</b><br><span class="muted small">Không theo dõi rời trang, không chặn sao chép/dán, không xáo đáp án – bỏ qua cài đặt riêng của từng bài. Bỏ tick để dùng lại cài đặt của từng bài.</span></span></label>
+        <span><b>Tắt chống gian lận cho tất cả bài tập và đề thi (trừ bài bật riêng 📌)</b><br><span class="muted small">Không theo dõi rời trang, không chặn sao chép/dán, không xáo đáp án. Bài / đề nào được chọn lại mức chống gian lận ở cột <b>Chống gian lận</b> (Kho bài tập, Đề thi) sẽ được bật riêng 📌 và vẫn chống gian lận. Bỏ tick để dùng lại cài đặt của từng bài.</span></span></label>
       <label class="sw-row"><input type="checkbox" data-setting="hl" ${S.adm.settings.hl ? 'checked' : ''}>
         <span><b>Cho phép bôi đen và đánh dấu văn bản (Super Simple Highlighter)</b><br><span class="muted small">Học sinh bôi đen, chuột phải để tô màu bài đọc, câu hỏi. Vẫn chặn sao chép/dán; mở cửa sổ tiện ích dưới 4 giây không bị tính là rời trang.</span></span></label>
-      ${S.adm.settings.acOff ? '<div class="msg" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;margin-top:8px">⚠️ Chống gian lận đang TẮT cho mọi bài.</div>' : ''}</div>` : ''}
+      ${S.adm.settings.acOff ? '<div class="msg" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;margin-top:8px">⚠️ Chống gian lận đang TẮT cho mọi bài, trừ bài / đề được bật riêng 📌.</div>' : ''}</div>` : ''}
     ${isMainAdmin() ? `<div class="card" style="margin-top:16px"><h3>⚡ Giữ webapp chạy nhanh</h3>
       <div class="muted small" style="margin:4px 0 12px">Cuối mỗi học kì, chuyển kết quả cũ sang trang lưu trữ (vẫn nằm trong Google Sheet, không mất). Trang kết quả gọn thì mọi thao tác nhanh hơn.
         Lưu ý: số lần làm bài và bảng điểm sẽ chỉ tính các bài làm sau ngày chọn.</div>
@@ -1633,8 +1640,13 @@ function allResults() {
       seconds: r.seconds || (r.integrity || {}).sec || 0 }); });
   const xm = (S.adm.examRes || []).map(r => ({ id: r.id, kind: 'exam', key: 'exam:' + r.examId, title: r.title, className: r.className, fullName: r.fullName,
     username: r.username, submittedAt: r.submittedAt, score: r.score, score10: r.score, percent: Math.round(r.score * 100) / 10, needsReview: false,
-    sub: typeName(r.examType) + ' · Lớp ' + r.grade, correct: r.correct, total: r.total, seconds: r.seconds, integrity: r.integrity || {}, similar: r.similar }));
+    grade: r.grade, sub: typeName(r.examType) + ' · Lớp ' + r.grade, correct: r.correct, total: r.total, seconds: r.seconds, integrity: r.integrity || {}, similar: r.similar }));
   return ex.concat(xm).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
+}
+/** Khối của một lượt làm: theo lớp của học sinh (11A1 → 11), nếu không có lớp thì theo khối của đề / lớp của bài tập */
+function gradeOf(r) {
+  const m = String(r.className || '').match(/^\s*(\d{1,2})/) || String(r.kind === 'exam' ? r.grade || '' : r.subLevel || '').match(/(\d{1,2})/);
+  return m ? String(+m[1]) : '';
 }
 function resItems(all) {
   const m = {};
@@ -1642,12 +1654,19 @@ function resItems(all) {
   return Object.values(m).sort((a, b) => String(a.title).localeCompare(String(b.title), 'vi', { numeric: true }));
 }
 function aResults() {
-  const all = allResults();
+  const every = allResults();
+  const grades = [...new Set(every.map(gradeOf).filter(Boolean))].sort((a, b) => a - b);
+  if (S.f.resGrade && !grades.includes(S.f.resGrade)) S.f.resGrade = '';
+  const all = every.filter(r => !S.f.resGrade || gradeOf(r) === S.f.resGrade);   // các ô lọc bên phải chỉ liệt kê lớp / bài của khối đã chọn
+  if (S.f.resClass && S.f.resClass !== '__none' && !all.some(r => r.className === S.f.resClass)) S.f.resClass = '';
+  if (S.f.resItem && !all.some(r => r.key === S.f.resItem)) S.f.resItem = '';
   const list = filteredResults();
   const classes = [...new Set(all.map(r => r.className).filter(Boolean))].sort(byClass);
   const noClass = all.some(r => !r.className);
   return `<div class="toolbar">
       <input class="inp" style="min-width:220px" placeholder="🔍 Tìm học sinh, lớp, tên bài..." data-filter="resQ" value="${esc(S.f.resQ)}">
+      <select class="inp" style="max-width:150px" data-filter="resGrade"><option value="">Mọi khối</option>
+        ${grades.map(g => `<option value="${g}" ${S.f.resGrade === g ? 'selected' : ''}>Khối ${g} (${every.filter(r => gradeOf(r) === g).length})</option>`).join('')}</select>
       <select class="inp" style="max-width:170px" data-filter="resClass"><option value="">Mọi lớp</option>
         ${classes.map(c => `<option value="${esc(c)}" ${S.f.resClass === c ? 'selected' : ''}>Lớp ${esc(c)} (${all.filter(r => r.className === c).length})</option>`).join('')}
         ${noClass ? `<option value="__none" ${S.f.resClass === '__none' ? 'selected' : ''}>Chưa có lớp</option>` : ''}</select>
@@ -1727,7 +1746,7 @@ function downloadBlob(blob, name) {
 const byClass = (a, b) => String(a).localeCompare(String(b), 'vi', { numeric: true });
 function filteredResults() {
   const q = S.f.resQ.toLowerCase().trim();
-  return allResults().filter(r => (!S.f.resItem || r.key === S.f.resItem)
+  return allResults().filter(r => (!S.f.resGrade || gradeOf(r) === S.f.resGrade) && (!S.f.resItem || r.key === S.f.resItem)
     && (!S.f.resClass || (S.f.resClass === '__none' ? !r.className : r.className === S.f.resClass))
     && (!S.f.resState || (S.f.resState === 'review' ? r.needsReview : S.f.resState === 'cheat' ? igSuspect(r) : !r.needsReview))
     && (!q || (r.fullName + ' ' + r.username + ' ' + r.className + ' ' + r.title).toLowerCase().includes(q)));
@@ -1773,7 +1792,7 @@ function exportResults() {
     const got = cells.filter(v => v !== '');
     grid.push([i + 1, st.className, st.fullName, ...cells, got.length ? r2(got.reduce((a, b) => a + b, 0) / got.length) : '']);
   });
-  const cls = S.f.resClass && S.f.resClass !== '__none' ? S.f.resClass : 'tat-ca-lop';
+  const cls = S.f.resClass && S.f.resClass !== '__none' ? S.f.resClass : S.f.resGrade ? 'khoi-' + S.f.resGrade : 'tat-ca-lop';
   const day = new Date().toISOString().slice(0, 10);
   downloadBlob(makeXlsx([
     { name: 'Bảng điểm (thang 10)', rows: grid, widths: [6, 10, 28, ...exs.map(() => 18), 10] },
@@ -1829,11 +1848,11 @@ function aBank() {
       ${lv ? `<select class="inp" style="max-width:200px" data-filter="bankSub"><option value="">Mọi lớp/cấp</option>
         ${lv.subs.map(s => `<option ${S.f.bankSub === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>` : ''}
       <span style="flex:1"></span><button class="btn" data-act="newCloze">🧩 + Guided cloze</button><button class="btn primary" data-act="newEx">+ Thêm bài tập</button></div>
-    <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Bài tập</th><th>Cấp độ</th><th>Kỹ năng</th><th>Số câu</th><th>Lượt làm</th><th>Mở</th><th></th></tr></thead><tbody>
-    ${list.map(e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${e.format ? '🧩 ' + esc(FORMATS[e.format] || '') + ' · ' : ''}${e.timeLimit ? '⏱ ' + e.timeLimit + "' · " : ''}${e.hasAudio ? '🎧 ' : ''}${e.hasPassage ? '📖 ' : ''}${esc(e.createdBy || '')}</div></td>
-      <td>${esc(levelName(e.level))}<div class="muted small">${esc(e.subLevel)}</div></td><td>${skillTag(e.skill)}</td><td>${e.questionCount}</td><td>${e.attempts}</td>
+    <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Bài tập</th><th>Cấp độ</th><th>Kỹ năng</th><th>Số câu</th><th>Lượt làm</th><th>Chống gian lận</th><th>Mở</th><th></th></tr></thead><tbody>
+    ${list.map(e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${e.format ? '🧩 ' + esc(FORMATS[e.format] || '') + ' · ' : ''}${e.timeLimit ? '⏱ ' + e.timeLimit + "' · " : ''}${e.hasAudio ? '🎧 ' : ''}${e.hasPassage ? '📖 ' : ''}${shareNote(e)}</div></td>
+      <td>${esc(levelName(e.level))}<div class="muted small">${esc(e.subLevel)}</div></td><td>${skillTag(e.skill)}</td><td>${e.questionCount}</td><td>${e.attempts}</td><td>${acCell('ex', e)}</td>
       <td>${e.mine === false ? (e.status === 'open' ? '<span class="tag ok">Mở</span>' : '<span class="tag">Đóng</span>') : `<button class="switch ${e.status === 'open' ? 'on' : ''}" title="${e.status === 'open' ? 'Đang mở – bấm để đóng' : 'Đang đóng – bấm để mở'}" data-act="toggleEx" data-id="${esc(e.id)}"></button>`}</td>
-      <td><div class="actions"><button class="btn sm primary" data-act="assignEx" data-id="${esc(e.id)}">Giao</button><button class="btn sm" data-act="previewEx" data-id="${esc(e.id)}">Xem thử</button>${e.mine === false ? '' : `<button class="btn sm" data-act="editEx" data-id="${esc(e.id)}">Sửa</button>
+      <td><div class="actions"><button class="btn sm primary" data-act="assignEx" data-id="${esc(e.id)}">Giao</button><button class="btn sm" data-act="previewEx" data-id="${esc(e.id)}">Xem thử</button>${shareBtns('ex', e)}${e.mine === false ? '' : `<button class="btn sm" data-act="editEx" data-id="${esc(e.id)}">Sửa</button>
         <button class="btn sm danger" data-act="delEx" data-id="${esc(e.id)}" data-title="${esc(e.title)}">Xoá</button>`}</div></td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">Chưa có bài tập nào ở mục này.</div>'}</div>`;
 }
@@ -2278,6 +2297,68 @@ function czReviewLeft(r) {
    CHỐNG GIAN LẬN khi học sinh làm bài / làm đề
    off = tắt · warn = nhắc nhở + ghi nhận (mặc định) · strict = tự nộp sau 3 lần rời trang
    ===================================================================== */
+/** Ô chống gian lận trong danh sách bài tập / đề: chủ sở hữu đổi nhanh bằng ô chọn */
+const AC_SHORT = { warn: '🛡️ Nhắc nhở', strict: '🔒 Nghiêm ngặt', off: '⛔ Tắt' };
+function acCell(kind, e) {
+  const globalOff = S.adm.settings && S.adm.settings.acOff, eff = globalOff && !e.acPin ? 'off' : (e.antiCheat || 'warn');
+  const note = globalOff && !e.acPin ? '<div class="muted small">Đang tắt chung</div>' : globalOff && e.acPin ? '<div class="muted small">📌 Bật riêng</div>' : '';
+  if (e.mine === false) return `<span class="tag ${eff === 'off' ? '' : 'ok'}">${AC_SHORT[eff]}</span>`;
+  return `<select class="inp acsel ac-${eff}" data-acset="${kind}|${esc(e.id)}" title="Chống gian lận khi học sinh làm bài này">
+      ${['warn', 'strict', 'off'].map(k => `<option value="${k}" ${eff === k ? 'selected' : ''}>${AC_SHORT[k]}</option>`).join('')}</select>${note}`;
+}
+async function setAc(kind, id, mode) {
+  await run(async () => {
+    const r = await call('setAntiCheat', { kind, id, mode });
+    const list = kind === 'exam' ? S.adm.exams : S.adm.exercises, e = (list || []).find(x => x.id === id);
+    if (e) { e.antiCheat = r.antiCheat; e.acPin = true; }
+    toast(mode === 'off' ? 'Đã TẮT chống gian lận cho bài này' : 'Đã BẬT chống gian lận: ' + AC_LABEL[mode], 'ok'); renderAdmin();
+  });
+}
+/** Dòng phụ dưới tên tài liệu: người tạo + trạng thái chia sẻ */
+function shareNote(e) {
+  if (e.shared) return `<span class="tag share">🤝 ${esc(e.createdBy || 'Đồng nghiệp')} chia sẻ</span>`;
+  const n = e.sharedWith === '*' ? 'mọi GV' : e.sharedWith ? e.sharedWith.split(',').length + ' GV' : '';
+  return esc(e.createdBy || '') + (n ? ` <span class="tag share">🤝 Đã chia sẻ: ${n}</span>` : '');
+}
+/** Nút chia sẻ (chủ sở hữu) hoặc tạo bản sao (người được chia sẻ) */
+function shareBtns(kind, e) {
+  return e.mine === false ? `<button class="btn sm" data-act="copyDoc" data-kind="${kind}" data-id="${esc(e.id)}" title="Tạo bản sao của riêng bạn để sửa">📋 Bản sao</button>`
+    : `<button class="btn sm" data-act="shareOpen" data-kind="${kind}" data-id="${esc(e.id)}" title="Chia sẻ với đồng nghiệp">🤝 Chia sẻ</button>`;
+}
+const DOC_LIST = { ex: 'exercises', exam: 'exams', set: 'sets' };
+const DOC_NAME = { ex: 'bài tập', exam: 'đề', set: 'bộ từ' };
+async function shareOpen(kind, id) {
+  const e = (S.adm[DOC_LIST[kind]] || []).find(x => x.id === id); if (!e) return;
+  await run(async () => {
+    if (!S.adm.colleagues) S.adm.colleagues = await call('colleagues');
+    const cs = S.adm.colleagues, sel = new Set((e.sharedWith || '').split(',').filter(Boolean)), all = e.sharedWith === '*';
+    openModal(`<h3>🤝 Chia sẻ ${DOC_NAME[kind]}</h3><p><b>${esc(e.title)}</b></p>
+      <p class="muted small">Đồng nghiệp được chia sẻ sẽ thấy ${DOC_NAME[kind]} này trong danh sách của họ: xem thử, giao cho lớp mình, xem kết quả lớp mình và tạo bản sao để tự sửa. Chỉ bạn sửa được bản gốc.</p>
+      <label class="sw-row"><input type="checkbox" id="shAll" ${all ? 'checked' : ''} onchange="document.querySelectorAll('.shOne').forEach(x => { x.disabled = this.checked; })"> <span><b>Chia sẻ cho tất cả giáo viên</b></span></label>
+      <div class="shlist">${cs.length ? cs.map(c => `<label class="sw-row"><input type="checkbox" class="shOne" value="${esc(c.id)}" ${all ? 'disabled' : ''} ${sel.has(c.id) ? 'checked' : ''}> <span>${esc(c.fullName)} <span class="muted small">@${esc(c.username)}</span></span></label>`).join('')
+        : '<div class="muted small">Chưa có giáo viên nào khác trong hệ thống.</div>'}</div>
+      <div class="m-actions"><button class="btn" data-act="closeModal">Huỷ</button><button class="btn primary" data-act="shareDo" data-kind="${kind}" data-id="${esc(id)}">Lưu chia sẻ</button></div>`);
+  });
+}
+async function shareDo(kind, id) {
+  const all = $('#shAll').checked, ids = [...document.querySelectorAll('.shOne:checked')].map(x => x.value);
+  await run(async () => {
+    const r = await call('shareDoc', { kind, id, all, ids: all ? [] : ids });
+    const e = (S.adm[DOC_LIST[kind]] || []).find(x => x.id === id); if (e) e.sharedWith = r.sharedWith;
+    closeModal(); toast(r.sharedWith ? 'Đã lưu chia sẻ' : 'Đã thôi chia sẻ', 'ok'); renderAdmin();
+  });
+}
+async function copyDoc(kind, id) {
+  const e = (S.adm[DOC_LIST[kind]] || []).find(x => x.id === id); if (!e) return;
+  if (!(await confirmBox(`Tạo bản sao "${e.title}" thành ${DOC_NAME[kind]} của bạn? Bản sao ở trạng thái Đóng – sửa xong hãy bật Mở.`, 'Tạo bản sao'))) return;
+  await run(async () => {
+    const r = await call('copyDoc', { kind, id });
+    if (kind === 'ex') S.adm.exercises = await call('listExercises');
+    if (kind === 'exam') S.adm.exams = await call('examsAdmin');
+    if (kind === 'set') S.adm.sets = await call('listWordSets');
+    toast('Đã tạo: ' + r.title, 'ok'); renderAdmin();
+  });
+}
 const AC_LABEL = { warn: 'Nhắc nhở + ghi nhận', strict: 'Nghiêm ngặt (tự nộp sau 3 lần rời trang)', off: 'Tắt' };
 const IG = { on: false };
 const isStudent = () => S.user && S.user.role !== 'teacher';
@@ -3016,10 +3097,10 @@ function aGames() {
       ${LEVELS.map(l => `<button class="chip ${lv && lv.id === l.id ? 'on' : ''}" data-act="setLevel" data-id="${esc(l.id)}">${esc(l.name)} (${all.filter(s => s.level === l.id).length})</button>`).join('')}</div>
     <div class="toolbar"><b>Bộ từ cho trò chơi</b><span style="flex:1"></span><button class="btn" data-act="impOpen">📥 Nhập nhiều bộ</button><button class="btn primary" data-act="newSet">+ Thêm bộ từ</button></div>
     <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Bộ từ</th><th>Cấp độ</th><th>Từ vựng</th><th>Câu</th><th>Lượt chơi</th><th>Mở</th><th></th></tr></thead><tbody>
-      ${list.map(s => `<tr><td><b>${esc(s.title)}</b><div class="muted small">${esc(s.createdBy || '')}</div></td>
+      ${list.map(s => `<tr><td><b>${esc(s.title)}</b><div class="muted small">${shareNote(s)}</div></td>
         <td>${esc(levelName(s.level))}<div class="muted small">${esc(s.subLevel)}</div></td><td>${s.words}</td><td>${s.sentences}</td><td>${s.plays}</td>
         <td>${s.mine === false ? (s.status === 'open' ? '<span class="tag ok">Mở</span>' : '<span class="tag">Đóng</span>') : `<button class="switch ${s.status === 'open' ? 'on' : ''}" data-act="toggleSet" data-id="${esc(s.id)}" title="Bấm để mở/đóng"></button>`}</td>
-        <td><div class="actions"><button class="btn sm primary" data-act="assignSet" data-id="${esc(s.id)}">Giao</button><button class="btn sm" data-act="openSet" data-id="${esc(s.id)}">Chơi thử</button>${s.mine === false ? '' : `<button class="btn sm" data-act="editSet" data-id="${esc(s.id)}">Sửa</button>
+        <td><div class="actions"><button class="btn sm primary" data-act="assignSet" data-id="${esc(s.id)}">Giao</button><button class="btn sm" data-act="openSet" data-id="${esc(s.id)}">Chơi thử</button>${shareBtns('set', s)}${s.mine === false ? '' : `<button class="btn sm" data-act="editSet" data-id="${esc(s.id)}">Sửa</button>
           <button class="btn sm danger" data-act="delSet" data-id="${esc(s.id)}" data-title="${esc(s.title)}">Xoá</button>`}</div></td></tr>`).join('')}
       </tbody></table>` : '<div class="empty">Chưa có bộ từ nào. Bấm “+ Thêm bộ từ” để tạo.</div>'}</div>
     <h2 style="margin:28px 0 12px">Lượt chơi gần đây</h2>
@@ -3969,15 +4050,15 @@ function aExams() {
     <div class="toolbar"><span class="muted small">Đề có công tắc <b>Đáp án</b>: “Ngay” = xem ngay sau khi nộp; “GV mở” = chỉ hiện khi bạn bấm mở.</span><span style="flex:1"></span>
       <button class="btn" data-act="xaTemplate" title="Đề ôn tập KTCK I – K12 – Đề số 1: có link file nghe Google Drive và Hệ thống kiến thức">⬇ Tải đề mẫu (.txt)</button>
       <button class="btn primary" data-act="xaNew">+ Thêm đề</button></div>
-    <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Đề</th><th>Khối · Loại</th><th>Câu · Phút</th><th>Lượt làm · ĐTB</th><th>Mở</th><th>Đáp án</th><th></th></tr></thead><tbody>
-      ${list.map(e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${esc(e.createdBy || '')}</div></td>
+    <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Đề</th><th>Khối · Loại</th><th>Câu · Phút</th><th>Lượt làm · ĐTB</th><th>Chống gian lận</th><th>Mở</th><th>Đáp án</th><th></th></tr></thead><tbody>
+      ${list.map(e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${shareNote(e)}</div></td>
         <td>Khối ${esc(e.grade)}<div class="muted small">${esc(typeName(e.examType))}</div></td><td>${e.questionCount} câu<div class="muted small">${e.duration} phút</div></td>
-        <td>${e.attempts}<div class="muted small">${e.avg == null ? '—' : 'ĐTB ' + fmtScore(e.avg)}</div></td>
+        <td>${e.attempts}<div class="muted small">${e.avg == null ? '—' : 'ĐTB ' + fmtScore(e.avg)}</div></td><td>${acCell('exam', e)}</td>
         <td>${e.mine === false ? (e.status === 'open' ? '<span class="tag ok">Mở</span>' : '<span class="tag">Đóng</span>') : `<button class="switch ${e.status === 'open' ? 'on' : ''}" data-act="xaToggle" data-id="${esc(e.id)}"></button>`}</td>
         <td>${e.answerMode === 'teacher' && e.mine === false ? (e.released ? '<span class="tag ok">Đã mở</span>' : '<span class="tag">Chưa mở</span>') : e.answerMode === 'teacher' ? `<button class="btn sm ${e.released ? '' : 'primary'}" data-act="xaRelease" data-id="${esc(e.id)}">${e.released ? '🔓 Đã mở · Khoá lại' : '🔒 Mở đáp án'}</button>` : '<span class="tag ok">Xem ngay</span>'}</td>
         <td><div class="actions"><button class="btn sm primary" data-act="assignExam" data-id="${esc(e.id)}">Giao</button>
           <button class="btn sm" data-act="xaResults" data-id="${esc(e.id)}" data-title="${esc(e.title)}">Kết quả</button>
-          <button class="btn sm" data-act="xaPreview" data-id="${esc(e.id)}">Làm thử</button>
+          <button class="btn sm" data-act="xaPreview" data-id="${esc(e.id)}">Làm thử</button>${shareBtns('exam', e)}
           ${e.mine === false ? '' : `<button class="btn sm" data-act="xaEdit" data-id="${esc(e.id)}">Sửa</button>
           <button class="btn sm danger" data-act="xaDel" data-id="${esc(e.id)}" data-title="${esc(e.title)}">Xoá</button>`}</div></td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">Chưa có đề nào. Bấm “+ Thêm đề” rồi dán nội dung đề.</div>'}</div>`;
@@ -4345,7 +4426,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 18; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 19; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {
