@@ -65,6 +65,7 @@
     .chip{border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:999px;cursor:pointer;font-size:14px}
     .chip.on{background:#e6eefb;border-color:#a9c1ec;color:var(--violet-d);font-weight:600}
     .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#eef2f7;color:var(--muted)}
+    .exfile{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px} .exfile label.btn{cursor:pointer}
     .fmtpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
     .fmtcard{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border:2px solid #dbe3f0;border-radius:14px;background:#fff;cursor:pointer;font:inherit;color:inherit}
     .fmtcard b{display:block;font-size:15px;margin-bottom:2px} .fmtcard .fic{font-size:22px;line-height:1}
@@ -756,6 +757,8 @@ const ACTS = {
   af: d => { S.af[d.k] = d.id; renderStudentHome(); },
   exportRes: () => exportResults(),
   newCloze: () => showEditor(null, 'cloze'),
+  exTplGet: d => downloadExTpl(d.id),
+  exTplOpen: () => exTplModal(),
   pickFmt: d => { if ((S.edit.exercise.format || '') !== d.id) setFormat(d.id); },
   czBank: d => { S.edit.showBank = d.id === 'on'; if (d.id === 'off') S.edit.exercise.wordBank = ''; renderEditor(); },
   czSample: () => czSample(),
@@ -1875,7 +1878,7 @@ function aBank() {
       ${lv ? `<select class="inp" style="max-width:200px" data-filter="bankSub"><option value="">Mọi lớp/cấp</option>
         ${lv.subs.map(s => `<option ${S.f.bankSub === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>` : ''}
       ${teacherSelect('bankTeacher', all)}
-      <span style="flex:1"></span><button class="btn primary" data-act="newEx">+ Thêm bài tập</button></div>
+      <span style="flex:1"></span><button class="btn" data-act="exTplOpen">⬇ File mẫu</button><label class="btn">📂 Nhập từ file<input type="file" id="exFileBank" accept=".txt,.md,text/plain" hidden></label><button class="btn primary" data-act="newEx">+ Thêm bài tập</button></div>
     <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Bài tập</th><th>Cấp độ</th><th>Kỹ năng</th><th>Số câu</th><th>Lượt làm</th><th>Chống gian lận</th><th>Mở</th><th></th></tr></thead><tbody>
     ${teacherGroups('bankTeacher', list, 8, e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${e.format ? '🧩 ' + esc(FORMATS[e.format] || '') + ' · ' : ''}${e.timeLimit ? '⏱ ' + e.timeLimit + "' · " : ''}${e.hasAudio ? '🎧 ' : ''}${e.hasPassage ? '📖 ' : ''}${shareNote(e)}</div></td>
       <td>${esc(levelName(e.level))}<div class="muted small">${esc(e.subLevel)}</div></td><td>${skillTag(e.skill)}</td><td>${e.questionCount}</td><td>${e.attempts}</td><td>${acCell('ex', e)}</td>
@@ -2022,6 +2025,72 @@ async function saveExercise() {
    DẠNG BÀI GUIDED CLOZE (A, B, C, D) / OPEN CLOZE (điền từ)
    Bài đọc ghi chỗ trống {{26}}, {{27}}…; câu hỏi chỉ cần số + phương án + đáp án.
    ===================================================================== */
+/* ---- File mẫu + tải bài tập từ file .txt (cả 3 dạng bài) ---- */
+const EX_TPL = {"": {"name": "mau-bai-tap-thong-thuong.txt", "text": "# Unit 4 – Present perfect and past simple (bài mẫu)\nDạng bài: Thông thường\nCấp độ: THPT\nLớp: Lớp 10\nKỹ năng: Ngữ pháp\nThời gian: 15\nSố lần làm: 0\nChống gian lận: nhắc nhở\nTrạng thái: mở\nHướng dẫn: Choose the correct answer A, B, C or D, or write the correct form of the word.\n\n[BÀI ĐỌC]\n(Không bắt buộc – xoá cả khối [BÀI ĐỌC] nếu bài không có đoạn văn.)\nMai joined the Green Club in 2023. Since then, she has planted more than fifty trees in her neighbourhood. Last month, she organised a clean-up day at the river bank.\n\n[CÂU HỎI]\n1. Mai ___ the Green Club in 2023.\nA. joins\nB. joined\nC. has joined\nD. is joining\nĐáp án: B\nGiải thích: \"in 2023\" là mốc thời gian trong quá khứ → quá khứ đơn.\n\n2. Since 2023, she ___ more than fifty trees.\nA. planted\nB. plants\nC. has planted\nD. was planting\nĐáp án: C\nGiải thích: \"Since 2023\" → hiện tại hoàn thành.\n\n3. What did Mai organise last month?\nA. a concert  B. a clean-up day  C. a book fair  D. a sports day\nĐáp án: B\nGiải thích: Bài đọc: \"she organised a clean-up day at the river bank\".\n\n4. We ___ (not see) each other since the summer holiday.\nĐáp án: haven't seen|have not seen\nGiải thích: \"since + mốc thời gian\" → hiện tại hoàn thành; nhiều đáp án đúng ngăn bằng dấu |.\n\n5. Arrange the sentences to make a meaningful exchange.\na. Great idea! Let's ask our teacher tomorrow.\nb. Why don't we start a recycling club at school?\nc. That sounds interesting. What will we do?\nd. We can collect old paper and plastic bottles every Friday.\nA. b – c – d – a\nB. b – a – c – d\nC. c – b – d – a\nD. b – d – c – a\nĐáp án: A\nGiải thích: Gợi ý (b) → hỏi thêm (c) → trả lời (d) → đồng ý (a).\n\n[Tự luận] Write a short paragraph (60 – 80 words) about something you have done to protect the environment.\nGiải thích: Giáo viên chấm theo nội dung, ngữ pháp, từ vựng và bố cục.\n"}, "cloze": {"name": "mau-guided-cloze.txt", "text": "# Guided cloze – Our school library (bài mẫu)\nDạng bài: Guided cloze\nCấp độ: THPT\nLớp: Lớp 11\nKỹ năng: Đọc hiểu\nThời gian: 10\nSố lần làm: 0\nChống gian lận: nhắc nhở\nTrạng thái: mở\nHướng dẫn: Read the text and decide which answer (A, B, C or D) best fits each gap.\n\n[BÀI ĐỌC]\n# A NEW LOOK FOR OUR SCHOOL LIBRARY\n= Open every day from 7 a.m. to 5 p.m.\n\nOur school library {{1}} completely since last summer. It now has a quiet reading room, twenty new computers and a corner for group projects.\n\nStudents can borrow up to three books at a time, {{2}} makes it easy to read more at home. If you are interested {{3}} joining the Book Club, please sign up at the front desk.\n- Return books on time.\n- Keep your voice {{4}} in the reading room.\n- Do not bring food or drinks {{5}} the library.\n\nThe more you read, the {{6}} your English will become!\n\n[CÂU HỎI]\n1.\nA. was changed\nB. changes\nC. has changed\nD. is changing\nĐáp án: C\nGiải thích: \"since last summer\" → hiện tại hoàn thành.\n\n2. A. who  B. which  C. what  D. that\nĐáp án: B\nGiải thích: \", which\" thay cho cả mệnh đề phía trước.\n\n3.\nA. in\nB. on\nC. at\nD. with\nĐáp án: A\nGiải thích: be interested in + V-ing.\n\n4.\nA. down\nB. up\nC. off\nD. out\nĐáp án: A\nGiải thích: keep your voice down = nói nhỏ.\n\n5.\nA. off\nB. into\nC. over\nD. through\nĐáp án: B\nGiải thích: bring sth into a place = mang vào nơi nào.\n\n6.\nA. good\nB. best\nC. better\nD. well\nĐáp án: C\nGiải thích: So sánh kép: The more…, the better…\n"}, "open": {"name": "mau-open-cloze.txt", "text": "# Open cloze – A weekend at the farm (bài mẫu)\nDạng bài: Open cloze\nCấp độ: THCS\nLớp: Lớp 7\nKỹ năng: Từ vựng\nThời gian: 10\nSố lần làm: 0\nChống gian lận: nhắc nhở\nTrạng thái: mở\nHướng dẫn: Read the text and write ONE word in each gap.\n\n[DANH SÁCH LỰA CHỌN]\n(Không bắt buộc – xoá cả khối nếu không muốn cho học sinh gợi ý từ.)\nat, of, by, because, them, was\n\n[BÀI ĐỌC]\n# A WEEKEND AT MY GRANDPARENTS' FARM\n\nLast weekend, my family travelled to my grandparents' farm {{1}} bus. We arrived {{2}} nine o'clock in the morning. There were lots {{3}} chickens and ducks in the yard, and I helped my grandmother feed {{4}}.\n\nIn the afternoon, it {{5}} very hot, so we sat under a big mango tree. I really enjoyed the trip {{6}} the air was fresh and everyone was very kind.\n\n[CÂU HỎI]\n1.\nĐáp án: by\nGiải thích: by bus = bằng xe buýt.\n\n2.\nĐáp án: at\nGiải thích: at + giờ.\n\n3.\nĐáp án: of\nGiải thích: lots of + danh từ số nhiều.\n\n4.\nĐáp án: them\nGiải thích: them thay cho chickens and ducks.\n\n5.\nĐáp án: was\nGiải thích: Kể chuyện quá khứ → was.\n\n6.\nĐáp án: because|as\nGiải thích: because = vì (chỉ lí do); nhiều đáp án đúng ngăn bằng dấu |.\n"}};
+function downloadExTpl(f) {
+  const t = EX_TPL[f || ''] || EX_TPL[''];
+  downloadBlob(new Blob(['\ufeff' + t.text], { type: 'text/plain;charset=utf-8' }), t.name);
+}
+function exTplModal() {
+  openModal(`<h3>⬇ Tải file mẫu bài tập</h3>
+    <p class="small muted">Mở file mẫu bằng Notepad hoặc Word, sửa nội dung theo bài của mình rồi lưu dạng <b>.txt</b>. Sau đó bấm <b>📂 Nhập từ file</b> (hoặc nút <b>📂 Tải file lên</b> trong form soạn bài), kiểm tra lại và bấm Lưu.</p>
+    <div class="fmtpick" style="margin:12px 0">${FMT_CARDS.map(([k, ic, name, desc]) => `<button type="button" class="fmtcard" data-act="exTplGet" data-id="${k}"><span class="fic">${ic}</span><span><b>${name}</b><span class="muted small">${desc}</span><span class="small" style="display:block;margin-top:6px;color:var(--navy,#0b2a6b)">⬇ ${EX_TPL[k].name}</span></span></button>`).join('')}</div>
+    <div class="hint">Đầu file: <b># Tên bài</b>, các dòng <b>Dạng bài:</b> (Thông thường / Guided cloze / Open cloze), <b>Cấp độ:</b>, <b>Lớp:</b>, <b>Kỹ năng:</b>, <b>Thời gian:</b>, <b>Số lần làm:</b>, <b>Chống gian lận:</b>, <b>Hướng dẫn:</b>, <b>Link nghe:</b>. Sau đó là các khối <b>[BÀI ĐỌC]</b>, <b>[DANH SÁCH LỰA CHỌN]</b> (nếu có) và <b>[CÂU HỎI]</b> – mỗi câu cách nhau một dòng trống.</div>
+    <div class="m-actions"><button class="btn primary" data-act="closeModal">Đóng</button></div>`, true);
+}
+/** Đọc file bài tập .txt → { meta, passage, bank, qtext } */
+function parseExFile(text) {
+  const meta = {}, blocks = { passage: [], bank: [], q: [] }; let mode = null;
+  const KEYS = { 'bài đọc': 'passage', 'bai doc': 'passage', 'đoạn văn': 'passage', 'danh sách lựa chọn': 'bank', 'danh sach lua chon': 'bank', 'câu hỏi': 'q', 'cau hoi': 'q' };
+  String(text || '').replace(/^\ufeff/, '').replace(/\r/g, '').split('\n').forEach(line => {
+    const t = line.trim(); let m;
+    if ((m = t.match(/^\[([^\]]+)\]$/)) && KEYS[m[1].toLowerCase()]) { mode = KEYS[m[1].toLowerCase()]; return; }
+    if (/^\(không bắt buộc.*\)$/i.test(t)) return;
+    if (!mode) {
+      if ((m = t.match(/^#\s*(?:tên bài\s*:)?\s*(.+)$/i))) { meta.title = m[1].trim(); return; }
+      if ((m = t.match(/^([^:：]{2,24})[:：]\s*(.*)$/))) { meta[m[1].trim().toLowerCase()] = m[2].trim(); }
+      return;
+    }
+    blocks[mode].push(line.replace(/\s+$/, ''));
+  });
+  const clean = a => a.join('\n').replace(/^\n+|\n+$/g, '');
+  return { meta, passage: clean(blocks.passage), bank: clean(blocks.bank).replace(/\n+/g, ', '), qtext: clean(blocks.q) };
+}
+function applyExFile(text) {
+  const r = parseExFile(text), m = r.meta, x = S.edit.exercise, low = v => String(v || '').toLowerCase();
+  const fm = low(m['dạng bài'] || m['dang bai']);
+  const f = /open|điền từ|dien tu/.test(fm) ? 'open' : /guided|cloze|chọn/.test(fm) ? 'cloze' : fm ? '' : x.format || '';
+  if (m.title) x.title = m.title;
+  const lvTxt = low(m['cấp độ'] || m['cap do']);
+  const lv = LEVELS.find(l => low(l.id) === lvTxt || low(l.name) === lvTxt) || LEVELS.find(l => l.id === x.level) || LEVELS[0];
+  x.level = lv.id;
+  const sub = String(m['lớp'] || m['lop'] || m['cấp nhỏ'] || '').trim();
+  x.subLevel = lv.subs.find(s => low(s) === low(sub) || low(s) === 'lớp ' + low(sub)) || (lv.subs.includes(x.subLevel) ? x.subLevel : lv.subs[0]);
+  const sk = SKILLS.find(s => low(s) === low(m['kỹ năng'] || m['kĩ năng'] || m['ky nang'])); if (sk) x.skill = sk;
+  const num = v => Math.max(0, parseInt(v, 10) || 0);
+  if (m['thời gian'] != null) x.timeLimit = num(m['thời gian']);
+  if (m['số lần làm'] != null) x.maxAttempts = num(m['số lần làm']);
+  const ac = low(m['chống gian lận']); if (ac) x.antiCheat = /tắt|tat|off|không/.test(ac) ? 'off' : /nghiêm|strict/.test(ac) ? 'strict' : 'warn';
+  const st = low(m['trạng thái']); if (st) x.status = /đóng|dong|ẩn|closed/.test(st) ? 'closed' : 'open';
+  if (m['hướng dẫn'] != null) x.instruction = m['hướng dẫn'];
+  const au = m['link nghe'] || m['file nghe'] || m['link']; if (au) x.audioUrl = au;
+  x.passage = r.passage; x.wordBank = r.bank; S.edit.showBank = !!r.bank; x.format = f;
+  let n;
+  if (isCloze(f)) { S.edit.text = r.qtext; n = parseCloze(r.qtext, r.passage, f).qs.length; }
+  else { const qs = parseQuick(r.qtext); S.edit.questions = qs.length ? qs : [blankQ('mcq')]; S.edit.text = ''; n = qs.length; }
+  renderEditor();
+  toast(n ? `Đã đọc file: ${n} câu (${FORMATS[f]}). Kiểm tra lại rồi bấm Lưu.` : 'Không đọc được câu hỏi nào – kiểm tra khối [CÂU HỎI] trong file.', n ? 'ok' : 'err');
+}
+function readExFile(input, fresh) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = async () => { if (fresh) await showEditor(null); applyExFile(rd.result); };
+  rd.readAsText(file, 'utf-8');
+}
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'exFile') readExFile(e.target, false);
+  if (e.target && e.target.id === 'exFileBank') readExFile(e.target, true);
+});
 /** Khối chọn Dạng bài + Kỹ năng ở đầu form soạn bài (dùng chung cho bài thường và bài cloze) */
 const FMT_CARDS = [['', '📝', 'Thông thường', 'Trắc nghiệm, điền từ, tự luận – soạn từng câu'],
   ['cloze', '🧩', 'Guided cloze', 'Đoạn văn có chỗ trống, chọn A, B, C, D'],
@@ -2030,7 +2099,10 @@ function fmtPicker(x) {
   const cur = x.format || '';
   return `<label class="f" style="margin-top:0">Dạng bài *</label>
     <div class="fmtpick">${FMT_CARDS.map(([k, ic, name, desc]) => `<button type="button" class="fmtcard ${cur === k ? 'on' : ''}" data-act="pickFmt" data-id="${k}">
-      <span class="fic">${ic}</span><span><b>${name}</b><span class="muted small">${desc}</span></span></button>`).join('')}</div>`;
+      <span class="fic">${ic}</span><span><b>${name}</b><span class="muted small">${desc}</span></span></button>`).join('')}</div>
+    <div class="exfile"><label class="btn sm">📂 Tải file lên (.txt)<input type="file" id="exFile" accept=".txt,.md,text/plain" hidden></label>
+      <button type="button" class="btn sm" data-act="exTplGet" data-id="${cur}">⬇ Tải file mẫu: ${FMT_CARDS.find(c => c[0] === cur)[2]}</button>
+      <span class="muted small">Soạn bài trong file theo mẫu rồi tải lên – nội dung tự điền vào form bên dưới.</span></div>`;
 }
 function skillSel(x) { return `<div><label class="f">Kỹ năng</label><select class="inp" data-ef="skill">${SKILLS.map(sk => `<option value="${esc(sk)}" ${sk === x.skill ? 'selected' : ''}>${esc(sk)}</option>`).join('')}</select></div>`; }
 const FORMATS = { '': 'Thông thường (nhiều dạng câu)', cloze: 'Guided cloze (A, B, C, D)', open: 'Open cloze (điền từ)' };
