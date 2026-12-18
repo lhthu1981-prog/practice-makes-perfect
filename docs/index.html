@@ -67,6 +67,10 @@
     .chip{border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:999px;cursor:pointer;font-size:14px}
     .chip.on{background:#e6eefb;border-color:#a9c1ec;color:var(--violet-d);font-weight:600}
     .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#eef2f7;color:var(--muted)}
+    .fmtpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+    .fmtcard{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border:2px solid #dbe3f0;border-radius:14px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+    .fmtcard b{display:block;font-size:15px;margin-bottom:2px} .fmtcard .fic{font-size:22px;line-height:1}
+    .fmtcard:hover{border-color:#9fb3d9} .fmtcard.on{border-color:var(--navy,#0b2a6b);background:#eef3ff;box-shadow:0 0 0 3px rgba(11,42,107,.08)}
     tr.tgroup td{background:#eef2fb;color:var(--navy,#0b2a6b);font-size:15px;padding:10px 14px;border-top:2px solid #d6def0}
     .tag.share{background:#e0f2fe;color:#075985;margin-left:4px} .shlist{max-height:300px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:6px 10px;margin:8px 0}
     .acsel{min-width:150px;padding:6px 8px;font-size:13px} .acsel.ac-off{background:#f3f4f6;color:#6b7280} .acsel.ac-strict{background:#fef2f2;color:#991b1b}
@@ -769,6 +773,7 @@ const ACTS = {
   af: d => { S.af[d.k] = d.id; renderStudentHome(); },
   exportRes: () => exportResults(),
   newCloze: () => showEditor(null, 'cloze'),
+  pickFmt: d => { if ((S.edit.exercise.format || '') !== d.id) setFormat(d.id); },
   czBank: d => { S.edit.showBank = d.id === 'on'; if (d.id === 'off') S.edit.exercise.wordBank = ''; renderEditor(); },
   czSample: () => czSample(),
   czStatus: () => { S.edit.exercise.status = S.edit.exercise.status === 'closed' ? 'open' : 'closed'; renderEditor(); },
@@ -1887,7 +1892,7 @@ function aBank() {
       ${lv ? `<select class="inp" style="max-width:200px" data-filter="bankSub"><option value="">Mọi lớp/cấp</option>
         ${lv.subs.map(s => `<option ${S.f.bankSub === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>` : ''}
       ${teacherSelect('bankTeacher', all)}
-      <span style="flex:1"></span><button class="btn" data-act="newCloze">🧩 + Guided cloze</button><button class="btn primary" data-act="newEx">+ Thêm bài tập</button></div>
+      <span style="flex:1"></span><button class="btn primary" data-act="newEx">+ Thêm bài tập</button></div>
     <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Bài tập</th><th>Cấp độ</th><th>Kỹ năng</th><th>Số câu</th><th>Lượt làm</th><th>Chống gian lận</th><th>Mở</th><th></th></tr></thead><tbody>
     ${teacherGroups('bankTeacher', list, 8, e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${e.format ? '🧩 ' + esc(FORMATS[e.format] || '') + ' · ' : ''}${e.timeLimit ? '⏱ ' + e.timeLimit + "' · " : ''}${e.hasAudio ? '🎧 ' : ''}${e.hasPassage ? '📖 ' : ''}${shareNote(e)}</div></td>
       <td>${esc(levelName(e.level))}<div class="muted small">${esc(e.subLevel)}</div></td><td>${skillTag(e.skill)}</td><td>${e.questionCount}</td><td>${e.attempts}</td><td>${acCell('ex', e)}</td>
@@ -1942,15 +1947,15 @@ function renderEditor() {
     <button class="back" data-act="cancelEdit">← Kho bài tập</button>
     <h1>${x.id ? 'Sửa bài tập' : 'Thêm bài tập mới'}</h1>
     <div class="card" style="margin-top:16px">
-      <label class="f" style="margin-top:0">Tên bài *</label><input class="inp" data-ef="title" value="${esc(x.title)}" placeholder="vd: Unit 3 – Passive voice">
+      ${fmtPicker(x)}
+      <label class="f">Tên bài *</label><input class="inp" data-ef="title" value="${esc(x.title)}" placeholder="vd: Unit 3 – Passive voice">
       <div class="row">
         <div><label class="f">Cấp độ *</label><select class="inp" data-ef="level">${LEVELS.map(l => opt(l.id, x.level, l.name)).join('')}</select></div>
         <div><label class="f">Lớp / cấp nhỏ *</label><select class="inp" data-ef="subLevel"><option value="">— Chọn —</option>${lv.subs.map(s => opt(s, x.subLevel)).join('')}</select></div>
-        <div><label class="f">Kỹ năng</label><select class="inp" data-ef="skill">${SKILLS.map(s => opt(s, x.skill)).join('')}</select></div>
+        ${skillSel(x)}
         <div><label class="f">Trạng thái</label><select class="inp" data-ef="status">${opt('open', x.status, 'Mở cho học sinh')}${opt('closed', x.status, 'Đóng (ẩn)')}</select></div>
       </div>
       <div class="row">
-        <div><label class="f">Dạng bài</label><select class="inp" data-ef="format">${Object.keys(FORMATS).map(k => opt(k, x.format || '', FORMATS[k])).join('')}</select></div>
         <div><label class="f">Thời gian (phút, 0 = không giới hạn)</label><input class="inp" type="number" min="0" max="300" data-ef="timeLimit" value="${esc(x.timeLimit || 0)}"></div>
         <div><label class="f">Số lần làm tối đa (0 = không giới hạn)</label><input class="inp" type="number" min="0" max="50" data-ef="maxAttempts" value="${esc(x.maxAttempts || 0)}"></div>
         <div><label class="f">🛡️ Chống gian lận</label><select class="inp" data-ef="antiCheat">${['warn', 'strict', 'off'].map(k => opt(k, x.antiCheat || 'warn', AC_LABEL[k])).join('')}</select></div>
@@ -2034,6 +2039,17 @@ async function saveExercise() {
    DẠNG BÀI GUIDED CLOZE (A, B, C, D) / OPEN CLOZE (điền từ)
    Bài đọc ghi chỗ trống {{26}}, {{27}}…; câu hỏi chỉ cần số + phương án + đáp án.
    ===================================================================== */
+/** Khối chọn Dạng bài + Kỹ năng ở đầu form soạn bài (dùng chung cho bài thường và bài cloze) */
+const FMT_CARDS = [['', '📝', 'Thông thường', 'Trắc nghiệm, điền từ, tự luận – soạn từng câu'],
+  ['cloze', '🧩', 'Guided cloze', 'Đoạn văn có chỗ trống, chọn A, B, C, D'],
+  ['open', '✏️', 'Open cloze', 'Đoạn văn có chỗ trống, tự điền từ']];
+function fmtPicker(x) {
+  const cur = x.format || '';
+  return `<label class="f" style="margin-top:0">Dạng bài *</label>
+    <div class="fmtpick">${FMT_CARDS.map(([k, ic, name, desc]) => `<button type="button" class="fmtcard ${cur === k ? 'on' : ''}" data-act="pickFmt" data-id="${k}">
+      <span class="fic">${ic}</span><span><b>${name}</b><span class="muted small">${desc}</span></span></button>`).join('')}</div>`;
+}
+function skillSel(x) { return `<div><label class="f">Kỹ năng</label><select class="inp" data-ef="skill">${SKILLS.map(sk => `<option value="${esc(sk)}" ${sk === x.skill ? 'selected' : ''}>${esc(sk)}</option>`).join('')}</select></div>`; }
 const FORMATS = { '': 'Thông thường (nhiều dạng câu)', cloze: 'Guided cloze (A, B, C, D)', open: 'Open cloze (điền từ)' };
 const isCloze = f => f === 'cloze' || f === 'open';
 const gapNums = t => [...String(t || '').matchAll(/\{\{\s*(\d+)\s*\}\}/g)].map(m => m[1]);
@@ -2169,11 +2185,11 @@ function renderClozeEditor() {
     <div class="cz-ed">
       <div>
         <div class="card">
+          ${fmtPicker(x)}
           <div class="row">
-            <div><label class="f" style="margin-top:0">Phần / kỹ năng</label><select class="inp" data-ef="skill">${SKILLS.map(s => opt(s, x.skill)).join('')}</select></div>
-            <div><label class="f" style="margin-top:0">Dạng bài</label><select class="inp" data-ef="format">${Object.keys(FORMATS).map(k => opt(k, f, FORMATS[k])).join('')}</select></div>
-            <div><label class="f" style="margin-top:0">Cấp độ</label><select class="inp" data-ef="level">${LEVELS.map(l => opt(l.id, x.level, l.name)).join('')}</select></div>
-            <div><label class="f" style="margin-top:0">Lớp / cấp nhỏ</label><select class="inp" data-ef="subLevel"><option value="">— Chọn —</option>${lv.subs.map(s => opt(s, x.subLevel)).join('')}</select></div>
+            <div><label class="f">Cấp độ</label><select class="inp" data-ef="level">${LEVELS.map(l => opt(l.id, x.level, l.name)).join('')}</select></div>
+            <div><label class="f">Lớp / cấp nhỏ</label><select class="inp" data-ef="subLevel"><option value="">— Chọn —</option>${lv.subs.map(s => opt(s, x.subLevel)).join('')}</select></div>
+            ${skillSel(x)}
           </div>
           <div class="cz-hint">${CZ_HINT[f]}</div>
           <label class="f">Tiêu đề *</label><input class="inp" data-ef="title" value="${esc(x.title)}" placeholder="VD: Guided cloze – Dong Ho paintings">
