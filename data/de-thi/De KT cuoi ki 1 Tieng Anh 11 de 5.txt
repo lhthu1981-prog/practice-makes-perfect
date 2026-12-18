@@ -1,0 +1,437 @@
+# Đề kiểm tra cuối kì I – Tiếng Anh 11 – Đề 5
+Khối: 11
+Loại: CK1
+Thời gian: 45
+Xem đáp án: ngay
+Xem kiến thức: trong khi làm
+
+## SECTION 1. LISTENING (2.0 points)
+### Task 1. True / False (Questions 1 – 4)
+[HƯỚNG DẪN]
+You will hear a conversation between Tom and Hoa about a family problem. Decide whether the following statements are TRUE (A) or FALSE (B). You will hear the recording twice.
+[NGHE]
+Link: https://drive.google.com/file/d/1DVhZsKuR3vzvVqDlQVQAAFlMBefw96vb/view?usp=sharing
+Tom (nam): Hoa, you've been quiet all morning. Is something wrong?
+Hoa (nữ): I had an argument with my dad last night. He wants me to study medicine at university, but I'd really like to become a graphic designer.
+Tom: I see. Why does he want you to be a doctor?
+Hoa: Well, my grandfather was a doctor, and so is my dad. He thinks I should follow in their footsteps. He also says doctors earn more money and are more respected.
+Tom: Have you told him how you feel?
+Hoa: I tried, but he didn't really listen. He said designing is just a hobby, not a real job.
+Tom: That's a common view among older people. My mum thought the same about my brother's job in computer games. But now she's really proud of him.
+Hoa: Really? How did your brother change her mind?
+Tom: He showed her his work and explained how much money the games industry makes.
+Hoa: Did it work straight away?
+Tom: Not really. It took a few months, but she finally accepted it.
+Hoa: That's a good idea. I could show Dad the posters I made for the school festival last month. Everyone loved them.
+Tom: Exactly. And you could find some information about design courses and jobs in Viet Nam. Parents usually feel better when they see real facts.
+Hoa: You're right. I'll talk to him again this weekend, but calmly this time.
+Tom: Good luck! I'm sure he just wants the best for you.
+[CÂU HỎI]
+1. Hoa's grandfather and father are both doctors.
+A. True
+B. False
+Đáp án: A
+Giải thích: "my grandfather was a doctor, and so is my dad" → cả ông và bố đều là bác sĩ → đúng.
+
+2. Hoa made posters for the school festival last year.
+A. True
+B. False
+Đáp án: B
+Giải thích: Hoa làm áp phích cho lễ hội trường THÁNG TRƯỚC ("last month"), không phải năm ngoái → sai.
+
+3. Hoa's father considers graphic design a serious career.
+A. True
+B. False
+Đáp án: B
+Giải thích: "He said designing is just a hobby, not a real job" → bố không coi thiết kế là một nghề nghiêm túc → sai.
+
+4. Tom suggests that real information may help Hoa's father accept her choice.
+A. True
+B. False
+Đáp án: A
+Giải thích: "Parents usually feel better when they see real facts" → thông tin thật có thể giúp bố chấp nhận → đúng.
+
+### Task 2. Multiple choice (Questions 5 – 8)
+[HƯỚNG DẪN]
+You will hear a radio presenter talking about a youth festival. Choose the correct answer A, B, C or D. You will hear the recording twice.
+[NGHE]
+Link: https://drive.google.com/file/d/1bZvwKNtxKNwtwQPQ9WAVmzubKtLfGP3l/view?usp=sharing
+Presenter (nữ): Hello and welcome to Youth Voices, the radio programme for young people in Southeast Asia. Today we're talking about the ASEAN Youth Cultural Festival, which took place in Da Nang last weekend.
+Presenter: This year's festival brought together about five hundred young people from across the region. The three-day event opened with a colourful parade along the beach, where each group wore its traditional costumes. On the second day, participants joined workshops on traditional music, cooking and handicrafts. The most popular workshop was bamboo dancing, which more than two hundred people signed up for. Many participants also tried each other's traditional dishes at the evening food market.
+Presenter: But the festival was not only about fun. On the final day, young leaders held a forum on current issues such as climate change and online safety, and they discussed how young people can help their communities.
+Presenter: I spoke to Linh, a volunteer from Hue. She said the festival was an eye-opening experience. 'Before, I only knew about other ASEAN countries from books,' she told me. 'Now I have friends from Laos, Malaysia and the Philippines, and we chat online every day.'
+Presenter: The organisers hope to make the festival an annual event. Next year, it will be held in Kuala Lumpur, and applications will open in March. If you're interested, visit the festival's website for more information. That's all for today. See you next week on Youth Voices.
+[CÂU HỎI]
+5. Where did the festival take place this year?
+A. in Hue
+B. in Kuala Lumpur
+C. in Da Nang
+D. in Ha Noi
+Đáp án: C
+Giải thích: "…which took place in Da Nang last weekend". Kuala Lumpur là nơi tổ chức năm sau; Huế là quê của Linh.
+
+6. Which workshop was the most popular?
+A. traditional music
+B. cooking
+C. handicrafts
+D. bamboo dancing
+Đáp án: D
+Giải thích: "The most popular workshop was bamboo dancing, which more than two hundred people signed up for."
+
+7. What was the purpose of the forum on the final day?
+A. to choose the best group in the parade
+B. to discuss how young people can help society
+C. to teach participants traditional crafts
+D. to plan next year's festival in Malaysia
+Đáp án: B
+Giải thích: "…held a forum on current issues… and they discussed how young people can help their communities."
+
+8. What does Linh mainly say about the festival?
+A. It helped her make friends from other countries.
+B. It was too short to learn much about ASEAN.
+C. It made her want to visit Kuala Lumpur.
+D. It taught her how to stay safe online.
+Đáp án: A
+Giải thích: "Now I have friends from Laos, Malaysia and the Philippines, and we chat online every day." → kết bạn với người các nước.
+
+## SECTION 2. LANGUAGE USE (2.0 points)
+### Advertisement (Questions 9 – 12)
+[HƯỚNG DẪN]
+Read the following advertisement and choose the correct answer A, B, C or D that best fits each of the numbered blanks from 9 to 12.
+[BÀI ĐỌC]
+= **SUNPOWER HOME SOLAR PANELS**
+= //Clean energy from the sky//
+Tired of high electricity bills? SunPower solar panels turn sunlight into clean, **(9)** ________ energy for your home. Since 2018, we **(10)** ________ panels on more than 5,000 roofs across the Mekong Delta.
+Our panels are light, strong and easy to install, and they work **(11)** ________ even on cloudy days. Call us today and avoid **(12)** ________ too much for electricity ever again!
+= **Free roof check for every new customer!**
+[CÂU HỎI]
+9.
+A. fossil
+B. solid
+C. harmful
+D. renewable
+Đáp án: D
+Giải thích: renewable energy = năng lượng tái tạo (hợp với "clean"). fossil, harmful trái nghĩa với năng lượng sạch.
+
+10.
+A. install
+B. installed
+C. have installed
+D. are installing
+Đáp án: C
+Giải thích: "Since 2018" → hiện tại hoàn thành: have installed.
+
+11.
+A. rely
+B. reliably
+C. reliable
+D. reliability
+Đáp án: B
+Giải thích: Bổ nghĩa cho động từ "work" → cần trạng từ: reliably (một cách đáng tin cậy).
+
+12.
+A. pay
+B. to pay
+C. paying
+D. paid
+Đáp án: C
+Giải thích: avoid + V-ing → avoid paying.
+
+### Leaflet (Questions 13 – 16)
+[HƯỚNG DẪN]
+Read the following leaflet and choose the correct answer A, B, C or D that best fits each of the numbered blanks from 13 to 16.
+[BÀI ĐỌC]
+= **HEALTHY HABITS WEEK**
+Are you good **(13)** ________ cooking healthy meals? Show your skills in our salad contest during Healthy Habits Week!
+**(14)** ________ by local doctors, the week includes free health check-ups and fitness classes.
+You **(15)** ________ bring a water bottle to every fitness class – it's a safety rule.
+**(16)** ________ students suffer from stress during exam time, so we also offer yoga sessions.
+= **HEALTHY HABITS – HAPPY LIVES!**
+[CÂU HỎI]
+13.
+A. at
+B. in
+C. on
+D. for
+Đáp án: A
+Giải thích: be good at + V-ing = giỏi làm gì.
+
+14.
+A. Supporting
+B. Support
+C. To support
+D. Supported
+Đáp án: D
+Giải thích: Tuần lễ ĐƯỢC các bác sĩ hỗ trợ (có "by") → mệnh đề phân từ bị động: Supported by local doctors…
+
+15.
+A. mustn't
+B. must
+C. don't have to
+D. shouldn't
+Đáp án: B
+Giải thích: "it's a safety rule" → bắt buộc: must. mustn't = bị cấm; don't have to = không bắt buộc.
+
+16.
+A. Much
+B. A great deal of
+C. A large number of
+D. Little
+Đáp án: C
+Giải thích: "students" là danh từ đếm được số nhiều → A large number of. Much, A great deal of, Little đi với danh từ không đếm được.
+
+## SECTION 3. READING (2.0 points)
+### Reading passage (Questions 17 – 24)
+[HƯỚNG DẪN]
+Read the following passage and choose the correct answer A, B, C or D for each of the questions from 17 to 24.
+[BÀI ĐỌC]
+= **Farms in the Sky**
+As more people move to cities, feeding them is becoming a big challenge. Most of our food is grown on farms far away from urban centres, so it must travel long distances before it reaches our tables. One ##innovative## solution is vertical farming, which means growing crops in tall buildings in the middle of cities.
+In a vertical farm, plants are grown in layers, one above another, under special LED lights. Instead of soil, ##they## grow in water that contains all the nutrients they need. Sensors control the temperature, light and water, so crops can be harvested all year round, whatever the weather. Because the farms are close to where people live, city dwellers can also enjoy fresher vegetables.
+**[I]** However, vertical farming also has some drawbacks. **[II]** The lights and sensors use a lot of electricity, which makes the vegetables quite ##expensive##. **[III]** In addition, only certain crops, such as lettuce and herbs, grow well indoors. **[IV]**
+Despite these challenges, many experts believe vertical farms will play an important role in the cities of the future. As technology improves and renewable energy becomes cheaper, ~~these farms may soon provide a large part of the fresh food that city dwellers eat.~~
+[CÂU HỎI]
+17. According to paragraph 1, why is feeding city dwellers becoming a challenge?
+A. People in cities do not like eating vegetables.
+B. There are not enough shops in urban centres.
+C. Farmers grow too much food for the cities.
+D. Food must travel long distances to reach cities.
+Đáp án: D
+Giải thích: "Most of our food is grown on farms far away from urban centres, so it must travel long distances…"
+
+18. The word "innovative" in paragraph 1 is CLOSEST in meaning to ________
+A. new and creative
+B. old and simple
+C. cheap and easy
+D. slow and difficult
+Đáp án: A
+Giải thích: innovative = new and creative (sáng tạo, đổi mới).
+
+19. The word "they" in paragraph 2 refers to ________
+A. lights
+B. layers
+C. plants
+D. nutrients
+Đáp án: C
+Giải thích: "Instead of soil, they (= plants) grow in water that contains all the nutrients they need."
+
+20. Which of the following is NOT mentioned in paragraph 2 about vertical farms?
+A. Plants grow under LED lights.
+B. Robots pick the vegetables.
+C. Crops grow in water, not soil.
+D. Crops are harvested all year.
+Đáp án: B
+Giải thích: Đoạn 2 nêu: đèn LED, trồng trong nước, thu hoạch quanh năm; không nhắc đến robot hái rau.
+
+21. The word "expensive" in paragraph 3 is OPPOSITE in meaning to ________
+A. cheap
+B. fresh
+C. healthy
+D. popular
+Đáp án: A
+Giải thích: expensive (đắt) >< cheap (rẻ).
+
+22. Where in paragraph 3 does the following sentence best fit?
+"Wheat and rice, for example, need too much space to be grown this way."
+A. [I]
+B. [II]
+C. [III]
+D. [IV]
+Đáp án: D
+Giải thích: Câu chèn đưa ví dụ (lúa mì, lúa gạo) cho câu "only certain crops… grow well indoors" → đặt ngay sau câu đó, vị trí [IV].
+
+23. Which of the following best paraphrases the underlined sentence in paragraph 4?
+A. City dwellers will soon stop eating food from normal farms.
+B. Vertical farms already produce most of the food in cities.
+C. Vertical farms might supply much of the fresh food eaten in cities.
+D. Fresh food in cities will soon become too expensive to buy.
+Đáp án: C
+Giải thích: may soon provide a large part of the fresh food = có thể sớm cung cấp phần lớn thực phẩm tươi cho cư dân thành phố.
+
+24. Which of the following can be inferred from the passage?
+A. Cheaper energy could make vertical farming more successful.
+B. Vertical farms can grow every kind of crop.
+C. Traditional farms will disappear in a few years.
+D. City dwellers prefer vegetables grown in soil.
+Đáp án: A
+Giải thích: Điện là nhược điểm lớn; bài nói "As… renewable energy becomes cheaper, these farms may soon provide…" → năng lượng rẻ hơn giúp trang trại thẳng đứng thành công hơn.
+
+## SECTION 4. WRITING (1.0 point)
+### Arrangement (Questions 25 – 28)
+[HƯỚNG DẪN]
+Choose the correct arrangement of the sentences to make a meaningful exchange or text in each of the following questions from 25 to 28.
+[CÂU HỎI]
+25. a. Thanks! I spent the whole weekend making it.
+b. Wow, your poster about Thailand is amazing!
+c. Well, it was worth it. You did a great job.
+A. a – c – b
+B. b – a – c
+C. c – b – a
+D. b – c – a
+Đáp án: B
+Giải thích: Khen (b) → cảm ơn, kể công sức (a) → đáp lại (c).
+
+26. a. Minh: Really? I had no idea. What should I do?
+b. Lan: Watch out, Minh! Don't leave the tap running while you brush your teeth.
+c. Lan: Just turn it off and use a cup of water instead.
+d. Minh: Oh, sorry. Is it really a big deal?
+e. Lan: Yes. You can waste several litres of water every minute!
+A. b – a – e – d – c
+B. d – b – e – a – c
+C. b – e – d – c – a
+D. b – d – e – a – c
+Đáp án: D
+Giải thích: Nhắc nhở (b) → xin lỗi, hỏi "Is it a big deal?" (d) → giải thích (e) → hỏi nên làm gì (a) → lời khuyên (c).
+
+27. Hi Mai,
+a. I'd be happy to come on Sunday morning.
+b. See you at the park gate at seven!
+c. Should I bring anything for the picnic after the ride?
+d. Thanks for inviting me to join your cycling club.
+e. I can make some sandwiches if you like.
+Lan
+A. d – c – a – e – b
+B. a – d – c – b – e
+C. d – a – c – e – b
+D. d – a – e – c – b
+Đáp án: C
+Giải thích: Cảm ơn lời mời (d) → nhận lời (a) → hỏi có cần mang gì (c) → đề nghị làm bánh (e) → hẹn gặp (b).
+
+28. a. Second, they can share stories that help teenagers understand the past.
+b. Grandparents play an important role in many Vietnamese families.
+c. As a result, children who live with their grandparents often feel loved and secure.
+d. First, they often look after their grandchildren while parents are at work.
+e. In return, young people should show them respect and spend time with them.
+A. b – a – d – c – e
+B. d – b – a – e – c
+C. b – c – d – a – e
+D. b – d – a – c – e
+Đáp án: D
+Giải thích: Câu chủ đề (b) → First (d) → Second (a) → As a result (c) → In return (e).
+
+[KIẾN THỨC]
+# Ngữ pháp
+### Hiện tại hoàn thành với since (Câu 10)
+- **S + have/has + V3 + since + mốc thời gian**: since 2018.
+- Ví dụ trong đề: **Since 2018**, we **have installed** panels on more than 5,000 roofs.
+- Trong bài nghe: Hoa, you**'ve been** quiet all morning.
+
+### Mệnh đề phân từ bị động: V3 (Câu 14)
+- **V3/-ed + (by …), S + V**: nghĩa BỊ ĐỘNG.
+- Ví dụ trong đề: **Supported** by local doctors, the week includes free health check-ups.
+- ⚠️ Có //by + người thực hiện// → dùng V3.
+
+### Động từ khuyết thiếu: must / mustn't / don't have to (Câu 15)
+- **must**: bắt buộc (quy định) · **mustn't**: cấm · **don't have to**: không bắt buộc.
+- Ví dụ trong đề: You **must** bring a water bottle to every fitness class – it's a safety rule.
+
+### Danh động từ (V-ing) (Câu 12, 13)
+- **avoid / enjoy / practise / finish + V-ing**: avoid **paying** too much.
+- V-ing sau **giới từ**: good at **cooking**.
+
+### Tính từ + giới từ (Câu 13)
+- good **at**: giỏi · tired **of** · interested **in** · keen **on** · proud **of** (Tom's mum is proud **of** him).
+
+### Lượng từ: a large number of / a great deal of / much / little (Câu 16)
+- **a large number of / many** + danh từ ĐẾM ĐƯỢC số nhiều: **A large number of** students.
+- **a great deal of / much / little** + danh từ KHÔNG đếm được.
+
+### Từ loại: trạng từ bổ nghĩa cho động từ (Câu 11)
+- Động từ + **trạng từ**: work **reliably**.
+- Họ từ: rely (v) – reliable (adj) – **reliably** (adv) – reliability (n).
+
+### Đại từ thay thế: they (Câu 19)
+- Ví dụ trong đề: **plants** are grown in layers… Instead of soil, **they** grow in water → they = plants.
+
+### so + trợ động từ + S (Câu 1)
+- Diễn tả "cũng vậy": my grandfather was a doctor, and **so is** my dad.
+
+### Mệnh đề quan hệ which (Câu 17 – 24)
+- …, **which** + V: thay cho danh từ hoặc cả mệnh đề trước.
+- The lights and sensors use a lot of electricity, **which** makes the vegetables quite expensive.
+
+# Từ vựng theo chủ đề
+### Unit 1 – A long and healthy life (Câu 13 – 16)
+- healthy meal: bữa ăn lành mạnh · health check-up: khám sức khỏe · fitness class: lớp thể dục
+- suffer from stress: bị căng thẳng · yoga session: buổi tập yoga
+
+### Unit 2 – The generation gap (Câu 1 – 4, 28)
+- have an argument with: cãi nhau với · follow in sb's footsteps: nối nghiệp · respected: được kính trọng
+- change sb's mind: thay đổi suy nghĩ của ai · secure: an toàn, yên tâm · show respect: thể hiện sự tôn trọng
+
+### Unit 3 – Cities of the future (Câu 17 – 24)
+- vertical farming: canh tác thẳng đứng · crop: cây trồng · layer: tầng, lớp · nutrient: chất dinh dưỡng
+- harvest: thu hoạch · all year round: quanh năm · drawback: nhược điểm · lettuce: rau xà lách
+
+### Unit 4 – ASEAN and Viet Nam (Câu 5 – 8, 25)
+- parade: cuộc diễu hành · traditional costume: trang phục truyền thống · handicrafts: đồ thủ công
+- bamboo dancing: múa sạp · forum: diễn đàn · eye-opening: mở mang tầm mắt · annual event: sự kiện thường niên
+
+### Unit 5 – Global warming (Câu 9 – 12, 26)
+- solar panel: tấm pin mặt trời · renewable energy: năng lượng tái tạo · fossil fuel: nhiên liệu hóa thạch
+- electricity bill: hóa đơn tiền điện · leave the tap running: để vòi nước chảy · waste water: lãng phí nước
+
+# Collocations
+### Collocations trong đề (Câu 9 – 24)
+- **high electricity bills** · **turn sunlight into energy** · **easy to install**: dễ lắp đặt
+- **play an important role in**: đóng vai trò quan trọng · **travel long distances** · **feed city dwellers**
+
+### Collocations trong phần nghe và viết (Câu 1 – 8, 25 – 28)
+- **earn money**: kiếm tiền · **sign up for**: đăng kí · **climate change**: biến đổi khí hậu
+- **online safety**: an toàn trên mạng · **do a great job**: làm rất tốt · **spend time with**
+
+# Phrasal verbs
+### sign up for / turn off (Câu 6, 26)
+- **sign up for**: đăng kí · **turn off**: tắt (turn the tap off)
+
+### look after / watch out (Câu 26, 28)
+- **look after**: chăm sóc · **watch out**: coi chừng
+
+# Idioms – Cách diễn đạt
+### follow in sb's footsteps (Câu 1)
+- Nối nghiệp ai: He thinks I should **follow in their footsteps**.
+
+### a big deal / worth it (Câu 25, 26)
+- **a big deal**: chuyện quan trọng · **It was worth it**: đáng công sức
+
+# Từ đồng nghĩa – trái nghĩa
+### innovative = new and creative (Câu 18)
+- innovative ≈ new, creative, original: sáng tạo, đổi mới.
+- Trái nghĩa: traditional, old-fashioned.
+
+### expensive ≠ cheap (Câu 21)
+- expensive ≈ costly: đắt.
+- Trái nghĩa: **cheap**, inexpensive, affordable.
+
+### Các cặp từ khác (Câu 3, 23)
+- just a hobby, not a real job ≠ a serious career (Câu 3)
+- a large part of = much of (Câu 23)
+
+# Kĩ năng làm bài
+### Nghe True / False (Câu 1 – 4)
+- Cẩn thận mốc thời gian: last month ≠ last year.
+- "so is my dad" = bố cũng là bác sĩ.
+
+### Nghe độc thoại: nơi chốn – chi tiết – mục đích (Câu 5 – 8)
+- Bài nhắc nhiều địa danh (Da Nang, Hue, Kuala Lumpur): nghe kĩ địa danh gắn với "this year".
+- Câu hỏi "most popular": nghe từ khóa "The most popular…".
+
+### Đọc hiểu: chèn câu, suy luận (Câu 17 – 24)
+- Chèn câu: "for example" → câu chèn là ví dụ cho câu ngay trước nó.
+- Suy luận: nối nhược điểm (tốn điện) với điều kiện tương lai (năng lượng tái tạo rẻ hơn).
+
+### Sắp xếp hội thoại, thư và đoạn văn (Câu 25 – 28)
+- Khen ngợi: Wow, … is amazing! → Thanks! … → It was worth it.
+- Nhắc nhở: Watch out! Don't… → Sorry. Is it a big deal? → Yes… → What should I do? → Just…
+- Thư nhận lời: Thanks for inviting me… → I'd be happy to come… → Should I bring…? → I can… → See you…
+- Đoạn văn: câu chủ đề → First → Second → As a result → In return.
+
+# Everyday English
+### Khen ngợi và đáp lời (Câu 25)
+- Wow, your … is amazing! → Thanks! / It was worth it. You did a great job.
+
+### Cảnh báo và khuyên nhủ (Câu 26)
+- Watch out! Don't… → Is it really a big deal? → Just…
+
+### Hỏi han và động viên (Câu 1 – 4)
+- Is something wrong? → I had an argument with… / Good luck! I'm sure he just wants the best for you.

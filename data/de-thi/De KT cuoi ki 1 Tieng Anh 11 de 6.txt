@@ -1,0 +1,426 @@
+# Đề kiểm tra cuối kì I – Tiếng Anh 11 – Đề 6
+Khối: 11
+Loại: CK1
+Thời gian: 45
+Xem đáp án: ngay
+Xem kiến thức: trong khi làm
+
+## SECTION 1. LISTENING (2.0 points)
+### Task 1. True / False (Questions 1 – 4)
+[HƯỚNG DẪN]
+You will hear an interview with Mr Brown, who lives in a smart city. Decide whether the following statements are TRUE (A) or FALSE (B). You will hear the recording twice.
+[NGHE]
+Link: https://drive.google.com/file/d/1P1JXRSpesDatxGhctpUl27Jgfko5a9C6/view?usp=sharing
+Linh (nữ): Mr Brown, you moved to New Harbour two years ago. Why did you decide to live there?
+Mr Brown (nam): Mainly because of my job at a technology company. But I was also attracted by the idea of a cleaner, greener city.
+Linh: What do you like most about it?
+Mr Brown: The transport, definitely. There are no traffic jams because driverless buses arrive every five minutes. I sold my car soon after moving there.
+Linh: How long does it take you to get to work?
+Mr Brown: Only fifteen minutes by bus. In my old city, it took me nearly an hour.
+Linh: What about your home?
+Mr Brown: My flat is on the twentieth floor of a green skyscraper with a roof garden. Smart sensors turn off the lights and air conditioner when nobody is in the room, so my electricity bill is much lower than before.
+Linh: It sounds perfect. Are there any disadvantages?
+Mr Brown: Well, some people don't like the cameras everywhere. They feel they have no privacy. Personally, I don't mind, because the city is very safe. But I do miss my old neighbourhood. People here are always busy and rarely talk to their neighbours.
+Linh: Would you recommend living in a smart city?
+Mr Brown: Yes, especially for young people who are good with technology. But older people may need some help at first. My mother visited last month and couldn't even open the front door without me!
+Linh: Thank you very much, Mr Brown.
+[CÂU HỎI]
+1. Mr Brown moved to New Harbour three years ago.
+A. True
+B. False
+Đáp án: B
+Giải thích: Linh nói "you moved to New Harbour two years ago" → hai năm, không phải ba năm → sai.
+
+2. Mr Brown's flat is on the twentieth floor of a building.
+A. True
+B. False
+Đáp án: A
+Giải thích: "My flat is on the twentieth floor of a green skyscraper" → đúng.
+
+3. Mr Brown is worried about the cameras in the city.
+A. True
+B. False
+Đáp án: B
+Giải thích: "some people don't like the cameras… Personally, I don't mind, because the city is very safe" → ông Brown không lo lắng về camera → sai.
+
+4. Mr Brown suggests older people may find smart technology difficult to use.
+A. True
+B. False
+Đáp án: A
+Giải thích: "older people may need some help at first. My mother… couldn't even open the front door without me!" → người lớn tuổi có thể thấy khó dùng → đúng.
+
+### Task 2. Multiple choice (Questions 5 – 8)
+[HƯỚNG DẪN]
+You will hear a doctor talking to students about bacteria and viruses. Choose the correct answer A, B, C or D. You will hear the recording twice.
+[NGHE]
+Link: https://drive.google.com/file/d/1TTp4esdjDqk9PMk6EyTQgHD8kiaX-Ogv/view?usp=sharing
+Dr Mai (nữ): Good afternoon, students. I'm Dr Mai from the district health centre. Today I'd like to talk about two tiny enemies of our health: bacteria and viruses.
+Dr Mai: Although both can make us ill, they are very different. Bacteria are living things, and they can be found almost everywhere. In fact, most bacteria are harmless, and some are helpful. For example, the bacteria in our stomachs help us digest food. However, some bacteria cause diseases such as food poisoning.
+Dr Mai: Viruses, on the other hand, are much smaller and are not living things. Bacteria can be seen under an ordinary microscope, but viruses cannot. They can only grow inside the cells of a living body, and they cause illnesses like the common cold and the flu.
+Dr Mai: This difference matters because the treatment is different. Antibiotics can kill bacteria, but they do not work against viruses. Unfortunately, many people take antibiotics every time they catch a cold. This is useless, and it can also make bacteria stronger.
+Dr Mai: So how can you protect yourself? First, wash your hands with soap regularly, especially before eating. Second, get vaccinated, because vaccines help your body fight viruses. Vaccines have saved millions of lives around the world. Finally, eat a balanced diet and get enough sleep to keep your body strong.
+Dr Mai: Remember, if you have a high fever for more than three days, you should see a doctor. If you have any questions, I'll be happy to answer them now.
+[CÂU HỎI]
+5. Where does Dr Mai work?
+A. at a local hospital
+B. at a university
+C. at a school clinic
+D. at a district health centre
+Đáp án: D
+Giải thích: "I'm Dr Mai from the district health centre."
+
+6. What do the bacteria in our stomachs help us do?
+A. fight viruses
+B. sleep better
+C. digest food
+D. grow taller
+Đáp án: C
+Giải thích: "the bacteria in our stomachs help us digest food" (tiêu hóa thức ăn).
+
+7. Why does Dr Mai say taking antibiotics for a cold is a bad idea?
+A. because they do not work on viruses
+B. because they cost too much money
+C. because they make people sleepy
+D. because they damage the stomach
+Đáp án: A
+Giải thích: "Antibiotics can kill bacteria, but they do not work against viruses" → cảm lạnh do virus nên uống kháng sinh vô ích.
+
+8. What is the main purpose of the talk?
+A. to explain how to treat food poisoning
+B. to compare bacteria and viruses and give health advice
+C. to encourage students to study medicine
+D. to describe how vaccines are made
+Đáp án: B
+Giải thích: Bài so sánh vi khuẩn và virus, rồi đưa lời khuyên giữ sức khỏe (rửa tay, tiêm vắc-xin, ăn uống cân bằng).
+
+## SECTION 2. LANGUAGE USE (2.0 points)
+### Advertisement (Questions 9 – 12)
+[HƯỚNG DẪN]
+Read the following advertisement and choose the correct answer A, B, C or D that best fits each of the numbered blanks from 9 to 12.
+[BÀI ĐỌC]
+= **TASTE OF ASEAN FOOD FESTIVAL**
+= //One region – a hundred flavours//
+Love trying new food? Come to the Taste of ASEAN Food Festival and discover the **(9)** ________ of our neighbours through more than 100 traditional dishes! Last year, the festival **(10)** ________ over 20,000 visitors.
+Watch famous chefs cook live and join our **(11)** ________ cooking classes for beginners. **(12)** ________ to the festival is easy – just take the free bus from the city centre!
+= **This Saturday and Sunday at Riverside Park!**
+[CÂU HỎI]
+9.
+A. currencies
+B. companies
+C. cultures
+D. capitals
+Đáp án: C
+Giải thích: discover the cultures of our neighbours = khám phá văn hóa của các nước láng giềng (qua món ăn truyền thống).
+
+10.
+A. attracts
+B. has attracted
+C. is attracting
+D. attracted
+Đáp án: D
+Giải thích: Có mốc "Last year" → quá khứ đơn: attracted.
+
+11.
+A. interactive
+B. interact
+C. interaction
+D. interactively
+Đáp án: A
+Giải thích: Trước danh từ ghép "cooking classes" cần tính từ: interactive (có tương tác).
+
+12.
+A. Get
+B. Got
+C. Gets
+D. Getting
+Đáp án: D
+Giải thích: Chủ ngữ của câu là một hoạt động → danh động từ V-ing: Getting to the festival is easy.
+
+### Leaflet (Questions 13 – 16)
+[HƯỚNG DẪN]
+Read the following leaflet and choose the correct answer A, B, C or D that best fits each of the numbered blanks from 13 to 16.
+[BÀI ĐỌC]
+= **EARTH HOUR – SWITCH OFF, SAVE ENERGY!**
+Are you aware **(13)** ________ the dangers of climate change? Join millions of people around the world for Earth Hour on the last Saturday of March!
+**(14)** ________ in 2007, Earth Hour encourages people to switch off their lights for one hour.
+Spend the hour **(15)** ________ stories by candlelight with your family.
+Every year, **(16)** ________ cities around the world join the event.
+= **ONE HOUR – ONE PLANET – ONE FUTURE!**
+[CÂU HỎI]
+13.
+A. with
+B. of
+C. about
+D. in
+Đáp án: B
+Giải thích: be aware of sth = nhận thức được điều gì.
+
+14.
+A. Launching
+B. Launch
+C. Launched
+D. To launch
+Đáp án: C
+Giải thích: Earth Hour ĐƯỢC phát động năm 2007 → mệnh đề phân từ bị động: Launched in 2007, Earth Hour…
+
+15.
+A. telling
+B. tell
+C. to tell
+D. told
+Đáp án: A
+Giải thích: spend + thời gian + V-ing → spend the hour telling stories.
+
+16.
+A. much
+B. a little
+C. a great deal of
+D. thousands of
+Đáp án: D
+Giải thích: "cities" là danh từ đếm được số nhiều → thousands of. much, a little, a great deal of đi với danh từ không đếm được.
+
+## SECTION 3. READING (2.0 points)
+### Reading passage (Questions 17 – 24)
+[HƯỚNG DẪN]
+Read the following passage and choose the correct answer A, B, C or D for each of the questions from 17 to 24.
+[BÀI ĐỌC]
+= **Teaching Grandparents to Go Online**
+In many Vietnamese families, it is now common to see teenagers helping their grandparents use smartphones. As more services move online, from paying bills to booking doctor's appointments, older people who cannot use digital devices may feel ##isolated## and left behind.
+Young people are natural teachers in this situation. As digital natives, ##they## have grown up with technology and can explain how apps work quickly and simply. Many schools have started 'tech buddy' programmes, in which students spend an hour a week teaching older members of the community. Volunteers usually begin with basic skills, such as making video calls and sending messages, before moving on to online shopping and banking.
+**[I]** The benefits go both ways. **[II]** Older learners become more ##independent## and can stay in touch with relatives who live far away. **[III]** Teenagers, meanwhile, become more patient and better at explaining things. **[IV]**
+Of course, teaching grandparents is not always easy. Some older people forget what they have learnt and need to practise the same skill many times. However, most tech buddies say the experience is worth the effort. As one student said, ~~'Every time my grandmother sends me a message on her own, I feel really proud.'~~
+[CÂU HỎI]
+17. According to paragraph 1, why may some older people feel left behind?
+A. Their grandchildren rarely visit them.
+B. Smartphones are too expensive for them.
+C. More and more services are moving online.
+D. Doctors no longer see patients in person.
+Đáp án: C
+Giải thích: "As more services move online… older people who cannot use digital devices may feel isolated and left behind."
+
+18. The word "isolated" in paragraph 1 is CLOSEST in meaning to ________
+A. busy
+B. lonely
+C. healthy
+D. famous
+Đáp án: B
+Giải thích: isolated = lonely (cô lập, cô đơn).
+
+19. The word "they" in paragraph 2 refers to ________
+A. apps
+B. schools
+C. older people
+D. young people
+Đáp án: D
+Giải thích: "Young people are natural teachers… As digital natives, they (= young people) have grown up with technology…"
+
+20. Which of the following skills is NOT mentioned in paragraph 2?
+A. taking photos
+B. making video calls
+C. sending messages
+D. online banking
+Đáp án: A
+Giải thích: Đoạn 2 nhắc: gọi video, nhắn tin, mua sắm và ngân hàng trực tuyến; không nhắc chụp ảnh.
+
+21. The word "independent" in paragraph 3 is OPPOSITE in meaning to ________
+A. confident
+B. dependent
+C. careful
+D. patient
+Đáp án: B
+Giải thích: independent (tự lập) >< dependent (phụ thuộc).
+
+22. Where in paragraph 3 does the following sentence best fit?
+"Some of them even join online groups for retired people."
+A. [I]
+B. [II]
+C. [III]
+D. [IV]
+Đáp án: C
+Giải thích: "Some of them" = older learners; câu chèn bổ sung lợi ích cho người lớn tuổi → đặt sau câu về người lớn tuổi, vị trí [III].
+
+23. Which of the following best paraphrases the underlined sentence in paragraph 4?
+A. The student is proud of teaching many grandparents at once.
+B. The grandmother is proud of her grandchild's school results.
+C. The student sends messages to her grandmother every day.
+D. The student is proud when her grandmother texts her without help.
+Đáp án: D
+Giải thích: Every time my grandmother sends me a message on her own, I feel really proud = tự hào khi bà tự nhắn tin không cần giúp.
+
+24. Which of the following can be inferred from the passage?
+A. Older people are unable to learn new technology.
+B. Teenagers find teaching their grandparents boring.
+C. Tech buddy programmes can bring generations closer together.
+D. Online banking is the first skill that volunteers teach.
+Đáp án: C
+Giải thích: Lợi ích "go both ways", ông bà giữ liên lạc với người thân, học sinh tự hào → chương trình giúp các thế hệ gần nhau hơn.
+
+## SECTION 4. WRITING (1.0 point)
+### Arrangement (Questions 25 – 28)
+[HƯỚNG DẪN]
+Choose the correct arrangement of the sentences to make a meaningful exchange or text in each of the following questions from 25 to 28.
+[CÂU HỎI]
+25. a. I'm not so sure. Flying cars would be very dangerous in busy cities.
+b. I think we'll all have flying cars by 2050.
+c. Maybe, but scientists are already testing them, so who knows?
+A. a – b – c
+B. b – a – c
+C. b – c – a
+D. c – a – b
+Đáp án: B
+Giải thích: Dự đoán (b) → nghi ngờ, nêu lí do (a) → đáp lại "Maybe, but…" (c).
+
+26. a. Customer: Thank you. Where can I find the low-fat yoghurt?
+b. Assistant: Can I help you, madam?
+c. Assistant: It's in the fridge next to the milk.
+d. Customer: Yes, please. I'm looking for some healthy food for my family.
+e. Assistant: Our fresh fruit and vegetables are over there, in aisle three.
+A. b – d – e – a – c
+B. b – a – e – d – c
+C. d – b – a – e – c
+D. b – d – c – a – e
+Đáp án: A
+Giải thích: Nhân viên hỏi (b) → khách trả lời (d) → chỉ chỗ rau quả (e) → cảm ơn, hỏi sữa chua (a) → chỉ chỗ (c).
+
+27. Dear Ms Lan,
+a. We would like to organise an ASEAN Culture Day at our school next month.
+b. During the event, students will present the food, music and costumes of ASEAN countries.
+c. I am writing on behalf of the Class 11A Youth Union.
+d. We believe it will help students understand our neighbours better.
+e. We look forward to hearing from you.
+Yours sincerely, Hoang
+A. a – c – b – e – d
+B. c – b – a – d – e
+C. c – a – b – d – e
+D. c – a – d – e – b
+Đáp án: C
+Giải thích: Giới thiệu người viết (c) → mục đích: tổ chức Ngày Văn hóa ASEAN (a) → nội dung "During the event" (b) → lợi ích (d) → kết thư (e).
+
+28. a. Finally, parks give city dwellers places to exercise and relax.
+b. First, trees clean the air by absorbing carbon dioxide.
+c. Green spaces bring many benefits to people living in cities.
+d. In short, every city should protect and create more green spaces.
+e. Second, roof gardens and parks provide homes for birds and insects.
+A. c – e – b – a – d
+B. b – c – e – d – a
+C. c – b – a – e – d
+D. c – b – e – a – d
+Đáp án: D
+Giải thích: Câu chủ đề (c) → First (b) → Second (e) → Finally (a) → In short (d).
+
+[KIẾN THỨC]
+# Ngữ pháp
+### Quá khứ đơn với mốc thời gian quá khứ (Câu 1, 10)
+- **S + V2/-ed + last year / … ago / in 2007**.
+- Ví dụ trong đề: **Last year**, the festival **attracted** over 20,000 visitors.
+- Trong bài nghe: you **moved** to New Harbour **two years ago**.
+- ⚠️ Có mốc quá khứ xác định → không dùng hiện tại hoàn thành (has attracted).
+
+### Mệnh đề phân từ bị động: V3 (Câu 14)
+- **V3/-ed + …, S + V**: nghĩa BỊ ĐỘNG.
+- Ví dụ trong đề: **Launched** in 2007, Earth Hour encourages people to switch off their lights.
+
+### Danh động từ (V-ing) (Câu 12, 15)
+- V-ing làm **chủ ngữ**: **Getting** to the festival is easy.
+- **spend + thời gian + V-ing**: Spend the hour **telling** stories by candlelight.
+
+### Tính từ + giới từ (Câu 13)
+- aware **of**: nhận thức được · good **with** (technology) · attracted **by** · interested **in**.
+- Ví dụ trong đề: Are you aware **of** the dangers of climate change?
+
+### Lượng từ: thousands of / much / a little / a great deal of (Câu 16)
+- **thousands of / many / a large number of** + danh từ ĐẾM ĐƯỢC số nhiều: **thousands of** cities.
+- **much / a little / a great deal of** + danh từ KHÔNG đếm được.
+
+### Từ loại: tính từ trước danh từ (Câu 11)
+- **interactive** cooking classes: lớp nấu ăn có tương tác.
+- Họ từ: interact (v) – interaction (n) – **interactive** (adj) – interactively (adv).
+
+### Đại từ thay thế: they (Câu 19)
+- Ví dụ trong đề: **Young people** are natural teachers… **they** have grown up with technology → they = young people.
+
+### Liên từ đối lập: although / however / on the other hand (Câu 5 – 8)
+- **Although** both can make us ill, they are very different.
+- Viruses, **on the other hand**, are much smaller · Antibiotics can kill bacteria, **but** they do not work against viruses.
+
+### Câu điều kiện loại 1 và should (Câu 8)
+- **If** you have a high fever for more than three days, you **should** see a doctor.
+
+# Từ vựng theo chủ đề
+### Unit 1 – A long and healthy life (Câu 5 – 8)
+- bacteria: vi khuẩn · virus: vi-rút · digest food: tiêu hóa thức ăn · food poisoning: ngộ độc thực phẩm
+- microscope: kính hiển vi · antibiotics: thuốc kháng sinh · get vaccinated: tiêm vắc-xin · balanced diet: chế độ ăn cân bằng
+
+### Unit 2 – The generation gap (Câu 17 – 24)
+- digital native: người lớn lên cùng công nghệ · isolated: bị cô lập · left behind: bị bỏ lại phía sau
+- tech buddy: bạn đồng hành công nghệ · independent: tự lập · patient: kiên nhẫn · stay in touch: giữ liên lạc
+
+### Unit 3 – Cities of the future (Câu 1 – 4, 25, 28)
+- smart city: thành phố thông minh · driverless bus: xe buýt tự lái · skyscraper: nhà chọc trời · roof garden: vườn trên mái
+- privacy: quyền riêng tư · green space: không gian xanh · flying car: ô tô bay
+
+### Unit 4 – ASEAN and Viet Nam (Câu 9 – 12, 27)
+- traditional dish: món ăn truyền thống · flavour: hương vị · cook live: nấu trực tiếp
+- ASEAN Culture Day: Ngày Văn hóa ASEAN · Youth Union: Đoàn Thanh niên · on behalf of: thay mặt
+
+### Unit 5 – Global warming (Câu 13 – 16, 28)
+- climate change: biến đổi khí hậu · Earth Hour: Giờ Trái Đất · switch off: tắt · candlelight: ánh nến
+- absorb carbon dioxide: hấp thụ khí CO2 · save energy: tiết kiệm năng lượng
+
+# Collocations
+### Collocations trong đề (Câu 9 – 24)
+- **attract visitors**: thu hút khách · **take the free bus** · **join an event**: tham gia sự kiện
+- **pay bills**: trả hóa đơn · **book a doctor's appointment**: đặt lịch khám · **make video calls**: gọi video
+- **worth the effort**: đáng công sức
+
+### Collocations trong phần nghe và viết (Câu 1 – 8, 25 – 28)
+- **catch a cold**: bị cảm · **have a high fever**: sốt cao · **save millions of lives**: cứu hàng triệu người
+- **wash your hands with soap**: rửa tay bằng xà phòng · **electricity bill**: hóa đơn tiền điện
+
+# Phrasal verbs
+### switch off / turn off (Câu 2, 14)
+- **switch off / turn off**: tắt (đèn, thiết bị)
+
+### move on to / stay in touch with / leave behind (Câu 17, 20, 22)
+- **move on to**: chuyển sang (bước tiếp theo) · **stay in touch with**: giữ liên lạc · **leave sb behind**: bỏ lại phía sau
+
+# Từ đồng nghĩa – trái nghĩa
+### isolated = lonely (Câu 18)
+- isolated ≈ lonely, cut off: cô lập, cô đơn.
+- Trái nghĩa: connected, sociable.
+
+### independent ≠ dependent (Câu 21)
+- independent ≈ self-reliant: tự lập.
+- Trái nghĩa: **dependent** (phụ thuộc). ⚠️ Chú ý tiền tố in- tạo từ trái nghĩa.
+
+### Các cặp từ khác (Câu 3, 23)
+- I don't mind ≠ worried about (Câu 3) · on her own = without help (Câu 23)
+
+# Kĩ năng làm bài
+### Nghe True / False (Câu 1 – 4)
+- Cẩn thận số: two years ≠ three years · twentieth floor.
+- Phân biệt ý kiến của "some people" và ý kiến riêng "Personally, I…".
+
+### Nghe độc thoại: chi tiết – lí do – mục đích (Câu 5 – 8)
+- Câu hỏi "Why…?": nghe từ nối **but / because** (Antibiotics can kill bacteria, but they do not work against viruses).
+- Mục đích bài nói: bao quát cả phần so sánh lẫn phần lời khuyên.
+
+### Đọc hiểu: chèn câu, suy luận (Câu 17 – 24)
+- Chèn câu: "Some of them" phải đứng sau câu nhắc đến người lớn tuổi (older learners).
+- Suy luận: "The benefits go both ways" → cả hai thế hệ đều được lợi.
+
+### Sắp xếp hội thoại, thư và đoạn văn (Câu 25 – 28)
+- Dự đoán: I think … by 2050. → I'm not so sure… → Maybe, but… who knows?
+- Mua hàng: Can I help you? → Yes, please. I'm looking for… → … are over there. → Thank you. Where can I find…? → It's…
+- Thư trang trọng: I am writing on behalf of… → We would like to… → During the event… → We believe… → We look forward to…
+- Đoạn văn: câu chủ đề → First → Second → Finally → In short.
+
+# Everyday English
+### Dự đoán và bày tỏ nghi ngờ (Câu 25)
+- I think we'll … by 2050. → I'm not so sure. / Maybe, but… who knows?
+
+### Hỏi và chỉ đường trong cửa hàng (Câu 26)
+- Can I help you? → I'm looking for… / Where can I find…? → It's in… next to… / … are over there, in aisle three.
+
+### Phỏng vấn (Câu 1 – 4)
+- Why did you decide to…? / What do you like most about…? / Would you recommend…? → Thank you very much.

@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 19;
+const SERVER_VERSION = 20;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -1430,7 +1430,7 @@ function examSave_(p, token) {
       const o = { type: type, q: clean_(q.q, 3000), answer: clean_(q.answer, 300), explanation: clean_(q.explanation, 1500) };
       if (type === 'mcq') {
         o.options = {};
-        ['A', 'B', 'C', 'D', 'E'].forEach(function (k) { if (q.options && String(q.options[k] || '').trim()) o.options[k] = clean_(q.options[k], 600); });
+        ['A', 'B', 'C', 'D', 'E', 'F'].forEach(function (k) { if (q.options && String(q.options[k] || '').trim()) o.options[k] = clean_(q.options[k], 600); });
         o.answer = o.answer.toUpperCase();
         if (Object.keys(o.options).length < 2) throw new Error(label + ': câu ' + count + ' cần ít nhất 2 lựa chọn.');
         if (!o.options[o.answer]) throw new Error(label + ': câu ' + count + ' chưa có đáp án đúng.');

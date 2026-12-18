@@ -1,0 +1,425 @@
+# Đề kiểm tra cuối kì I – Tiếng Anh 11 – Đề 8
+Khối: 11
+Loại: CK1
+Thời gian: 45
+Xem đáp án: ngay
+Xem kiến thức: trong khi làm
+
+## SECTION 1. LISTENING (2.0 points)
+### Part 1. True / False (Questions 1 – 4)
+[HƯỚNG DẪN]
+You will hear a conversation between Nam and Lan about a healthy challenge. Decide whether the following statements are TRUE (A) or FALSE (B). You will hear the recording twice.
+[NGHE]
+Link: https://drive.google.com/file/d/1pyoNqzBqe1WKf5g83tvZ9a_659WjZyiF/view?usp=sharing
+Nam (nam): Hi Lan. Our class teacher wants every group to try a healthy challenge for thirty days. Have you got any ideas?
+Lan (nữ): Yes! My brother did one last year. He walked ten thousand steps every day and lost three kilos in a month.
+Nam: That sounds good, but walking takes a lot of time. We have so much homework this term.
+Lan: Then we could start with something easier. What about cutting down on sugary drinks?
+Nam: Hmm. I drink at least two cans of soft drinks a day, sometimes more when I play football. It would be really hard for me, but I know I need to do it.
+Lan: Great. We could also go to bed before eleven every night. I usually stay up late watching videos on my phone.
+Nam: OK, that's two goals. But how will we check our progress?
+Lan: Let's make a chart. Every evening we write down what we did, and then we send a photo of it to the class group chat.
+Nam: Good idea. When the others see our chart every day, they'll cheer us on, and we won't want to give up. Should we tell Mr Hai about our plan?
+Lan: Yes, let's meet him on Monday morning before class. I'm sure he'll be pleased.
+[CÂU HỎI]
+1. Lan's brother lost three kilos by walking every day.
+A. True
+B. False
+Đáp án: A
+Giải thích: Lan: "He walked ten thousand steps every day and lost three kilos in a month" → đúng.
+
+2. Nam drinks at least three cans of soft drinks a day.
+A. True
+B. False
+Đáp án: B
+Giải thích: Nam: "I drink at least two cans of soft drinks a day" → ít nhất hai lon, không phải ba → sai.
+
+3. Nam thinks giving up sugary drinks will be easy for him.
+A. True
+B. False
+Đáp án: B
+Giải thích: "It would be really hard for me, but I know I need to do it" → Nam nghĩ bỏ nước ngọt sẽ rất khó → sai.
+
+4. Nam believes sharing their progress with classmates will help them keep going.
+A. True
+B. False
+Đáp án: A
+Giải thích: "When the others see our chart every day, they'll cheer us on, and we won't want to give up" → chia sẻ tiến độ giúp kiên trì → đúng.
+
+### Part 2. Matching (Questions 5 – 8)
+[HƯỚNG DẪN]
+You will hear four people talking about living in smart apartment buildings. Match each speaker (Questions 5 – 8) with the opinion (A – F) he or she expresses. There are TWO extra options. You will hear the recording twice.
+[NGHE]
+Link: https://drive.google.com/file/d/1nrnrkF3tPG0Hv-foXQb4B8xx9jNJ0XgQ/view?usp=sharing
+Speaker 1 (nữ): We moved into a smart apartment last year. The lights and the air conditioner switch off automatically when nobody is in the room, and an app shows how much electricity we use every day. Since we moved here, our electricity bill has dropped by almost a third. The flat wasn't cheap, but I think it was a good choice.
+Speaker 2 (nam): I like my new flat, and my neighbours are really friendly – we often chat in the roof garden. But there are cameras in every corridor, and the building app records when I come in and go out. I'm not comfortable with a company knowing so much about my private life. Who else can see that data?
+Speaker 3 (nam): In theory, everything in our building is controlled by sensors. In practice, things don't always go to plan. Last month, during a heavy storm, the smart lock on the main door broke down and nobody could get in for two hours. When the system works, it's great, but you can't really rely on it.
+Speaker 4 (nữ): My grandparents live with us. My grandfather can't walk very well, but now he just says "lights on" or "call my son", and the system does it for him. My grandmother takes her medicine on time because a voice reminds her. They used to need help with almost everything; now they manage on their own most of the day.
+[CÂU HỎI]
+5. Speaker 1
+A. The building makes daily life easier for older people.
+B. Smart technology costs residents far too much money.
+C. Living there has reduced my family's energy use.
+D. I worry that the building collects too much personal information.
+E. Neighbours in smart buildings rarely talk to each other.
+F. The technology cannot always be trusted to work.
+Đáp án: C
+Giải thích: Speaker 1: "Since we moved here, our electricity bill has dropped by almost a third" → gia đình dùng ít điện hơn (C).
+
+6. Speaker 2
+A. The building makes daily life easier for older people.
+B. Smart technology costs residents far too much money.
+C. Living there has reduced my family's energy use.
+D. I worry that the building collects too much personal information.
+E. Neighbours in smart buildings rarely talk to each other.
+F. The technology cannot always be trusted to work.
+Đáp án: D
+Giải thích: Speaker 2: "I'm not comfortable with a company knowing so much about my private life. Who else can see that data?" → lo tòa nhà thu thập quá nhiều thông tin cá nhân (D). Speaker 2 nói hàng xóm rất thân thiện nên E sai.
+
+7. Speaker 3
+A. The building makes daily life easier for older people.
+B. Smart technology costs residents far too much money.
+C. Living there has reduced my family's energy use.
+D. I worry that the building collects too much personal information.
+E. Neighbours in smart buildings rarely talk to each other.
+F. The technology cannot always be trusted to work.
+Đáp án: F
+Giải thích: Speaker 3: "the smart lock… broke down… you can't really rely on it" → công nghệ không phải lúc nào cũng tin cậy được (F).
+
+8. Speaker 4
+A. The building makes daily life easier for older people.
+B. Smart technology costs residents far too much money.
+C. Living there has reduced my family's energy use.
+D. I worry that the building collects too much personal information.
+E. Neighbours in smart buildings rarely talk to each other.
+F. The technology cannot always be trusted to work.
+Đáp án: A
+Giải thích: Speaker 4: ông bà giờ tự làm được hầu hết mọi việc nhờ hệ thống điều khiển bằng giọng nói → tòa nhà giúp người cao tuổi sống dễ dàng hơn (A).
+
+## SECTION 2. LANGUAGE USE (2.0 points)
+### Advertisement (Questions 9 – 12)
+[HƯỚNG DẪN]
+Read the following advertisement and choose the correct answer A, B, C or D that best fits each of the numbered blanks from 9 to 12.
+[BÀI ĐỌC]
+= **ASEAN YOUTH SUMMER CAMP**
+= //Many countries – one big family//
+Since 2015, our camp **(9)** ________ more than 3,000 young people from all ASEAN member countries. If you are interested in **(10)** ________ new friends and learning about other cultures, this is the place for you!
+During the seven-day camp, you will join cultural **(11)** ________ activities, such as cooking classes, traditional games and music nights. All participants **(12)** ________ speak basic English, because it is the working language of the camp.
+= **Apply before 15 May at www.aseanyouthcamp.org**
+[CÂU HỎI]
+9.
+A. welcomes
+B. is welcoming
+C. has welcomed
+D. welcomed
+Đáp án: C
+Giải thích: "Since 2015" → hiện tại hoàn thành: has welcomed.
+
+10.
+A. making
+B. make
+C. made
+D. to make
+Đáp án: A
+Giải thích: be interested in + V-ing → interested in making new friends.
+
+11.
+A. change
+B. trade
+C. swap
+D. exchange
+Đáp án: D
+Giải thích: cultural exchange activities = hoạt động giao lưu văn hóa (collocation). change, trade, swap không đi với "cultural … activities".
+
+12.
+A. mustn't
+B. must
+C. don't have to
+D. shouldn't
+Đáp án: B
+Giải thích: "because it is the working language of the camp" → bắt buộc: must.
+
+### Leaflet (Questions 13 – 16)
+[HƯỚNG DẪN]
+Read the following leaflet and choose the correct answer A, B, C or D that best fits each of the numbered blanks from 13 to 16.
+[BÀI ĐỌC]
+= **GREEN TOWN TREE-PLANTING DAY**
+Have you ever noticed how the air in a green park smells **(13)** ________ after the rain? Let's bring that feeling to every street in our town!
+Help us cut **(14)** ________ on air pollution by planting 1,000 trees on Sunday, 22 March.
+Planting trees is an **(15)** ________ way to fight global warming – and it's fun, too!
+**(16)** ________ carbon dioxide from the air, trees help slow down the rise in temperature.
+= **Meet at Central Park at 7 a.m. – gloves and tools provided!**
+[CÂU HỎI]
+13.
+A. fresh
+B. freshly
+C. freshness
+D. freshen
+Đáp án: A
+Giải thích: smell + tính từ (động từ chỉ giác quan) → smells fresh. Không dùng trạng từ freshly sau smell.
+
+14.
+A. off
+B. up
+C. down
+D. out
+Đáp án: C
+Giải thích: cut down on sth = cắt giảm.
+
+15.
+A. effect
+B. effective
+C. effectively
+D. effectiveness
+Đáp án: B
+Giải thích: Sau mạo từ "an" và trước danh từ "way" cần tính từ: an effective way (cách hiệu quả).
+
+16.
+A. Absorbed
+B. Absorb
+C. Absorbs
+D. Absorbing
+Đáp án: D
+Giải thích: Cây TỰ hấp thụ CO2 (chủ động, cùng chủ ngữ "trees") → mệnh đề phân từ chủ động V-ing: Absorbing carbon dioxide…, trees help…
+
+## SECTION 3. READING (2.0 points)
+### Reading passage (Questions 17 – 24)
+[HƯỚNG DẪN]
+Read the following passage and choose the correct answer A, B, C or D for each of the questions from 17 to 24.
+[BÀI ĐỌC]
+= **Three Generations Under One Roof**
+In Viet Nam, it is still common for grandparents, parents and children to live together in one house. Such extended families were once the ##norm## in many countries, but in most Western cities today, nuclear families – parents and their children only – are far more typical. However, experts say that multigenerational living is becoming popular again, even in countries like the USA and the UK. In the USA, for example, about one in five people now lives in a home with two or more adult generations.
+One reason is money. As housing prices rise, many young couples cannot afford a flat of their own, so ##they## move back in with their parents. Sharing a home helps the whole family save on rent, electricity and food. Grandparents can also look after young children while the parents are at work, so the family does not have to pay for childcare. In return, the younger members look after the older ones in times of illness.
+Living together brings emotional benefits as well. **[I]** Children who grow up with their grandparents often hear family stories and learn traditional values. **[II]** Older people, on the other hand, feel less lonely and stay more active. **[III]** However, sharing a home is not always easy. **[IV]** ~~Different generations may have different views on everything from screen time to household chores, which can lead to conflict.~~
+To live together happily, family members need to respect each other's privacy and talk openly about their problems. Many families set simple rules, such as eating at least one meal together every day or giving everyone a quiet space of their own. As one grandmother in Ha Noi said, "A big family is like a big tree: the more branches it has, the stronger it becomes."
+[CÂU HỎI]
+17. According to paragraph 1, which type of family is most common in Western cities today?
+A. extended families
+B. nuclear families
+C. single-parent families
+D. multigenerational families
+Đáp án: B
+Giải thích: "…in most Western cities today, nuclear families – parents and their children only – are far more typical."
+
+18. The word "norm" in paragraph 1 is CLOSEST in meaning to ______.
+A. usual situation
+B. strange idea
+C. new law
+D. big problem
+Đáp án: A
+Giải thích: norm = usual situation (điều bình thường, chuẩn mực).
+
+19. The word "they" in paragraph 2 refers to ______.
+A. housing prices
+B. their parents
+C. young couples
+D. grandparents
+Đáp án: C
+Giải thích: "…many young couples cannot afford a flat of their own, so they (= young couples) move back in with their parents."
+
+20. Which of the following is NOT mentioned in paragraph 2 as a way sharing a home saves money?
+A. saving on rent
+B. saving on food
+C. saving on childcare
+D. saving on travel
+Đáp án: D
+Giải thích: Đoạn 2 nhắc tiền thuê nhà, điện, thức ăn, chi phí giữ trẻ; không nhắc chi phí đi lại.
+
+21. Which of the following best paraphrases the underlined sentence in paragraph 3?
+A. Family members of different ages may argue because they disagree on many things.
+B. Young people should spend less time on screens and do more household chores.
+C. Older people never agree with each other about screen time and chores.
+D. Conflicts in big families only happen because of household chores.
+Đáp án: A
+Giải thích: Different generations may have different views… which can lead to conflict = các thành viên khác tuổi có thể cãi nhau vì bất đồng nhiều điều.
+
+22. Where in paragraph 3 does the following sentence best fit?
+"For example, many teenagers have learnt to cook traditional dishes from their grandmothers."
+A. [I]
+B. [II]
+C. [III]
+D. [IV]
+Đáp án: B
+Giải thích: Câu chèn là ví dụ cho "Children who grow up with their grandparents… learn traditional values" → vị trí [II].
+
+23. Why does the author mention the grandmother's words in paragraph 4?
+A. to suggest that grandparents enjoy planting trees in the garden
+B. to explain why big families have more problems than small ones
+C. to prove that older people prefer living alone in big houses
+D. to show that a big family can be strong when its members support each other
+Đáp án: D
+Giải thích: "A big family is like a big tree: the more branches it has, the stronger it becomes" → gia đình lớn sẽ vững mạnh khi các thành viên gắn bó, hỗ trợ nhau.
+
+24. Which of the following best summarises the passage?
+A. Extended families are disappearing in Viet Nam because young people prefer to live alone.
+B. Grandparents should look after their grandchildren so that parents can work longer hours.
+C. Multigenerational living is popular again thanks to its financial and emotional benefits, but it needs respect and communication.
+D. Living with grandparents always causes serious conflicts over screen time and housework.
+Đáp án: C
+Giải thích: Bài nói: sống nhiều thế hệ đang phổ biến trở lại nhờ lợi ích tài chính và tình cảm, nhưng cần tôn trọng và trò chuyện cởi mở.
+
+## SECTION 4. WRITING (1.0 point)
+### Arrangement (Questions 25 – 28)
+[HƯỚNG DẪN]
+Choose the correct arrangement of the sentences to make a meaningful exchange or text in each of the following questions from 25 to 28.
+[CÂU HỎI]
+25. a. That's very kind of you. Could you carry this box to the car?
+b. You look busy, Mum. Can I give you a hand?
+c. Sure. I'll do it right now.
+A. b – a – c
+B. a – b – c
+C. b – c – a
+D. c – a – b
+Đáp án: A
+Giải thích: Đề nghị giúp (b) → nhận lời, nhờ việc (a) → đồng ý làm ngay (c).
+
+26. a. Minh: Really? Why are you so sure?
+b. Minh: Do you think our town will have driverless buses in ten years?
+c. Minh: Well, I'm not so sure. People may not trust them at first.
+d. Lan: Definitely. I'm certain they'll be everywhere by then.
+e. Lan: Because the city is already testing two of them on Tran Hung Dao Street.
+A. b – a – d – e – c
+B. b – d – e – a – c
+C. d – b – a – e – c
+D. b – d – a – e – c
+Đáp án: D
+Giải thích: Hỏi dự đoán (b) → khẳng định chắc chắn (d) → hỏi lí do (a) → giải thích "Because…" (e) → bày tỏ nghi ngờ (c).
+
+27. Hi Nam,
+a. It will take place in the school hall next Saturday morning.
+b. Our class is organising an ASEAN Culture Day, and I'd love you to join us.
+c. Let me know by Wednesday if you can come.
+d. Thanks for your email last week – sorry for the late reply!
+e. There will be food, music and games from all ASEAN member countries.
+Love, Mai
+A. d – a – b – e – c
+B. d – b – a – e – c
+C. b – d – a – e – c
+D. d – b – a – c – e
+Đáp án: B
+Giải thích: Cảm ơn thư và xin lỗi trả lời muộn (d) → mời dự Ngày Văn hóa ASEAN (b) → thời gian, địa điểm (a) → nội dung (e) → hẹn trả lời (c).
+
+28. a. Second, cutting down forests means fewer trees can absorb carbon dioxide.
+b. As a result, the Earth is getting warmer every year.
+c. Human activities are the main causes of global warming.
+d. First, burning fossil fuels releases large amounts of greenhouse gases.
+e. Therefore, we need to change the way we produce energy and use land.
+A. c – a – d – b – e
+B. d – c – a – b – e
+C. c – d – a – b – e
+D. c – d – b – e – a
+Đáp án: C
+Giải thích: Câu chủ đề (c) → First (d) → Second (a) → As a result (b) → Therefore (e).
+
+[KIẾN THỨC]
+# Ngữ pháp
+### Hiện tại hoàn thành với since (Câu 5, 9)
+- **S + have/has + V3 + since + mốc thời gian / since + S + V2**.
+- Ví dụ trong đề: **Since 2015**, our camp **has welcomed** more than 3,000 young people.
+- Trong bài nghe: **Since** we moved here, our electricity bill **has dropped** by almost a third.
+
+### Mệnh đề phân từ chủ động: V-ing (Câu 16)
+- **V-ing + …, S + V**: nghĩa CHỦ ĐỘNG, cùng chủ ngữ với mệnh đề chính.
+- Ví dụ trong đề: **Absorbing** carbon dioxide from the air, trees help slow down the rise in temperature (= Trees absorb CO2).
+- ⚠️ Phân biệt với V3 (bị động): Held / Launched / Supported by…
+
+### Động từ chỉ giác quan + tính từ (Câu 13)
+- **smell / taste / look / sound / feel + tính từ**: the air smells **fresh**, the soup tastes **good**.
+- ⚠️ Không dùng trạng từ (freshly) sau các động từ này.
+
+### Động từ khuyết thiếu: must (Câu 12)
+- **must**: bắt buộc (điều kiện, quy định): All participants **must** speak basic English.
+
+### Danh động từ (V-ing) sau giới từ (Câu 10)
+- interested in **making** new friends · instead of **going** · good at **cooking**.
+
+### Từ loại: tính từ (Câu 15)
+- an **effective** way: một cách hiệu quả.
+- Họ từ: effect (n) – **effective** (adj) – effectively (adv) – effectiveness (n).
+
+### Đại từ thay thế: they (Câu 19)
+- Ví dụ trong đề: many **young couples** cannot afford a flat of their own, so **they** move back in with their parents.
+
+### So sánh kép (Câu 23)
+- **The more** branches it has, **the stronger** it becomes = càng … càng …
+
+### Mệnh đề quan hệ which thay cho cả mệnh đề (Câu 21)
+- Different generations may have different views…, **which** can lead to conflict.
+
+# Từ vựng theo chủ đề
+### Unit 1 – A long and healthy life (Câu 1 – 4)
+- healthy challenge: thử thách sống khỏe · lose three kilos: giảm ba cân · sugary drinks: đồ uống có đường
+- soft drinks: nước ngọt · stay up late: thức khuya · check progress: theo dõi tiến độ
+
+### Unit 2 – The generation gap (Câu 17 – 24)
+- extended family: gia đình nhiều thế hệ · nuclear family: gia đình hạt nhân · multigenerational: nhiều thế hệ
+- childcare: việc trông trẻ · traditional values: giá trị truyền thống · household chores: việc nhà · privacy: sự riêng tư
+
+### Unit 3 – Cities of the future (Câu 5 – 8, 26)
+- smart apartment: căn hộ thông minh · corridor: hành lang · smart lock: khóa thông minh · sensor: cảm biến
+- personal information / data: thông tin cá nhân · driverless bus: xe buýt tự lái
+
+### Unit 4 – ASEAN and Viet Nam (Câu 9 – 12, 27)
+- member country: quốc gia thành viên · cultural exchange: giao lưu văn hóa · working language: ngôn ngữ làm việc
+
+### Unit 5 – Global warming (Câu 13 – 16, 28)
+- air pollution: ô nhiễm không khí · carbon dioxide: khí CO2 · rise in temperature: sự tăng nhiệt độ
+- fossil fuels: nhiên liệu hóa thạch · greenhouse gases: khí nhà kính · cut down forests: chặt phá rừng
+
+# Collocations
+### Collocations trong đề (Câu 9 – 24)
+- **cultural exchange activities** · **make new friends** · **afford a flat**: đủ tiền mua/thuê căn hộ
+- **save on rent**: tiết kiệm tiền thuê · **in times of illness**: khi ốm đau · **talk openly about**: nói chuyện cởi mở về
+
+### Collocations trong phần nghe và viết (Câu 1 – 8, 25 – 28)
+- **cheer sb on**: cổ vũ ai · **give sb a hand**: giúp một tay · **take place**: diễn ra
+- **release greenhouse gases**: thải khí nhà kính · **produce energy**: sản xuất năng lượng
+
+# Phrasal verbs
+### cut down on (Câu 14)
+- Cắt giảm: Help us **cut down on** air pollution.
+- ⚠️ cut off (cắt đứt), cut up (cắt nhỏ), cut out (bỏ hẳn) → không hợp nghĩa.
+
+### give up / cheer on / break down / move back (Câu 4, 7, 19)
+- **give up**: bỏ cuộc · **cheer on**: cổ vũ · **break down**: hỏng · **move back in with**: dọn về ở lại với
+
+### slow down / look after (Câu 16, 20)
+- **slow down**: làm chậm lại · **look after**: chăm sóc
+
+# Từ đồng nghĩa – trái nghĩa
+### norm = usual situation (Câu 18)
+- norm ≈ standard, usual situation: điều bình thường, chuẩn mực.
+
+### Các cặp từ khác (Câu 2, 3, 5 – 8)
+- at least two ≠ three (Câu 2) · really hard ≠ easy (Câu 3)
+- our electricity bill has dropped = reduced energy use (Câu 5) · can't rely on it = cannot be trusted (Câu 7)
+
+# Kĩ năng làm bài
+### Nghe True / False (Câu 1 – 4)
+- Cẩn thận số: at least two cans ≠ three cans.
+- Nghe thái độ: "It would be really hard for me".
+
+### Nghe ghép người nói với ý kiến (Câu 5 – 8)
+- Đọc trước 6 ý kiến, gạch chân từ khóa (older people, costs, energy, personal information, neighbours, trusted).
+- Cẩn thận bẫy: Speaker 2 nhắc "neighbours are really friendly" → loại ý E; ý chính là lo về dữ liệu.
+- Có 2 phương án thừa (B, E) → không phải ý nào cũng được dùng.
+
+### Đọc hiểu: mục đích tác giả, tóm tắt (Câu 17 – 24)
+- "Why does the author mention…?": xem câu trích dẫn minh họa cho ý nào của đoạn.
+- Tóm tắt cả bài: chọn phương án bao quát cả lí do (tiền, tình cảm) và điều kiện (tôn trọng, trò chuyện).
+
+### Sắp xếp hội thoại, thư và đoạn văn (Câu 25 – 28)
+- Đề nghị giúp: Can I give you a hand? → That's very kind of you. Could you…? → Sure.
+- Dự đoán: Do you think…? → Definitely… → Why are you so sure? → Because… → I'm not so sure.
+- Thư mời: Thanks for your email… → I'd love you to join us → It will take place… → There will be… → Let me know…
+- Đoạn văn nguyên nhân – kết quả: câu chủ đề → First → Second → As a result → Therefore.
+
+# Everyday English
+### Đề nghị giúp đỡ (Câu 25)
+- You look busy. Can I give you a hand? → That's very kind of you.
+
+### Dự đoán và bày tỏ sự chắc chắn (Câu 26)
+- Definitely. I'm certain… / Why are you so sure? / Well, I'm not so sure.
+
+### Gợi ý và lên kế hoạch (Câu 1 – 4)
+- Have you got any ideas? / What about + V-ing…? / We could… / Let's… → Good idea.

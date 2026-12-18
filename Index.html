@@ -1114,7 +1114,7 @@ function questionHTML(q, i) {
   if (q.type === 'mcq') {
     const short = Object.keys(q.options).every(k => String(q.options[k]).length <= 22);
     body = `<div class="opts ${short ? 'xshort' : ''}">${optOrder(q.options, S.ex.id + '|' + q.order, S.ex.antiCheat).map((k, oi) => `<label class="opt ${v === k ? 'on' : ''}">
-      <input type="radio" name="q${esc(q.order)}" value="${k}" data-q="${esc(q.order)}" ${v === k ? 'checked' : ''}><b>${'ABCDE'[oi]}</b><span>${esc(q.options[k])}</span></label>`).join('')}</div>`;
+      <input type="radio" name="q${esc(q.order)}" value="${k}" data-q="${esc(q.order)}" ${v === k ? 'checked' : ''}><b>${'ABCDEF'[oi]}</b><span>${esc(q.options[k])}</span></label>`).join('')}</div>`;
   } else if (q.type === 'fill') {
     body = `<input class="inp" data-q="${esc(q.order)}" value="${esc(v)}" placeholder="Nhập câu trả lời..." autocomplete="off" autocapitalize="off" spellcheck="false">`;
   } else {
@@ -2041,7 +2041,7 @@ function wordBankHTML(wb) {
 /** Tách một dòng "A. go B. goes C. going D. went" thành các phương án */
 function splitInlineOpts(line) {
   if (!/^A\s*[.)]\s*\S/.test(line) || !/\sB\s*[.)]\s*\S/.test(line)) return null;
-  const parts = line.split(/(?:^|\s+)([A-E])\s*[.)]\s+/).slice(1), o = {};
+  const parts = line.split(/(?:^|\s+)([A-F])\s*[.)]\s+/).slice(1), o = {};
   for (let k = 0; k < parts.length; k += 2) o[parts[k]] = (parts[k + 1] || '').trim();
   return o.A && o.B ? o : null;
 }
@@ -2210,7 +2210,7 @@ function czQHTML(q, i, n) {
   const v = S.answers[q.order] || '';
   const body = q.type === 'mcq'
     ? `<div class="opts xshort">${optOrder(q.options, S.ex.id + '|' + q.order, S.ex.antiCheat).map((k, oi) => `<label class="opt ${v === k ? 'on' : ''}">
-      <input type="radio" name="q${esc(q.order)}" value="${k}" data-q="${esc(q.order)}" ${v === k ? 'checked' : ''}><b>${'ABCDE'[oi]}</b><span>${esc(q.options[k])}</span></label>`).join('')}</div>`
+      <input type="radio" name="q${esc(q.order)}" value="${k}" data-q="${esc(q.order)}" ${v === k ? 'checked' : ''}><b>${'ABCDEF'[oi]}</b><span>${esc(q.options[k])}</span></label>`).join('')}</div>`
     : `<input class="inp" data-q="${esc(q.order)}" value="${esc(v)}" placeholder="Nhập từ cần điền..." autocomplete="off" autocapitalize="off" spellcheck="false">`;
   return `<div class="card czq" id="q-${esc(q.order)}"><div class="qhead"><span class="qnum">Câu ${esc(n)}</span>
     ${!isGapStem(q.question) ? `<span class="qtext" style="margin:0">${fmt(q.question)}</span>` : ''}</div>${body}</div>`;
@@ -2401,7 +2401,7 @@ function seedRand(str) {
 /** Trả về thứ tự các khoá phương án để hiển thị; giá trị gửi đi vẫn là khoá gốc nên máy chấm đúng */
 function optOrder(options, salt, mode) {
   const keys = Object.keys(options || {});
-  if (!isStudent() || mode === 'off' || keys.length < 3) return keys;
+  if (!isStudent() || mode === 'off' || keys.length < 3 || keys.length > 4) return keys;   // dạng nối (A–E/F dùng chung cho nhiều câu) giữ nguyên thứ tự
   if (keys.some(k => /^(true|false|not given|yes|no)$/i.test(String(options[k]).trim()))) return keys;
   const r = seedRand(S.user.id + '|' + salt), a = keys.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -3623,7 +3623,7 @@ async function doImport() {
    ===================================================================== */
 var EXAM = <?!= examJson ?>;
 const X = { list: null, grade: '', type: '', e: null, st: null, timer: null, tts: { si: -1 } };
-const LET5 = ['A', 'B', 'C', 'D', 'E'];
+const LET5 = ['A', 'B', 'C', 'D', 'E', 'F'];
 function typeName(t) { return EXAM.types[t] || t; }
 function fmtScore(s) { return (Math.round(s * 100) / 100).toLocaleString('vi-VN'); }
 function fmtClock(sec) { sec = Math.max(0, Math.floor(sec)); const m = Math.floor(sec / 60), s = sec % 60; return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
@@ -3813,7 +3813,7 @@ function examQHTML(q) {
     const len = Math.max(...opts.map(k => String(q.options[k]).replace(/[*~#/]/g, '').length));
     const cols = opts.length === 2 && len <= 30 ? 'o2' : len <= 16 && opts.length === 4 ? 'o4' : len <= 40 ? 'o2' : 'o1';
     body = `<div class="opts xopts ${cols} ${len > 18 ? 'long' : ''}">${opts.map((k, oi) => `<label class="opt ${v === k ? 'on' : ''}">
-      <input type="radio" name="xq${q.n}" value="${k}" data-xq="${q.n}" ${v === k ? 'checked' : ''}><b>${'ABCDE'[oi]}</b><span>${fmt(q.options[k])}</span><i class="otick">✓</i></label>`).join('')}</div>`;
+      <input type="radio" name="xq${q.n}" value="${k}" data-xq="${q.n}" ${v === k ? 'checked' : ''}><b>${'ABCDEF'[oi]}</b><span>${fmt(q.options[k])}</span><i class="otick">✓</i></label>`).join('')}</div>`;
   }
   return `<div class="xq xcard ${String(v).trim() ? 'answered' : ''}" id="xq-${q.n}"><div class="qhead"><span class="qbadge">Câu ${q.n}</span>
       ${blank ? `<span class="qhint">Chỗ trống (${q.n})</span>` : ''}
@@ -4184,14 +4184,14 @@ function parseExamText(text) {
       const q = { type: 'mcq', q: '', options: {}, answer: '', explanation: '' }, ql = [];
       block.split('\n').map(x => x.trim()).filter(Boolean).forEach(l => {
         let m;
-        if ((m = l.match(/^([A-E])\s*[.)]\s*(.*)$/))) q.options[m[1].toUpperCase()] = m[2];
+        if ((m = l.match(/^([A-F])\s*[.)]\s*(.*)$/))) q.options[m[1].toUpperCase()] = m[2];
         else if ((m = l.match(/^(đáp án|dap an|answer|key)\s*[:：]\s*(.*)$/i))) q.answer = m[2].trim();
         else if ((m = l.match(/^(giải thích|giai thich|explanation)\s*[:：]\s*(.*)$/i))) q.explanation = m[2].trim();
         else ql.push(l);
       });
       q.q = ql.join('\n').replace(/^(câu|question)?\s*\d+\s*[.):]\s*/i, '').replace(/^(câu|question)\s*\d+\s*$/i, '');
       if (!Object.keys(q.options).length) { q.type = 'fill'; delete q.options; if (!q.answer) errors.push(`Câu ${n}: thiếu “Đáp án:”`); }
-      else { q.answer = (q.answer.match(/^[A-E]/i) || [''])[0].toUpperCase(); if (!q.options[q.answer]) errors.push(`Câu ${n}: thiếu đáp án đúng (A–${Object.keys(q.options).pop()})`); }
+      else { q.answer = (q.answer.match(/^[A-F]/i) || [''])[0].toUpperCase(); if (!q.options[q.answer]) errors.push(`Câu ${n}: thiếu đáp án đúng (A–${Object.keys(q.options).pop()})`); }
       s.questions.push(q);
     });
     delete s._q;
@@ -4409,7 +4409,7 @@ async function saveExamEdit() {
    KHỞI ĐỘNG
    ===================================================================== */
 /** Bản đặt trên GitHub Pages: lấy cấu hình mới nhất từ máy chủ (tên app, cấp độ, kỹ năng, loại đề) */
-const NEED_SERVER = 19; let SERVER_OLD = false, SERVER_VER = 0;
+const NEED_SERVER = 20; let SERVER_OLD = false, SERVER_VER = 0;
 async function loadConfig() {
   if (typeof API_URL === 'undefined') return;
   try {
