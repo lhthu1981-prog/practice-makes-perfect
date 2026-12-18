@@ -65,6 +65,7 @@
     .chip{border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:999px;cursor:pointer;font-size:14px}
     .chip.on{background:#e6eefb;border-color:#a9c1ec;color:var(--violet-d);font-weight:600}
     .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#eef2f7;color:var(--muted)}
+    tr.tgroup td{background:#eef2fb;color:var(--navy,#0b2a6b);font-size:15px;padding:10px 14px;border-top:2px solid #d6def0}
     .tag.share{background:#e0f2fe;color:#075985;margin-left:4px} .shlist{max-height:300px;overflow:auto;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:6px 10px;margin:8px 0}
     .acsel{min-width:150px;padding:6px 8px;font-size:13px} .acsel.ac-off{background:#f3f4f6;color:#6b7280} .acsel.ac-strict{background:#fef2f2;color:#991b1b}
     .tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.bad{background:var(--bad-bg);color:var(--bad)} .tag.warn{background:var(--warn-bg);color:var(--warn)}
@@ -598,7 +599,7 @@ const S = {
   token: load('token'), user: null,
   catalog: null, level: '', sub: '', skill: '',
   ex: null, answers: {},
-  adminTab: 'overview', adm: {}, f: { bankLevel: '', bankSub: '', bankQ: '', resItem: '', resClass: '', resGrade: '', resState: '', resQ: '', userQ: '', userRole: '', userClass: '', pendCls: '', setLevel: '', asgClass: '', examGrade: '' },
+  adminTab: 'overview', adm: {}, f: { bankLevel: '', bankSub: '', bankQ: '', resItem: '', resClass: '', resGrade: '', resState: '', resQ: '', userQ: '', userRole: '', userClass: '', pendCls: '', setLevel: '', asgClass: '', examGrade: '', bankTeacher: '', examTeacher: '', resTeacher: '' },
   edit: null
 };
 const app = document.getElementById('app');
@@ -1304,7 +1305,8 @@ async function loadAdmin(tab) {
     if (tab === 'assign') { S.adm.assigns = await call('listAssignments'); S.adm.gb = null; }
     if ((tab === 'exams' || tab === 'bank') && !S.adm.settings) S.adm.settings = await call('getSettings').catch(() => null);
     if (tab === 'exams') S.adm.exams = await call('examsAdmin');
-    if (tab === 'results') { S.adm.results = await call('listResults'); S.adm.examRes = await call('examResults', {}); S.adm.users = await call('listUsers'); }
+    if (tab === 'results') { S.adm.results = await call('listResults'); S.adm.examRes = await call('examResults', {}); S.adm.users = await call('listUsers');
+      if (!S.adm.exercises) S.adm.exercises = await call('listExercises').catch(() => []); if (!S.adm.exams) S.adm.exams = await call('examsAdmin').catch(() => []); }
     if (tab === 'bank') S.adm.exercises = await call('listExercises');
     if (tab === 'games') { S.adm.sets = await call('listWordSets'); S.adm.plays = await call('recentPlays'); }
     renderAdmin();
@@ -1631,6 +1633,11 @@ function gradeOf(r) {
   const m = String(r.className || '').match(/^\s*(\d{1,2})/) || String(r.kind === 'exam' ? r.grade || '' : r.subLevel || '').match(/(\d{1,2})/);
   return m ? String(+m[1]) : '';
 }
+/** Giáo viên ra bài của một lượt làm (theo người tạo bài tập / đề) */
+function resTeacher(r) {
+  const it = r.kind === 'exam' ? (S.adm.exams || []).find(x => 'exam:' + x.id === r.key) : (S.adm.exercises || []).find(x => 'ex:' + x.id === r.key);
+  return tName(it);
+}
 function resItems(all) {
   const m = {};
   all.forEach(r => { const it = m[r.key] || (m[r.key] = { key: r.key, kind: r.kind, title: r.title, n: 0 }); it.n++; });
@@ -1640,7 +1647,8 @@ function aResults() {
   const every = allResults();
   const grades = [...new Set(every.map(gradeOf).filter(Boolean))].sort((a, b) => a - b);
   if (S.f.resGrade && !grades.includes(S.f.resGrade)) S.f.resGrade = '';
-  const all = every.filter(r => !S.f.resGrade || gradeOf(r) === S.f.resGrade);   // các ô lọc bên phải chỉ liệt kê lớp / bài của khối đã chọn
+  const byG = every.filter(r => !S.f.resGrade || gradeOf(r) === S.f.resGrade);
+  const all = byG.filter(r => teacherMatch('resTeacher', r, resTeacher));   // các ô lọc bên phải chỉ liệt kê lớp / bài của khối đã chọn
   if (S.f.resClass && S.f.resClass !== '__none' && !all.some(r => r.className === S.f.resClass)) S.f.resClass = '';
   if (S.f.resItem && !all.some(r => r.key === S.f.resItem)) S.f.resItem = '';
   const list = filteredResults();
@@ -1650,6 +1658,7 @@ function aResults() {
       <input class="inp" style="min-width:220px" placeholder="🔍 Tìm học sinh, lớp, tên bài..." data-filter="resQ" value="${esc(S.f.resQ)}">
       <select class="inp" style="max-width:150px" data-filter="resGrade"><option value="">Mọi khối</option>
         ${grades.map(g => `<option value="${g}" ${S.f.resGrade === g ? 'selected' : ''}>Khối ${g} (${every.filter(r => gradeOf(r) === g).length})</option>`).join('')}</select>
+      ${teacherSelect('resTeacher', byG, resTeacher)}
       <select class="inp" style="max-width:170px" data-filter="resClass"><option value="">Mọi lớp</option>
         ${classes.map(c => `<option value="${esc(c)}" ${S.f.resClass === c ? 'selected' : ''}>Lớp ${esc(c)} (${all.filter(r => r.className === c).length})</option>`).join('')}
         ${noClass ? `<option value="__none" ${S.f.resClass === '__none' ? 'selected' : ''}>Chưa có lớp</option>` : ''}</select>
@@ -1665,7 +1674,7 @@ function aResults() {
     <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Thời gian</th><th>Học sinh</th><th>Bài tập / Đề</th><th>Điểm</th><th>Nghi vấn</th><th></th></tr></thead><tbody>
     ${list.slice(0, 300).map(r => `<tr><td class="muted">${fmtDate(r.submittedAt)}</td>
       <td><b>${esc(r.fullName)}</b><div class="muted small">${r.className ? 'Lớp ' + esc(r.className) + ' · ' : ''}@${esc(r.username)}</div></td>
-      <td><b>${esc(r.title)}</b><div class="muted small">${r.kind === 'exam' ? '📄 Đề · ' + esc(r.sub) : '📝 Bài tập · ' + esc(r.subLevel)}</div></td>
+      <td><b>${esc(r.title)}</b><div class="muted small">${r.kind === 'exam' ? '📄 Đề · ' + esc(r.sub) : '📝 Bài tập · ' + esc(r.subLevel)} · 👤 ${esc(resTeacher(r))}</div></td>
       <td>${r.score10 != null ? `<span class="tag ${r.score10 >= 8 ? 'ok' : r.score10 >= 5 ? '' : 'bad'}">${fmtScore(r.score10)}/10</span>` : ''} ${r.needsReview ? '<span class="tag warn">Cần chấm</span>' : ''}${r.seconds ? `<div class="muted small" style="margin-top:4px">⏱ ${fmtSec(r.seconds)}</div>` : ''}</td>
       <td style="max-width:280px">${igCell(r) || '<span class="muted small">—</span>'}</td>
       <td>${r.kind === 'exam' ? `<button class="btn sm" data-act="xaView" data-id="${esc(r.id)}">Xem</button>`
@@ -1729,7 +1738,7 @@ function downloadBlob(blob, name) {
 const byClass = (a, b) => String(a).localeCompare(String(b), 'vi', { numeric: true });
 function filteredResults() {
   const q = S.f.resQ.toLowerCase().trim();
-  return allResults().filter(r => (!S.f.resGrade || gradeOf(r) === S.f.resGrade) && (!S.f.resItem || r.key === S.f.resItem)
+  return allResults().filter(r => (!S.f.resGrade || gradeOf(r) === S.f.resGrade) && teacherMatch('resTeacher', r, resTeacher) && (!S.f.resItem || r.key === S.f.resItem)
     && (!S.f.resClass || (S.f.resClass === '__none' ? !r.className : r.className === S.f.resClass))
     && (!S.f.resState || (S.f.resState === 'review' ? r.needsReview : S.f.resState === 'cheat' ? igSuspect(r) : !r.needsReview))
     && (!q || (r.fullName + ' ' + r.username + ' ' + r.className + ' ' + r.title).toLowerCase().includes(q)));
@@ -1818,11 +1827,41 @@ async function saveGrade(id) {
 }
 
 /* ---- Tab Kho bài tập ---- */
+/* ---- Sắp xếp / lọc theo giáo viên (người tạo bài) ---- */
+const tName = e => String((e && e.createdBy) || '').trim() || '(Chưa rõ người tạo)';
+const isMineDoc = e => !!S.user && tName(e) === S.user.fullName;
+function teacherOrder(names) {
+  const me = S.user ? S.user.fullName : '';
+  return [...new Set(names)].sort((a, b) => (b === me) - (a === me) || a.localeCompare(b, 'vi'));
+}
+/** Ô chọn giáo viên: Mọi giáo viên · ⭐ Bài của tôi · từng giáo viên (kèm số bài) */
+function teacherSelect(key, all, nameOf) {
+  nameOf = nameOf || tName;
+  const names = teacherOrder(all.map(nameOf)), me = S.user ? S.user.fullName : '';
+  if (S.f[key] && S.f[key] !== '__me' && !names.includes(S.f[key])) S.f[key] = '';
+  const n = k => all.filter(e => nameOf(e) === k).length;
+  return `<select class="inp" style="max-width:240px" data-filter="${key}" title="Lọc theo giáo viên ra bài"><option value="">👥 Mọi giáo viên (${all.length})</option>
+    <option value="__me" ${S.f[key] === '__me' ? 'selected' : ''}>⭐ Bài của tôi (${n(me)})</option>
+    ${names.map(t => `<option value="${esc(t)}" ${S.f[key] === t ? 'selected' : ''}>👤 ${esc(t)} (${n(t)})</option>`).join('')}</select>`;
+}
+function teacherMatch(key, e, nameOf) {
+  const v = S.f[key], nm = (nameOf || tName)(e);
+  return !v || (v === '__me' ? !!S.user && nm === S.user.fullName : nm === v);
+}
+/** Dòng bảng chia nhóm theo giáo viên (khi đang xem "Mọi giáo viên") */
+function teacherGroups(key, list, cols, rowFn) {
+  if (S.f[key]) return list.map(rowFn).join('');
+  return teacherOrder(list.map(tName)).map(t => {
+    const its = list.filter(e => tName(e) === t);
+    return `<tr class="tgroup"><td colspan="${cols}">👤 <b>${esc(t)}</b>${S.user && t === S.user.fullName ? ' <span class="tag ok">Bài của tôi</span>' : ''} <span class="muted small">· ${its.length} bài</span></td></tr>` + its.map(rowFn).join('');
+  }).join('');
+}
+
 function aBank() {
   const all = S.adm.exercises || [];
   const lv = LEVELS.find(l => l.id === S.f.bankLevel);
   const q = S.f.bankQ.toLowerCase().trim();
-  const list = all.filter(e => (!lv || e.level === lv.id) && (!S.f.bankSub || e.subLevel === S.f.bankSub) && (!q || e.title.toLowerCase().includes(q)))
+  const list = all.filter(e => (!lv || e.level === lv.id) && (!S.f.bankSub || e.subLevel === S.f.bankSub) && (!q || e.title.toLowerCase().includes(q)) && teacherMatch('bankTeacher', e))
     .sort((a, b) => LEVELS.findIndex(l => l.id === a.level) - LEVELS.findIndex(l => l.id === b.level) || String(a.subLevel).localeCompare(String(b.subLevel), 'vi', { numeric: true }) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
   return `<div class="chips"><button class="chip ${!lv ? 'on' : ''}" data-act="bankLevel" data-id="">Tất cả (${all.length})</button>
       ${LEVELS.map(l => `<button class="chip ${lv && lv.id === l.id ? 'on' : ''}" data-act="bankLevel" data-id="${esc(l.id)}">${esc(l.name)} (${all.filter(e => e.level === l.id).length})</button>`).join('')}</div>
@@ -1830,13 +1869,14 @@ function aBank() {
       <input class="inp" placeholder="🔍 Tìm tên bài..." data-filter="bankQ" value="${esc(S.f.bankQ)}">
       ${lv ? `<select class="inp" style="max-width:200px" data-filter="bankSub"><option value="">Mọi lớp/cấp</option>
         ${lv.subs.map(s => `<option ${S.f.bankSub === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>` : ''}
+      ${teacherSelect('bankTeacher', all)}
       <span style="flex:1"></span><button class="btn" data-act="newCloze">🧩 + Guided cloze</button><button class="btn primary" data-act="newEx">+ Thêm bài tập</button></div>
     <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Bài tập</th><th>Cấp độ</th><th>Kỹ năng</th><th>Số câu</th><th>Lượt làm</th><th>Chống gian lận</th><th>Mở</th><th></th></tr></thead><tbody>
-    ${list.map(e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${e.format ? '🧩 ' + esc(FORMATS[e.format] || '') + ' · ' : ''}${e.timeLimit ? '⏱ ' + e.timeLimit + "' · " : ''}${e.hasAudio ? '🎧 ' : ''}${e.hasPassage ? '📖 ' : ''}${shareNote(e)}</div></td>
+    ${teacherGroups('bankTeacher', list, 8, e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${e.format ? '🧩 ' + esc(FORMATS[e.format] || '') + ' · ' : ''}${e.timeLimit ? '⏱ ' + e.timeLimit + "' · " : ''}${e.hasAudio ? '🎧 ' : ''}${e.hasPassage ? '📖 ' : ''}${shareNote(e)}</div></td>
       <td>${esc(levelName(e.level))}<div class="muted small">${esc(e.subLevel)}</div></td><td>${skillTag(e.skill)}</td><td>${e.questionCount}</td><td>${e.attempts}</td><td>${acCell('ex', e)}</td>
       <td>${e.mine === false ? (e.status === 'open' ? '<span class="tag ok">Mở</span>' : '<span class="tag">Đóng</span>') : `<button class="switch ${e.status === 'open' ? 'on' : ''}" title="${e.status === 'open' ? 'Đang mở – bấm để đóng' : 'Đang đóng – bấm để mở'}" data-act="toggleEx" data-id="${esc(e.id)}"></button>`}</td>
       <td><div class="actions"><button class="btn sm primary" data-act="assignEx" data-id="${esc(e.id)}">Giao</button><button class="btn sm" data-act="previewEx" data-id="${esc(e.id)}">Xem thử</button>${shareBtns('ex', e)}${e.mine === false ? '' : `<button class="btn sm" data-act="editEx" data-id="${esc(e.id)}">Sửa</button>
-        <button class="btn sm danger" data-act="delEx" data-id="${esc(e.id)}" data-title="${esc(e.title)}">Xoá</button>`}</div></td></tr>`).join('')}
+        <button class="btn sm danger" data-act="delEx" data-id="${esc(e.id)}" data-title="${esc(e.title)}">Xoá</button>`}</div></td></tr>`)}
     </tbody></table>` : '<div class="empty">Chưa có bài tập nào ở mục này.</div>'}</div>`;
 }
 
@@ -4026,15 +4066,15 @@ function showExamResult(r, from) {
 /* ---------- Giáo viên: tab "Đề thi" ---------- */
 function aExams() {
   const all = S.adm.exams || [];
-  const list = all.filter(e => !S.f.examGrade || e.grade === S.f.examGrade)
+  const list = all.filter(e => (!S.f.examGrade || e.grade === S.f.examGrade) && teacherMatch('examTeacher', e))
     .sort((a, b) => (+a.grade) - (+b.grade) || Object.keys(EXAM.types).indexOf(a.examType) - Object.keys(EXAM.types).indexOf(b.examType) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
   return `<div class="chips"><button class="chip ${!S.f.examGrade ? 'on' : ''}" data-act="xaGrade" data-id="">Tất cả (${all.length})</button>
       ${EXAM.grades.map(g => `<button class="chip ${S.f.examGrade === g ? 'on' : ''}" data-act="xaGrade" data-id="${g}">Khối ${g} (${all.filter(e => e.grade === g).length})</button>`).join('')}</div>
-    <div class="toolbar"><span class="muted small">Đề có công tắc <b>Đáp án</b>: “Ngay” = xem ngay sau khi nộp; “GV mở” = chỉ hiện khi bạn bấm mở.</span><span style="flex:1"></span>
+    <div class="toolbar">${teacherSelect('examTeacher', all.filter(e => !S.f.examGrade || e.grade === S.f.examGrade))}<span class="muted small">Đề có công tắc <b>Đáp án</b>: “Ngay” = xem ngay sau khi nộp; “GV mở” = chỉ hiện khi bạn bấm mở.</span><span style="flex:1"></span>
       <button class="btn" data-act="xaTemplate" title="Đề ôn tập KTCK I – K12 – Đề số 1: có link file nghe Google Drive và Hệ thống kiến thức">⬇ Tải đề mẫu (.txt)</button>
       <button class="btn primary" data-act="xaNew">+ Thêm đề</button></div>
     <div class="card tablewrap">${list.length ? `<table><thead><tr><th>Đề</th><th>Khối · Loại</th><th>Câu · Phút</th><th>Lượt làm · ĐTB</th><th>Chống gian lận</th><th>Mở</th><th>Đáp án</th><th></th></tr></thead><tbody>
-      ${list.map(e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${shareNote(e)}</div></td>
+      ${teacherGroups('examTeacher', list, 8, e => `<tr><td><b>${esc(e.title)}</b><div class="muted small">${shareNote(e)}</div></td>
         <td>Khối ${esc(e.grade)}<div class="muted small">${esc(typeName(e.examType))}</div></td><td>${e.questionCount} câu<div class="muted small">${e.duration} phút</div></td>
         <td>${e.attempts}<div class="muted small">${e.avg == null ? '—' : 'ĐTB ' + fmtScore(e.avg)}</div></td><td>${acCell('exam', e)}</td>
         <td>${e.mine === false ? (e.status === 'open' ? '<span class="tag ok">Mở</span>' : '<span class="tag">Đóng</span>') : `<button class="switch ${e.status === 'open' ? 'on' : ''}" data-act="xaToggle" data-id="${esc(e.id)}"></button>`}</td>
@@ -4043,7 +4083,7 @@ function aExams() {
           <button class="btn sm" data-act="xaResults" data-id="${esc(e.id)}" data-title="${esc(e.title)}">Kết quả</button>
           <button class="btn sm" data-act="xaPreview" data-id="${esc(e.id)}">Làm thử</button>${shareBtns('exam', e)}
           ${e.mine === false ? '' : `<button class="btn sm" data-act="xaEdit" data-id="${esc(e.id)}">Sửa</button>
-          <button class="btn sm danger" data-act="xaDel" data-id="${esc(e.id)}" data-title="${esc(e.title)}">Xoá</button>`}</div></td></tr>`).join('')}
+          <button class="btn sm danger" data-act="xaDel" data-id="${esc(e.id)}" data-title="${esc(e.title)}">Xoá</button>`}</div></td></tr>`)}
     </tbody></table>` : '<div class="empty">Chưa có đề nào. Bấm “+ Thêm đề” rồi dán nội dung đề.</div>'}</div>`;
 }
 
