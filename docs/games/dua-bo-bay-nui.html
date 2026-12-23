@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7a4a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Đua bò Bảy Núi – Ôn tập Tiếng Anh 10</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2b1a0c;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2b1a0c;overscroll-behavior:none}
+body{display:flex;justify-content:center}
+#app{position:relative;width:100%;max-width:520px;height:100vh;height:100dvh;overflow:hidden;background:#f6ecd9;display:flex;flex-direction:column}
+#hud{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:#7a4a1f;color:#fff8e7;font-size:14px;font-weight:700}
+#hud .pill{background:rgba(0,0,0,.25);border-radius:999px;padding:3px 10px;white-space:nowrap}
+#prog{flex:1;height:8px;background:rgba(255,255,255,.25);border-radius:9px;position:relative;overflow:hidden}
+#progbar{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffd34d,#ff8a3d);border-radius:9px}
+#mute{background:none;border:0;color:#fff;font-size:20px;padding:0 2px;cursor:pointer}
+#stage{position:relative;flex:0 0 46%;min-height:200px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#combo{position:absolute;right:10px;top:8px;background:#ff5a36;color:#fff;font-weight:800;border-radius:12px;padding:4px 10px;font-size:15px;opacity:0;transform:scale(.6);transition:.2s}
+#combo.on{opacity:1;transform:scale(1)}
+#flash{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.5);font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #0005;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+#flash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#panel{flex:1;display:flex;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;overflow:auto}
+#timer{height:7px;background:#e3d2b3;border-radius:9px;overflow:hidden}
+#timerbar{height:100%;width:100%;background:#3aa357;border-radius:9px}
+#tag{font-size:12px;font-weight:700;color:#8a5a2b;text-transform:uppercase;letter-spacing:.4px;display:flex;justify-content:space-between}
+#q{font-size:clamp(16px,4.6vw,20px);line-height:1.45;font-weight:600;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 0 #e0cba6}
+#q .blank{display:inline-block;min-width:70px;border-bottom:3px solid #c8642c;color:#c8642c;text-align:center;font-weight:800}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{min-height:56px;border:0;border-radius:14px;background:#fff8e7;box-shadow:0 4px 0 #d3b98c;font:inherit;font-size:clamp(15px,4.2vw,18px);font-weight:700;color:#3b2410;padding:8px;cursor:pointer;touch-action:manipulation;transition:transform .08s}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 #d3b98c}
+.opt b{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:#7a4a1f;color:#fff;font-size:13px;margin-right:6px}
+.opt.ok{background:#3aa357;color:#fff;box-shadow:0 4px 0 #237a3c}
+.opt.bad{background:#d9483b;color:#fff;box-shadow:0 4px 0 #9e2c22}
+.opt:disabled{cursor:default}
+#exp{font-size:14px;line-height:1.45;background:#fff3d1;border-left:4px solid #e0a325;border-radius:8px;padding:8px 10px;display:none}
+.screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(180deg,#f9c46b 0%,#f6ecd9 45%,#f6ecd9 100%)}
+.screen.hide{display:none}
+h1{margin:6px 0 2px;font-size:clamp(28px,8vw,38px);line-height:1.1;color:#7a2e12;text-shadow:0 2px 0 #fff6}
+.sub{font-weight:700;color:#7a4a1f;margin-bottom:10px}
+.card{background:#fff;border-radius:16px;padding:12px 14px;text-align:left;font-size:14.5px;line-height:1.5;box-shadow:0 3px 0 #e0cba6;width:100%;margin:8px 0}
+.card h3{margin:0 0 4px;font-size:15px;color:#7a2e12}
+.big{border:0;border-radius:16px;background:#d9532b;color:#fff;font:inherit;font-weight:800;font-size:20px;padding:14px 28px;box-shadow:0 5px 0 #96331a;cursor:pointer;margin:8px 4px;touch-action:manipulation}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #96331a}
+.big.alt{background:#7a4a1f;box-shadow:0 5px 0 #4b2c10;font-size:17px}
+input#name{font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #d3b98c;width:100%;max-width:300px;text-align:center;background:#fffdf7}
+#count{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:#fff;text-shadow:0 6px 0 #0006;pointer-events:none}
+#count.hide{display:none}
+.rank{font-size:64px;line-height:1;margin-top:6px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.stats div{background:#fff;border-radius:12px;padding:8px 12px;font-weight:800;box-shadow:0 3px 0 #e0cba6;min-width:84px}
+.stats small{display:block;font-weight:600;color:#8a5a2b;font-size:12px}
+.rev{border-top:1px dashed #d3b98c;padding:8px 0}
+.rev:first-child{border-top:0}
+.rev .a{color:#237a3c;font-weight:800}
+.rev .x{color:#c0392b;text-decoration:line-through}
+.podium{width:100%;text-align:left;font-weight:700}
+.podium div{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid #f0e3cb}
+.podium .me{color:#c8442b}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <span class="pill" id="rankPill">Hạng –/4</span>
+    <div id="prog"><div id="progbar"></div></div>
+    <span class="pill" id="scorePill">0 đ</span>
+    <button id="mute" aria-label="Bật/tắt âm thanh">🔊</button>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas><div id="combo">🔥 x2</div><div id="flash"></div></div>
+  <div id="panel">
+    <div id="timer"><div id="timerbar"></div></div>
+    <div id="tag"><span id="tagL">–</span><span id="tagR"></span></div>
+    <div id="q">Sẵn sàng…</div>
+    <div id="opts"></div>
+    <div id="exp"></div>
+  </div>
+
+  <div class="screen" id="start">
+    <h1>🐂 Đua bò Bảy Núi 🐂</h1>
+    <div class="sub">Ôn tập Language in use – Đề 20 Tiếng Anh 10</div>
+    <input id="name" maxlength="24" placeholder="Nhập tên của em" autocomplete="off">
+    <button class="big" id="go">BẮT ĐẦU ĐUA</button>
+    <div class="card">
+      <h3>Cách chơi</h3>
+      ✅ Trả lời <b>đúng</b> → đôi bò của em tăng tốc, đúng liên tiếp được <b>combo</b>.<br>
+      ❌ Trả lời <b>sai</b> hoặc hết 15 giây → bò trượt bùn, chậm lại.<br>
+      🏁 Về đích trước 3 đôi bò khác để giành <b>hạng nhất</b>!
+    </div>
+    <div class="card">
+      <h3>Em có biết?</h3>
+      Hội đua bò Bảy Núi (An Giang) là nét văn hóa của đồng bào Khmer, tổ chức vào dịp lễ <b>Sene Dolta</b> (lễ cúng ông bà, khoảng 29/8 – 1/9 âm lịch). Hội được tổ chức luân phiên ở <b>Tịnh Biên</b> và <b>Tri Tôn</b>. Đôi bò kéo theo chiếc <b>bừa</b>, người <b>nài</b> đứng trên bừa điều khiển, chạy trên ruộng nước ngập bùn.
+    </div>
+  </div>
+
+  <div class="screen hide" id="end">
+    <div class="rank" id="endMedal">🏆</div>
+    <h1 id="endTitle">Về nhất!</h1>
+    <div class="sub" id="endSub"></div>
+    <div class="stats">
+      <div id="sScore">0<small>Điểm</small></div>
+      <div id="sRight">0/0<small>Câu đúng</small></div>
+      <div id="sTime">0s<small>Thời gian</small></div>
+    </div>
+    <div class="card podium" id="podium"></div>
+    <div>
+      <button class="big" id="again">🔁 ĐUA LẠI</button>
+    </div>
+    <div class="card" id="review"></div>
+  </div>
+  <div id="count" class="hide">3</div>
+</div>
+
+<script>
+"use strict";
+/* ===================== NGÂN HÀNG CÂU HỎI =====================
+   8 câu đầu: Đề 20 – Tiếng Anh 10 (câu 9–16). Các câu sau: câu tự soạn cùng dạng.
+   o[0] là đáp án đúng (thứ tự được xáo khi hiển thị). */
+const BANK = [
+ {t:"Từ loại",s:"Do you want to do something ___ in your free time?",o:["meaningful","meaning","meaningfully","meaningless"],e:"Sau \"something\" cần tính từ; meaningful = có ý nghĩa. meaningless (vô nghĩa) sai nghĩa.",src:"Đề 20 – Câu 9"},
+ {t:"Hiện tại tiếp diễn",s:"At the moment, more than 200 local charities ___ for volunteers on our app.",o:["are looking","look","looked","have looked"],e:"\"At the moment\" → hiện tại tiếp diễn; chủ ngữ số nhiều → are looking.",src:"Đề 20 – Câu 10"},
+ {t:"Bị động tương lai",s:"After every activity, you ___ a certificate from the charity.",o:["will be given","will give","are giving","gave"],e:"Em ĐƯỢC trao giấy chứng nhận → bị động tương lai: will be + V3.",src:"Đề 20 – Câu 11"},
+ {t:"Collocation",s:"Download Helping Hands and ___ a helping hand to people in need!",o:["lend","borrow","take","make"],e:"lend a helping hand = giúp đỡ (cụm cố định).",src:"Đề 20 – Câu 12"},
+ {t:"Quá khứ tiếp diễn",s:"Two years ago, a young guitarist ___ in this street when a famous music producer stopped to listen.",o:["was playing","is playing","has played","will play"],e:"Hành động đang diễn ra (was playing) thì có hành động khác xen vào (when … stopped).",src:"Đề 20 – Câu 13"},
+ {t:"Hiện tại hoàn thành",s:"Since then, he ___ two albums!",o:["has released","releases","is releasing","released"],e:"\"Since then\" → hiện tại hoàn thành: has released.",src:"Đề 20 – Câu 14"},
+ {t:"V-ing / to V",s:"If you enjoy ___ music in front of people, this is your chance.",o:["playing","to play","play","played"],e:"enjoy + V-ing → enjoy playing.",src:"Đề 20 – Câu 15"},
+ {t:"Liên từ",s:"You can perform alone ___ with your band – everyone is welcome!",o:["or","but","so","because"],e:"\"or\" nối hai lựa chọn: một mình HOẶC cùng ban nhạc.",src:"Đề 20 – Câu 16"},
+
+ {t:"Từ loại",s:"My parents are very ___; they always encourage me to follow my dreams.",o:["supportive","support","supportively","supporter"],e:"Sau \"very\" và động từ to be cần tính từ: supportive = luôn ủng hộ."},
+ {t:"Từ loại",s:"The ___ of the light bulb made people's lives much easier.",o:["invention","invent","inventive","inventively"],e:"Sau \"The\" và trước \"of\" cần danh từ: invention = sự phát minh."},
+ {t:"Từ loại",s:"Plastic bags are very ___ to sea animals.",o:["harmful","harm","harmfully","harmed"],e:"Sau \"very\" cần tính từ: harmful to = có hại cho."},
+ {t:"Từ loại",s:"She sings so ___ that everyone in the hall stood up and clapped.",o:["beautifully","beautiful","beauty","beautify"],e:"Bổ nghĩa cho động từ \"sings\" cần trạng từ: beautifully."},
+ {t:"Từ loại",s:"Recycling is an ___ way to reduce rubbish in our town.",o:["effective","effect","effectively","effectiveness"],e:"Trước danh từ \"way\" cần tính từ: effective = hiệu quả."},
+ {t:"Hiện tại tiếp diễn",s:"Look! The students ___ trees in the schoolyard.",o:["are planting","plant","planted","have planted"],e:"\"Look!\" → việc đang diễn ra → hiện tại tiếp diễn: are planting."},
+ {t:"Hiện tại tiếp diễn",s:"My mum ___ dinner right now, so she can't answer the phone.",o:["is cooking","cooks","cooked","has cooked"],e:"\"right now\" → hiện tại tiếp diễn: is cooking."},
+ {t:"Hiện tại tiếp diễn",s:"Listen! Someone ___ the piano in the music room.",o:["is playing","plays","played","will play"],e:"\"Listen!\" → việc đang diễn ra lúc nói: is playing."},
+ {t:"Bị động tương lai",s:"The new robot ___ to visitors at the science fair next week.",o:["will be shown","will show","shows","showed"],e:"Rô-bốt ĐƯỢC trưng bày; \"next week\" → will be shown."},
+ {t:"Bị động tương lai",s:"Five hundred trees ___ along the river next spring.",o:["will be planted","will plant","planted","are planting"],e:"Cây ĐƯỢC trồng; tương lai → will be planted."},
+ {t:"Bị động tương lai",s:"The prizes ___ to the winners by the head teacher tomorrow.",o:["will be presented","will present","presented","present"],e:"Giải thưởng ĐƯỢC trao (by the head teacher); \"tomorrow\" → will be presented."},
+ {t:"Collocation",s:"In my family, my brother and I take turns to ___ the washing-up.",o:["do","make","take","have"],e:"do the washing-up = rửa bát (cụm cố định)."},
+ {t:"Collocation",s:"Everyone should ___ an effort to save electricity at home.",o:["make","do","take","get"],e:"make an effort = nỗ lực, cố gắng."},
+ {t:"Collocation",s:"More than fifty students ___ part in the clean-up campaign last Sunday.",o:["took","made","did","had"],e:"take part in = tham gia; \"last Sunday\" → took."},
+ {t:"Collocation",s:"Please ___ attention to the safety rules before you use the machine.",o:["pay","do","make","put"],e:"pay attention to = chú ý đến."},
+ {t:"Collocation",s:"My father is the ___ of the family; he earns most of the money.",o:["breadwinner","homemaker","housework","chore"],e:"breadwinner = trụ cột kinh tế, người kiếm tiền chính."},
+ {t:"Quá khứ tiếp diễn",s:"I ___ my homework when the lights suddenly went out.",o:["was doing","did","am doing","have done"],e:"Đang làm bài (was doing) thì đèn tắt xen vào (went out)."},
+ {t:"Quá khứ tiếp diễn",s:"While we were walking home, it suddenly ___ to rain.",o:["started","was starting","starts","has started"],e:"Hành động ngắn xen vào hành động đang diễn ra (were walking) → quá khứ đơn: started."},
+ {t:"Hiện tại hoàn thành",s:"My grandparents ___ in this village since 1990.",o:["have lived","live","lived","are living"],e:"\"since 1990\" → hiện tại hoàn thành: have lived."},
+ {t:"Hiện tại hoàn thành",s:"Our family ___ any plastic bottles since August.",o:["hasn't bought","didn't buy","doesn't buy","isn't buying"],e:"\"since August\" → hiện tại hoàn thành: hasn't bought."},
+ {t:"V-ing / to V",s:"My sister enjoys ___ to pop music in her free time.",o:["listening","listen","to listen","listened"],e:"enjoy + V-ing → enjoys listening."},
+ {t:"V-ing / to V",s:"You should avoid ___ too much time on social media.",o:["spending","spend","to spend","spent"],e:"avoid + V-ing → avoid spending."},
+ {t:"V-ing / to V",s:"The volunteers decided ___ money for children in the mountains.",o:["to raise","raise","raising","raised"],e:"decide + to V → decided to raise."},
+ {t:"Liên từ",s:"I wanted to go to the concert, ___ I didn't have a ticket.",o:["but","or","so","because"],e:"Hai ý trái ngược (muốn đi ↔ không có vé) → but."},
+ {t:"Liên từ",s:"It was raining heavily, ___ we stayed at home and watched a film.",o:["so","but","or","because"],e:"Nguyên nhân → kết quả (mưa to → ở nhà) → so."},
+ {t:"Liên từ",s:"She practises the guitar every day ___ she wants to win the contest.",o:["because","so","or","but"],e:"Nêu lí do (muốn thắng cuộc thi) → because."}
+];
+
+/* ===================== TIỆN ÍCH ===================== */
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let store = null; try { store = window.localStorage; } catch (e) {}
+const sget = k => { try { return store ? store.getItem(k) : null; } catch (e) { return null; } };
+const sset = (k, v) => { try { store && store.setItem(k, v); } catch (e) {} };
+
+/* ===================== ÂM THANH (WebAudio, không cần file) ===================== */
+let AC = null, muted = sget('dbbn_mute') === '1';
+$('mute').textContent = muted ? '🔇' : '🔊';
+function audioInit() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+function tone(f, d, type = 'sine', v = .18, when = 0, slide = 0) {
+  if (!AC || muted) return;
+  const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+const sfx = {
+  ok() { tone(660, .12, 'triangle'); tone(880, .12, 'triangle', .18, .1); tone(1320, .18, 'triangle', .15, .2); },
+  bad() { tone(220, .3, 'sawtooth', .12, 0, 110); },
+  beep(h) { tone(h ? 1046 : 523, h ? .5 : .18, 'square', .1); },
+  moo() { tone(180, .55, 'sawtooth', .07, 0, 120); tone(185, .55, 'triangle', .07, 0, 125); },
+  win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, .25, 'triangle', .16, i * .14)); },
+  drum() { tone(90, .12, 'sine', .25, 0, 50); }
+};
+$('mute').onclick = () => { muted = !muted; sset('dbbn_mute', muted ? '1' : '0'); $('mute').textContent = muted ? '🔇' : '🔊'; audioInit(); };
+
+/* ===================== CANVAS & BỐI CẢNH ===================== */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, SC = 1, layers = {};
+const LANES = 4, PLAYER = 2;
+const LANE_COL = ['#2f7dd1', '#e0a325', '#d9342b', '#7b4fc9'];
+const BIBS = [17, 8, 23, 31];
+
+function resize() {
+  const r = cv.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(200, r.width); H = Math.max(150, r.height);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  SC = H / 260;
+  buildLayers();
+}
+function mkLayer(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
+  const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); draw(g, w, h); return { c, w, h };
+}
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+function buildLayers() {
+  const skyH = H * .30, crowdH = H * .16;
+  // Lớp núi xa + chùa (lặp ngang)
+  layers.far = mkLayer(W * 2, skyH, (g, w, h) => {
+    const r = rng(7);
+    g.fillStyle = '#8fb0a3';
+    g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += w / 14) g.lineTo(x, h * (.25 + r() * .45));
+    g.lineTo(w, h); g.closePath(); g.fill();
+    g.fillStyle = '#5f8a6e';
+    g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += w / 9) g.lineTo(x, h * (.5 + r() * .35));
+    g.lineTo(w, h); g.closePath(); g.fill();
+    // Chùa Khmer: mái nhiều tầng, đầu mái cong nhọn
+    [w * .28, w * .78].forEach(cx => {
+      const s = h / 80, by = h * .98;
+      g.fillStyle = '#f3e3b5'; g.fillRect(cx - 22 * s, by - 18 * s, 44 * s, 18 * s);
+      g.fillStyle = '#c0392b';
+      for (let k = 0; k < 3; k++) {
+        const yy = by - 18 * s - k * 9 * s, ww = (34 - k * 9) * s;
+        g.beginPath(); g.moveTo(cx - ww, yy); g.lineTo(cx - ww * .55, yy - 9 * s); g.lineTo(cx + ww * .55, yy - 9 * s); g.lineTo(cx + ww, yy); g.closePath(); g.fill();
+        g.strokeStyle = '#e8b93a'; g.lineWidth = 1.5 * s;
+        g.beginPath(); g.moveTo(cx - ww, yy); g.quadraticCurveTo(cx - ww - 3 * s, yy - 6 * s, cx - ww + 1 * s, yy - 9 * s); g.stroke();
+        g.beginPath(); g.moveTo(cx + ww, yy); g.quadraticCurveTo(cx + ww + 3 * s, yy - 6 * s, cx + ww - 1 * s, yy - 9 * s); g.stroke();
+      }
+      g.fillStyle = '#e8b93a'; g.beginPath(); g.moveTo(cx - 3 * s, by - 45 * s); g.lineTo(cx, by - 60 * s); g.lineTo(cx + 3 * s, by - 45 * s); g.fill();
+      // cây thốt nốt
+      [cx - 45 * s, cx + 50 * s].forEach(px => {
+        g.strokeStyle = '#5b4632'; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(px, by); g.lineTo(px, by - 40 * s); g.stroke();
+        g.fillStyle = '#3f7a3a'; g.beginPath(); g.arc(px, by - 42 * s, 9 * s, 0, 7); g.fill();
+      });
+    });
+  });
+  // Lớp khán giả + dù + cờ
+  layers.crowd = mkLayer(W * 2, crowdH, (g, w, h) => {
+    const r = rng(42);
+    g.fillStyle = '#6f9a3e'; g.fillRect(0, 0, w, h);
+    const cols = ['#e74c3c', '#f1c40f', '#3498db', '#ecf0f1', '#9b59b6', '#e67e22', '#1abc9c', '#2c3e50'];
+    for (let i = 0; i < w / 5; i++) {
+      const x = r() * w, y = h * (.2 + r() * .7), s = h / 30;
+      g.fillStyle = cols[(r() * cols.length) | 0]; g.fillRect(x - 2.5 * s, y, 5 * s, 7 * s);
+      g.fillStyle = '#e0ac7e'; g.beginPath(); g.arc(x, y - 1.5 * s, 2.2 * s, 0, 7); g.fill();
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = (i + .5) * w / 7 + (r() - .5) * 30, y = h * .32, rr = h * .32;
+      g.fillStyle = ['#e74c3c', '#27ae60', '#f39c12'][i % 3];
+      g.beginPath(); g.arc(x, y, rr, Math.PI, 0); g.fill();
+      g.strokeStyle = '#333'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + rr * 1.3); g.stroke();
+    }
+    g.fillStyle = '#b8864e'; g.fillRect(0, h - 4, w, 4);
+  });
+  layers.skyH = skyH; layers.crowdH = crowdH;
+}
+
+/* ===================== MÔ HÌNH ĐUA ===================== */
+const RACE_LEN = 3400;          // đơn vị thế giới
+const BASE = 30, BOOST = 70, AI_BASE = [36, 39, 0, 42], BAND = [-.4, .15, 500]; // tốc độ
+let racers = [], particles = [], game = null, last = 0, running = false;
+
+function newRace() {
+  racers = [];
+  for (let i = 0; i < LANES; i++) racers.push({ lane: i, x: 0, v: 0, boost: 0, slow: 0, phase: Math.random() * 6, done: false, time: 0, me: i === PLAYER, wob: Math.random() * 6 });
+  particles = [];
+}
+function laneY(i) { const top = layers.skyH + layers.crowdH, fh = H - top; return top + fh * (.22 + i * .225); }
+
+function update(dt) {
+  const me = racers[PLAYER];
+  racers.forEach((r, i) => {
+    if (r.done) { r.v *= .96; r.x += r.v * dt; r.phase += r.v * dt * .09; return; }
+    let target;
+    if (r.me) {
+      target = game.phase === 'race' ? BASE : 0;
+      if (r.boost > 0) { target += BOOST * Math.min(1, r.boost / .9) * (1 + game.combo * .12); r.boost -= dt; }
+      if (r.slow > 0) { target = BASE * .25; r.slow -= dt; }
+    } else {
+      const gap = me.x - r.x;                    // co giãn để các đôi bò luôn ở gần nhau
+      const band = Math.max(BAND[0], Math.min(BAND[1], gap / BAND[2]));
+      target = game.phase === 'race' ? AI_BASE[i] * (1 + .1 * Math.sin(game.t * .35 + r.wob) + band) : 0;
+    }
+    r.v += (target - r.v) * Math.min(1, dt * 3.2);
+    r.x += r.v * dt; r.phase += r.v * dt * .09;
+    if (r.x >= RACE_LEN && !r.done) { r.done = true; r.time = game.t; game.finishOrder.push(i); if (r.me) endRace(); }
+    // bùn bắn từ bừa
+    if (r.v > 8 && Math.random() < dt * (6 + r.v * .25)) {
+      for (let k = 0; k < 2; k++) particles.push({ x: r.x - 34, lane: r.lane, y: 0, vx: -20 - Math.random() * 40, vy: -30 - Math.random() * 50, life: .7 + Math.random() * .4, s: 1 + Math.random() * 2 });
+    }
+  });
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt;
+    if (p.life <= 0 || p.y > 4) particles.splice(i, 1);
+  }
+  if (particles.length > 220) particles.splice(0, particles.length - 220);
+}
+
+function rankOf(i) {
+  if (racers[i].done) return game.finishOrder.indexOf(i) + 1;
+  let r = game.finishOrder.length + 1;
+  racers.forEach((o, j) => { if (j !== i && !o.done && o.x > racers[i].x) r++; });
+  return r;
+}
+
+/* ===================== VẼ ===================== */
+function drawBull(x, y, s, ph, light) {
+  const body = light ? '#f2ede3' : '#dcd3c3', shade = light ? '#cfc6b5' : '#b9af9c';
+  const sw = Math.sin(ph) * 7 * s, sw2 = Math.sin(ph + Math.PI) * 7 * s, bob = Math.abs(Math.sin(ph)) * 2 * s;
+  ctx.strokeStyle = shade; ctx.lineWidth = 3.2 * s; ctx.lineCap = 'round';
+  [[-16, sw], [-10, sw2], [14, sw2], [20, sw]].forEach(([lx, d]) => {
+    ctx.beginPath(); ctx.moveTo(x + lx * s, y - 16 * s - bob); ctx.lineTo(x + lx * s + d, y - 1 * s); ctx.stroke();
+  });
+  ctx.fillStyle = body;
+  ctx.beginPath(); ctx.ellipse(x + 2 * s, y - 22 * s - bob, 25 * s, 10.5 * s, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 14 * s, y - 31 * s - bob, 7 * s, 5 * s, -.3, 0, 7); ctx.fill(); // bướu
+  ctx.beginPath(); ctx.ellipse(x + 31 * s, y - 25 * s - bob, 8.5 * s, 5.5 * s, .35, 0, 7); ctx.fill(); // đầu
+  ctx.fillStyle = '#c98f8f'; ctx.beginPath(); ctx.ellipse(x + 37 * s, y - 22 * s - bob, 3 * s, 2.6 * s, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#4a3a2a'; ctx.lineWidth = 2 * s;
+  ctx.beginPath(); ctx.moveTo(x + 28 * s, y - 29 * s - bob); ctx.quadraticCurveTo(x + 27 * s, y - 39 * s - bob, x + 33 * s, y - 41 * s - bob); ctx.stroke(); // sừng
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(x + 32 * s, y - 27 * s - bob, 1.2 * s, 0, 7); ctx.fill();
+  ctx.strokeStyle = shade; ctx.lineWidth = 1.6 * s;
+  ctx.beginPath(); ctx.moveTo(x - 22 * s, y - 24 * s - bob); ctx.quadraticCurveTo(x - 30 * s, y - 18 * s + sw * .3, x - 28 * s, y - 10 * s); ctx.stroke(); // đuôi
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(x + 23 * s, y - 26 * s - bob, 2.5 * s, 8 * s); // dây đỏ
+}
+function drawTeam(r, sx, y, s) {
+  const ph = r.phase;
+  // bóng nước
+  ctx.fillStyle = 'rgba(40,25,10,.22)'; ctx.beginPath(); ctx.ellipse(sx - 5 * s, y + 1 * s, 60 * s, 5 * s, 0, 0, 7); ctx.fill();
+  drawBull(sx + 6 * s, y - 7 * s, s * .95, ph + 1.3, false);     // bò phía sau
+  // ách + càng nối bừa
+  ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 2.6 * s;
+  ctx.beginPath(); ctx.moveTo(sx + 26 * s, y - 33 * s); ctx.lineTo(sx + 30 * s, y - 40 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx + 27 * s, y - 34 * s); ctx.lineTo(sx - 44 * s, y - 4 * s); ctx.stroke();
+  drawBull(sx, y, s, ph, true);
+  // bừa
+  ctx.fillStyle = '#5a3a1c'; ctx.fillRect(sx - 60 * s, y - 6 * s, 26 * s, 4.5 * s);
+  ctx.strokeStyle = '#3d2712'; ctx.lineWidth = 1.5 * s;
+  for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(sx - 58 * s + k * 6 * s, y - 2 * s); ctx.lineTo(sx - 59 * s + k * 6 * s, y + 3 * s); ctx.stroke(); }
+  // nài đứng trên bừa
+  const jx = sx - 47 * s, jy = y - 6 * s, lean = Math.sin(ph * 2) * 1.5 * s;
+  ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 2.6 * s;
+  ctx.beginPath(); ctx.moveTo(jx - 4 * s, jy); ctx.lineTo(jx - 1 * s + lean, jy - 14 * s); ctx.lineTo(jx + 4 * s, jy); ctx.stroke();
+  ctx.fillStyle = LANE_COL[r.lane]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(jx - 5 * s + lean, jy - 28 * s, 10 * s, 15 * s, 3 * s) : ctx.rect(jx - 5 * s + lean, jy - 28 * s, 10 * s, 15 * s); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = `bold ${7 * s}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(BIBS[r.lane], jx + lean, jy - 18 * s);
+  ctx.fillStyle = '#d9a477'; ctx.beginPath(); ctx.arc(jx + lean, jy - 32 * s, 4.2 * s, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(jx - 4.5 * s + lean, jy - 37 * s, 9 * s, 2.6 * s); // khăn rằn
+  ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 1.8 * s;
+  ctx.beginPath(); ctx.moveTo(jx + 4 * s + lean, jy - 24 * s); ctx.lineTo(jx + 14 * s, jy - 30 * s + Math.sin(ph * 2) * 3 * s); ctx.stroke(); // roi
+  ctx.beginPath(); ctx.moveTo(jx + 4 * s + lean, jy - 22 * s); ctx.lineTo(sx + 24 * s, y - 26 * s); ctx.stroke(); // dây cương
+}
+function tileLayer(L, off, y) {
+  const w = L.w; let x = -((off % w) + w) % w;
+  for (; x < W; x += w) ctx.drawImage(L.c, x, y, L.w, L.h);
+}
+function render() {
+  const me = racers[PLAYER], K = W / 230;               // đơn vị → pixel
+  const cam = me.x * K - W * .42;
+  const g = ctx.createLinearGradient(0, 0, 0, layers.skyH); g.addColorStop(0, '#7cc4ec'); g.addColorStop(1, '#d6eef8');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, layers.skyH);
+  ctx.fillStyle = '#fff6'; ctx.beginPath(); ctx.arc(W * .82, layers.skyH * .28, layers.skyH * .13, 0, 7); ctx.fill();
+  tileLayer(layers.far, cam * .08, 0);
+  tileLayer(layers.crowd, cam * .55, layers.skyH);
+  // ruộng bùn
+  const top = layers.skyH + layers.crowdH;
+  const fg = ctx.createLinearGradient(0, top, 0, H); fg.addColorStop(0, '#8a6a43'); fg.addColorStop(1, '#6b4c2c');
+  ctx.fillStyle = fg; ctx.fillRect(0, top, W, H - top);
+  // vệt nước phản chiếu
+  ctx.fillStyle = 'rgba(190,220,235,.22)';
+  for (let i = 0; i < 14; i++) {
+    const wx = ((i * 97 - cam) % (W + 120) + W + 120) % (W + 120) - 60, wy = top + (i * 37 % (H - top));
+    ctx.beginPath(); ctx.ellipse(wx, wy, 34 * SC, 3 * SC, 0, 0, 7); ctx.fill();
+  }
+  // vạch xuất phát & đích, cọc số mét
+  const mark = (ux, col) => { const px = ux * K - cam; if (px < -20 || px > W + 20) return; ctx.fillStyle = col; ctx.fillRect(px - 2, top, 4, H - top); };
+  for (let m = 500; m < RACE_LEN; m += 500) mark(m, 'rgba(255,255,255,.25)');
+  mark(0, '#fff');
+  const fx = RACE_LEN * K - cam;
+  if (fx > -30 && fx < W + 30) {
+    for (let yy = top, k = 0; yy < H; yy += 8 * SC, k++) { ctx.fillStyle = k % 2 ? '#111' : '#fff'; ctx.fillRect(fx - 4 * SC, yy, 8 * SC, 8 * SC); }
+    ctx.fillStyle = '#5a3a1c'; ctx.fillRect(fx - 1.5 * SC, top - 40 * SC, 3 * SC, 40 * SC);
+    ctx.fillStyle = '#d9342b'; ctx.beginPath(); ctx.moveTo(fx, top - 40 * SC); ctx.lineTo(fx + 22 * SC, top - 33 * SC); ctx.lineTo(fx, top - 26 * SC); ctx.fill();
+  }
+  // bùn
+  for (const p of particles) {
+    const px = p.x * K - cam, py = laneY(p.lane) + p.y * SC;
+    ctx.fillStyle = `rgba(92,62,30,${Math.min(1, p.life * 1.4)})`; ctx.beginPath(); ctx.arc(px, py, p.s * SC, 0, 7); ctx.fill();
+  }
+  const s = SC * .78;
+  for (let i = 0; i < LANES; i++) { const r = racers[i]; drawTeam(r, r.x * K - cam, laneY(i), s * (.86 + i * .06)); }
+  { const r = racers[PLAYER], ss = s * (.86 + PLAYER * .06), jx = r.x * K - cam - 47 * ss, ly = laneY(PLAYER) - 50 * ss + Math.sin(game.t * 5) * 2 * ss;
+    ctx.fillStyle = '#ffdd33'; ctx.strokeStyle = '#7a2e12'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.font = `900 ${12 * ss}px sans-serif`; ctx.textAlign = 'center';
+    ctx.strokeText('EM ▼', jx, ly); ctx.fillText('EM ▼', jx, ly); }
+}
+
+/* ===================== CÂU HỎI & LUỒNG TRÒ CHƠI ===================== */
+const PER_Q = 15;
+function nextQuestion() {
+  if (game.phase !== 'race') return;
+  if (!game.queue.length) game.queue = shuffle(BANK);
+  const q = game.queue.pop(); game.cur = q; game.qStart = game.t; game.locked = false; game.asked++;
+  $('tagL').textContent = '🧩 ' + q.t; $('tagR').textContent = 'Câu ' + game.asked;
+  $('q').innerHTML = esc(q.s).replace('___', '<span class="blank">?</span>');
+  const opts = shuffle(q.o);
+  $('opts').innerHTML = opts.map((o, i) => `<button class="opt" data-v="${esc(o)}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('');
+  $('exp').style.display = 'none';
+}
+function answer(btn) {
+  if (!game || game.locked || game.phase !== 'race') return;
+  game.locked = true;
+  const q = game.cur, v = btn ? btn.dataset.v : null, ok = v === q.o[0];
+  const used = game.t - game.qStart, me = racers[PLAYER];
+  document.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.v === q.o[0]) b.classList.add('ok'); else if (b === btn) b.classList.add('bad'); });
+  $('q').querySelector('.blank').textContent = q.o[0];
+  if (ok) {
+    game.right++; game.combo = Math.min(game.combo + 1, 5);
+    me.boost = 1 + Math.max(0, (PER_Q - used) / PER_Q) * .8;
+    const pts = 100 + Math.round(Math.max(0, PER_Q - used) * 8) + (game.combo - 1) * 25;
+    game.score += pts; flash(game.combo > 1 ? `+${pts} 🔥` : `+${pts}`, '#3aa357'); sfx.ok();
+    if (game.combo >= 3) sfx.moo();
+    setTimeout(nextQuestion, 650);
+  } else {
+    game.combo = 0; me.slow = 1.1; me.boost = 0;
+    game.wrong.push({ q, v });
+    flash(v === null ? 'Hết giờ!' : 'Trượt bùn!', '#d9483b'); sfx.bad();
+    $('exp').innerHTML = '💡 ' + esc(q.e); $('exp').style.display = 'block';
+    setTimeout(nextQuestion, 2300);
+  }
+  const c = $('combo'); c.textContent = '🔥 x' + game.combo; c.classList.toggle('on', game.combo > 1);
+}
+let flashT = 0;
+function flash(t, col) { const f = $('flash'); f.textContent = t; f.style.color = col === '#3aa357' ? '#eaffea' : '#fff'; f.style.textShadow = `0 3px 0 ${col}`; f.classList.add('on'); clearTimeout(flashT); flashT = setTimeout(() => f.classList.remove('on'), 700); }
+$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) answer(b); });
+
+function hud() {
+  const me = racers[PLAYER];
+  $('rankPill').textContent = `Hạng ${rankOf(PLAYER)}/4`;
+  $('scorePill').textContent = game.score + ' đ';
+  $('progbar').style.width = Math.min(100, me.x / RACE_LEN * 100) + '%';
+  if (game.phase === 'race' && !game.locked && game.cur) {
+    const left = PER_Q - (game.t - game.qStart), p = Math.max(0, left / PER_Q);
+    const tb = $('timerbar'); tb.style.width = (p * 100) + '%'; tb.style.background = p > .5 ? '#3aa357' : p > .25 ? '#e0a325' : '#d9483b';
+    if (left <= 0) answer(null);
+  }
+}
+
+let drumT = 0;
+function loop(ts) {
+  if (!running) return;
+  const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
+  game.t += dt;
+  update(dt); render(); hud();
+  if (game.phase === 'race' && (drumT -= dt) <= 0) { drumT = .45; if (racers[PLAYER].v > BASE * 1.5) sfx.drum(); }
+  requestAnimationFrame(loop);
+}
+
+function startRace() {
+  audioInit();
+  const nm = $('name').value.trim(); if (nm) sset('dbbn_name', nm);
+  game = { t: 0, phase: 'count', queue: shuffle(BANK), asked: 0, right: 0, combo: 0, score: 0, wrong: [], finishOrder: [], name: nm || 'Em', cur: null, locked: true };
+  newRace();
+  $('start').classList.add('hide'); $('end').classList.add('hide');
+  $('q').textContent = 'Chuẩn bị… Đôi bò đang vào vạch xuất phát!'; $('opts').innerHTML = ''; $('exp').style.display = 'none';
+  $('combo').classList.remove('on'); $('timerbar').style.width = '100%';
+  resize();
+  if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); }
+  const c = $('count'); c.classList.remove('hide');
+  let n = 3; c.textContent = n; sfx.beep(false);
+  const iv = setInterval(() => {
+    n--;
+    if (n > 0) { c.textContent = n; sfx.beep(false); }
+    else { clearInterval(iv); c.textContent = 'ĐUA!'; sfx.beep(true); sfx.moo(); game.phase = 'race'; game.t = 0; nextQuestion(); setTimeout(() => c.classList.add('hide'), 600); }
+  }, 800);
+}
+
+function endRace() {
+  game.phase = 'end'; game.locked = true;
+  const rank = game.finishOrder.indexOf(PLAYER) + 1, time = racers[PLAYER].time;
+  game.score += [300, 150, 60, 0][rank - 1];
+  sset('dbbn_best', Math.max(+(sget('dbbn_best') || 0), game.score));
+  if (rank === 1) sfx.win(); else sfx.ok();
+  setTimeout(() => showEnd(rank, time), 1300);
+}
+function showEnd(rank, time) {
+  const asked = game.right + game.wrong.length;
+  $('endMedal').textContent = ['🏆', '🥈', '🥉', '🐂'][rank - 1];
+  $('endTitle').textContent = ['Về nhất!', 'Về nhì!', 'Về ba!', 'Về tư – cố lên!'][rank - 1];
+  $('endSub').textContent = `${game.name} · Kỉ lục của em: ${sget('dbbn_best') || game.score} điểm`;
+  $('sScore').innerHTML = `${game.score}<small>Điểm</small>`;
+  $('sRight').innerHTML = `${game.right}/${asked}<small>Câu đúng</small>`;
+  $('sTime').innerHTML = `${time.toFixed(1)}s<small>Thời gian</small>`;
+  // bảng xếp hạng ước tính cho các đôi chưa về đích
+  const order = game.finishOrder.slice();
+  racers.map((r, i) => i).filter(i => !order.includes(i)).sort((a, b) => racers[b].x - racers[a].x).forEach(i => order.push(i));
+  $('podium').innerHTML = order.map((i, k) => {
+    const r = racers[i], tt = r.done ? r.time.toFixed(1) + 's' : '–';
+    return `<div class="${i === PLAYER ? 'me' : ''}"><span>${k + 1}. Đôi bò số ${BIBS[i]}${i === PLAYER ? ' (' + esc(game.name) + ')' : ''}</span><span>${tt}</span></div>`;
+  }).join('');
+  $('review').innerHTML = game.wrong.length
+    ? '<h3>Xem lại câu sai</h3>' + game.wrong.map(w => `<div class="rev">${esc(w.q.s).replace('___', '<span class="a">' + esc(w.q.o[0]) + '</span>')}<br>${w.v ? 'Em chọn: <span class="x">' + esc(w.v) + '</span><br>' : 'Hết giờ<br>'}💡 ${esc(w.q.e)}</div>`).join('')
+    : '<h3>Tuyệt vời!</h3>Em không sai câu nào. Hãy đua lại để gặp những câu hỏi khác nhé!';
+  $('end').classList.remove('hide'); $('end').scrollTop = 0;
+}
+
+$('go').onclick = startRace;
+$('again').onclick = startRace;
+$('name').value = sget('dbbn_name') || '';
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter') startRace(); });
+window.addEventListener('resize', () => { resize(); if (game) render(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { last = performance.now(); } else last = performance.now(); });
+
+// màn hình chờ: vẽ cảnh tĩnh phía sau
+game = { t: 0, phase: 'idle', finishOrder: [], combo: 0 }; newRace(); resize(); render();
+</script>
+</body>
+</html>
