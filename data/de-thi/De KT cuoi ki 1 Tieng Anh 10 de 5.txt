@@ -1,0 +1,406 @@
+# Đề kiểm tra cuối kì I – Tiếng Anh 10 – Đề 5
+Khối: 10
+Loại: CK1
+Thời gian: 45
+Xem đáp án: ngay
+Xem kiến thức: trong khi làm
+
+## SECTION 1. LISTENING (2.0 points)
+### Task 1. True / False (Questions 1 – 4)
+[HƯỚNG DẪN]
+You will hear a talk given by an IT teacher about artificial intelligence. Decide whether the following statements are TRUE (A) or FALSE (B). You will hear the recording twice.
+[NGHE]
+Link: https://drive.google.com/file/d/1NQei3du9gFqRKS6IE54KhQ916Pz_6dVv/view?usp=sharing
+Mr Long (nam): Good afternoon, everyone. I'm Mr Long, your IT teacher. Today I want to talk about artificial intelligence, or AI, and how it can help you study. AI is a computer program that can learn and solve problems like a human. You probably use it every day without knowing it. For example, when your phone suggests the next word while you are typing a message, that's AI.
+Mr Long: In education, AI apps can check your English pronunciation, explain difficult maths problems and even create practice tests for you. A survey at our school last month showed that 65 percent of students had used an AI app for their homework.
+Mr Long: However, AI is not always right. Sometimes it gives wrong answers, so you should always check the information carefully. More importantly, AI should help you learn, not do your homework for you. If you copy answers from AI, you won't learn anything, and you'll find it hard to pass your exams. So my advice is simple: use AI as a smart assistant, not as a replacement for your own brain. Next week, I'll show you some useful AI apps for learning English. Thank you.
+[CÂU HỎI]
+1. Mr Long teaches information technology at the school.
+A. True
+B. False
+Đáp án: A
+Giải thích: "I'm Mr Long, your IT teacher" → thầy dạy tin học → đúng.
+
+2. According to the survey, 56 percent of students had used AI for their homework.
+A. True
+B. False
+Đáp án: B
+Giải thích: "65 percent of students had used an AI app for their homework" → 65%, không phải 56% → sai.
+
+3. The speaker warns that information from AI may sometimes be incorrect.
+A. True
+B. False
+Đáp án: A
+Giải thích: "AI is not always right. Sometimes it gives wrong answers, so you should always check the information carefully" → đúng.
+
+4. Mr Long believes AI should support students' learning, not replace their thinking.
+A. True
+B. False
+Đáp án: A
+Giải thích: "AI should help you learn, not do your homework for you… use AI as a smart assistant, not as a replacement for your own brain" → đúng.
+
+### Task 2. Multiple choice (Questions 5 – 8)
+[HƯỚNG DẪN]
+You will hear a conversation between Quang and Lan about Go Green Day. Choose the correct answer A, B, C or D. You will hear the recording twice.
+[NGHE]
+Link: https://drive.google.com/file/d/1mQ2Kcxf40HY-lwVFF1o3Xjz1CvXZor62/view?usp=sharing
+Quang (nam): Lan, our class has to organise an activity for Go Green Day next Friday. Any ideas?
+Lan (nữ): How about a clean-up campaign along the river near our school? There's a lot of litter there.
+Quang: That's a good idea, but the river is quite far. It takes about 30 minutes to walk there.
+Lan: We can go by bike. Most of our classmates cycle to school anyway.
+Quang: Right. What do we need to bring?
+Lan: Gloves, rubbish bags and some water. I'll ask the Youth Union for gloves. They gave us fifty pairs last year.
+Quang: How many students will join?
+Lan: All forty of us, I hope. Our form teacher will come too.
+Quang: Great. I'll buy the rubbish bags. Should we buy plastic ones?
+Lan: No, let's use the big bags made from recycled materials. They're stronger, and they're better for the environment.
+Quang: OK. And after the clean-up, we could plant some trees along the river bank.
+Lan: Excellent! My uncle works at a plant nursery. I'm sure he can give us some young trees for free.
+Quang: Perfect. I'll make a plan and show it to our form teacher tomorrow.
+Lan: Good. And remind everyone to wear a hat. It'll be hot.
+[CÂU HỎI]
+5. When will Go Green Day take place?
+A. next Monday
+B. next Wednesday
+C. next Friday
+D. next Sunday
+Đáp án: C
+Giải thích: "Go Green Day next Friday."
+
+6. How will the students get to the river?
+A. by bus
+B. on foot
+C. by motorbike
+D. by bike
+Đáp án: D
+Giải thích: "We can go by bike. Most of our classmates cycle to school anyway."
+
+7. Why does Lan prefer bags made from recycled materials?
+A. They are cheaper than plastic bags.
+B. The Youth Union will give them for free.
+C. They are stronger and more eco-friendly.
+D. Her uncle sells them at his nursery.
+Đáp án: C
+Giải thích: "They're stronger, and they're better for the environment" → chắc hơn và thân thiện môi trường hơn.
+
+8. What is the main purpose of the conversation?
+A. to ask the Youth Union for some gloves
+B. to choose a present for their form teacher
+C. to plan an environmental activity for the class
+D. to discuss the problems of river transport
+Đáp án: C
+Giải thích: Cả bài bàn về hoạt động dọn rác, trồng cây cho Ngày Sống xanh của lớp → lên kế hoạch một hoạt động môi trường.
+
+## SECTION 2. LANGUAGE USE (2.0 points)
+### Advertisement (Questions 9 – 12)
+[HƯỚNG DẪN]
+Read the following advertisement and choose the correct answer A, B, C or D that best fits each of the numbered blanks from 9 to 12.
+[BÀI ĐỌC]
+= **RUN FOR SMILES 2027**
+= //A 5 km charity run for children in need//
+Every runner will receive a **(9)** ________ medal and a free T-shirt.
+All the money **(10)** ________ to the Hope Children's Fund. We want everyone **(11)** ________ part, so the entry fee is only 50,000 dong.
+Come with your family and friends and **(12)** ________ a difference!
+= **Sunday 24th January  •  6 a.m.  •  Ba Chuc Park**
+[CÂU HỎI]
+9.
+A. colour
+B. colourless
+C. colourfully
+D. colourful
+Đáp án: D
+Giải thích: Trước danh từ "medal" cần tính từ: colourful = nhiều màu sắc. colourless (không màu) sai nghĩa.
+
+10.
+A. will donate
+B. donates
+C. will be donated
+D. is donating
+Đáp án: C
+Giải thích: Tiền ĐƯỢC quyên góp → bị động tương lai: will be donated.
+
+11.
+A. take
+B. taking
+C. took
+D. to take
+Đáp án: D
+Giải thích: want + sb + to V; take part = tham gia → We want everyone to take part.
+
+12.
+A. do
+B. take
+C. make
+D. have
+Đáp án: C
+Giải thích: make a difference = tạo nên sự khác biệt (collocation).
+
+### Leaflet (Questions 13 – 16)
+[HƯỚNG DẪN]
+Read the following leaflet and choose the correct answer A, B, C or D that best fits each of the numbered blanks from 13 to 16.
+[BÀI ĐỌC]
+= **FAMILY FUN DAY**
+= //Sunday 27th June  •  Ba Chuc Community Centre//
+Since 2001, Viet Nam **(13)** ________ Family Day on the 28th of June every year.
+Last year, many children **(14)** ________ games with their parents when it started to rain, so we moved everything indoors.
+This year, we have decided **(15)** ________ a cooking contest for families.
+Each family should bring **(16)** ________ food to share with others.
+= **Free entry  •  Games, music and prizes for everyone!**
+[CÂU HỎI]
+13.
+A. celebrates
+B. celebrated
+C. has celebrated
+D. is celebrating
+Đáp án: C
+Giải thích: "Since 2001" → hiện tại hoàn thành: has celebrated.
+
+14.
+A. play
+B. were playing
+C. have played
+D. are playing
+Đáp án: B
+Giải thích: Đang chơi (were playing) thì trời mưa xen vào (when it started to rain); children số nhiều → were.
+
+15.
+A. to organise
+B. organise
+C. organising
+D. organised
+Đáp án: A
+Giải thích: decide + to V → have decided to organise.
+
+16.
+A. a few
+B. a little
+C. many
+D. few
+Đáp án: B
+Giải thích: "food" là danh từ không đếm được → a little. a few, many, few đi với danh từ đếm được số nhiều.
+
+## SECTION 3. READING (2.0 points)
+### Reading passage (Questions 17 – 24)
+[HƯỚNG DẪN]
+Read the following passage and choose the correct answer A, B, C or D for each of the questions from 17 to 24.
+[BÀI ĐỌC]
+= **The Power of Music**
+Music is an important part of most teenagers' lives. They listen to ~~it~~ on the way to school, while doing homework and before going to bed. A recent survey found that teenagers in Viet Nam spend about two hours a day listening to music, mainly on their smartphones. Pop, K-pop and rap are the most popular kinds of music among them, and many teenagers also watch music videos online every day.
+Scientists say that music can be good for our health. Listening to slow, calm music can ~~reduce~~ stress and help people sleep better. Fast music, on the other hand, gives people more energy when they exercise. That is why many gyms play loud music with a strong beat. Some hospitals even use music to help patients feel calmer before operations.
+Playing a musical instrument has even more benefits. **[I]** Learning the piano or the guitar improves memory and concentration. **[II]** It also teaches young people to be ~~patient~~, because it takes years of practice to play well. **[III]** Moreover, playing in a band helps teenagers make friends and work as a team. **[IV]**
+However, not all music habits are healthy. Listening to very loud music through earphones for a long time can damage our hearing. Doctors advise young people to keep the volume below 60 percent and take a break every hour. They also suggest choosing headphones that cover the ears rather than small earphones. ~~If we use it wisely, music can be a good friend for life.~~
+[CÂU HỎI]
+17. The word ~~it~~ in paragraph 1 refers to ________.
+A. music
+B. homework
+C. school
+D. bed
+Đáp án: A
+Giải thích: "Music is an important part… They listen to it on the way to school" → it = music.
+
+18. According to paragraph 1, how long do Vietnamese teenagers spend listening to music each day?
+A. about one hour
+B. about two hours
+C. about three hours
+D. about four hours
+Đáp án: B
+Giải thích: "teenagers in Viet Nam spend about two hours a day listening to music".
+
+19. The word ~~reduce~~ in paragraph 2 is CLOSEST in meaning to ________.
+A. raise
+B. lower
+C. cause
+D. keep
+Đáp án: B
+Giải thích: reduce stress = lower stress (giảm căng thẳng).
+
+20. Which of the following is NOT mentioned in paragraph 2 as an effect of music?
+A. helping people lose weight
+B. reducing stress
+C. helping people sleep better
+D. giving people more energy
+Đáp án: A
+Giải thích: Đoạn 2 nêu: giảm căng thẳng, ngủ ngon hơn, có thêm năng lượng khi tập; không nhắc giảm cân.
+
+21. The word ~~patient~~ in paragraph 3 is OPPOSITE in meaning to ________.
+A. impatient
+B. careful
+C. calm
+D. polite
+Đáp án: A
+Giải thích: patient (kiên nhẫn) >< impatient (thiếu kiên nhẫn).
+
+22. Where in paragraph 3 does the following sentence best fit?  "For example, they have to listen carefully to each other and agree on how to play each song."
+A. [I]
+B. [II]
+C. [III]
+D. [IV]
+Đáp án: D
+Giải thích: "For example, they have to listen carefully to each other…" là ví dụ cho "playing in a band helps teenagers… work as a team" → vị trí [IV].
+
+23. What can be inferred from paragraph 4?
+A. Earphones are always bad for people's health.
+B. Many young people may listen to music too loudly.
+C. Doctors advise teenagers to stop listening to music.
+D. Loud music is only harmful to old people.
+Đáp án: B
+Giải thích: Bác sĩ khuyên giữ âm lượng dưới 60% và nghỉ mỗi giờ → nhiều bạn trẻ có thể đang nghe nhạc quá to.
+
+24. Which of the following best paraphrases the underlined sentence in paragraph 4?
+A. We should only listen to music together with our close friends.
+B. Music is much more important than friends in our daily lives.
+C. If we listen to too much music, we will lose our friends.
+D. Music can benefit us all our lives if we use it sensibly.
+Đáp án: D
+Giải thích: If we use it wisely, music can be a good friend for life = âm nhạc có ích cả đời nếu ta dùng hợp lí.
+
+## SECTION 4. WRITING (1.0 point)
+### Arrangement (Questions 25 – 28)
+[HƯỚNG DẪN]
+Choose the correct arrangement of the sentences to make a meaningful exchange or text in each of the following questions from 25 to 28.
+[CÂU HỎI]
+25. a. **Mai:** Congratulations! I'm so happy for you.
+b. **Huy:** I've just been chosen to join the volunteer team for the Tet charity fair!
+c. **Mai:** You look excited, Huy. What's up?
+A. b – c – a
+B. b – a – c
+C. c – b – a
+D. c – a – b
+Đáp án: C
+Giải thích: Mai hỏi "What's up?" (c) → Huy báo tin vui (b) → Mai chúc mừng (a).
+
+26. a. **Hien:** You should walk or cycle to school instead of going by motorbike.
+b. **Hien:** Then why don't you take the school bus?
+c. **Tam:** That's a good idea. I'll try it next week.
+d. **Tam:** I want to reduce my carbon footprint. Do you have any advice?
+e. **Tam:** But my school is quite far from my house.
+A. e – a – d – b – c
+B. d – a – e – b – c
+C. d – b – e – a – c
+D. a – d – e – b – c
+Đáp án: B
+Giải thích: Tam xin lời khuyên (d) → Hien khuyên đi bộ/đạp xe (a) → Tam: nhà xa (e) → Hien gợi ý xe buýt (b) → Tam đồng ý (c).
+
+27. Dear Sir or Madam,
+a. I am interested in buying one for my family.
+b. First, how long does the battery last?
+c. I saw your advertisement for the new X10 robot vacuum cleaner on your website.
+d. Second, does it come with a two-year guarantee?
+e. However, I would like to know some more information about it.
+Yours faithfully,  Le Minh Chau
+A. c – e – a – b – d
+B. e – a – c – b – d
+C. c – a – e – d – b
+D. c – a – e – b – d
+Đáp án: D
+Giải thích: Thấy quảng cáo (c) → muốn mua (a) → However, muốn biết thêm (e) → First (b) → Second (d).
+
+28. a. My parents both work full-time, but they still do a lot of chores.
+b. My father does the heavy lifting, while my mother does the cooking.
+c. In my family, everyone shares the housework.
+d. As for my sister and me, we do the washing-up and clean our rooms.
+e. Thanks to this, nobody feels too tired, and we have more time together.
+A. b – a – c – d – e
+B. c – a – b – e – d
+C. c – d – b – a – e
+D. c – a – b – d – e
+Đáp án: D
+Giải thích: Câu chủ đề (c) → bố mẹ đi làm vẫn làm việc nhà (a) → bố, mẹ làm gì (b) → As for my sister and me (d) → Thanks to this (e).
+
+[KIẾN THỨC]
+# Ngữ pháp
+### Bị động tương lai: will be + V3 (Câu 10)
+- **S + will be + V3/-ed (+ by …)**: chủ ngữ CHỊU tác động của hành động trong tương lai.
+- Ví dụ trong đề: All the money **will be donated** to the Hope Children's Fund.
+- ⚠️ "money" không tự quyên góp được → không dùng will donate.
+
+### Hiện tại hoàn thành với since (Câu 13)
+- **S + have/has + V3 + since + mốc thời gian**.
+- Ví dụ trong đề: **Since 2001**, Viet Nam **has celebrated** Family Day on the 28th of June every year.
+
+### Quá khứ tiếp diễn bị xen ngang: when (Câu 14)
+- **S + was/were + V-ing … when + S + V2/-ed**.
+- Ví dụ trong đề: many children **were playing** games with their parents **when** it **started** to rain.
+
+### Động từ + to V (Câu 11, 15)
+- **decide / want / hope / plan + to V**: we have decided **to organise** a cooking contest.
+- **want + sb + to V**: We want everyone **to take** part.
+
+### Lượng từ: a little / a few / many / few (Câu 16)
+- **a little / little / much** + danh từ KHÔNG đếm được: bring **a little food**.
+- **a few / few / many** + danh từ ĐẾM ĐƯỢC số nhiều.
+
+### Đại từ thay thế: it (Câu 17)
+- Ví dụ trong đề: **Music** is an important part of most teenagers' lives. They listen to **it** on the way to school.
+
+### Hiện tại hoàn thành trong câu bị động (Câu 25)
+- **have/has + been + V3**: I**'ve just been chosen** to join the volunteer team.
+
+# Từ loại
+### Tính từ đuôi -ful / -less (Câu 9)
+- colour (n) → **colourful** (nhiều màu) / colourless (không màu) → colourfully (adv).
+- Trước danh từ cần tính từ: a **colourful** medal.
+
+# Từ vựng theo chủ đề
+### Unit 1 – Family life (Câu 13 – 16, 28)
+- Family Day: Ngày Gia đình Việt Nam (28/6) · share the housework: chia sẻ việc nhà · do the washing-up: rửa bát
+- heavy lifting: khuân vác nặng · work full-time: làm việc toàn thời gian · cooking contest: cuộc thi nấu ăn
+
+### Unit 2 – Humans and the environment (Câu 5 – 8, 26)
+- Go Green Day: Ngày Sống xanh · clean-up campaign: chiến dịch dọn vệ sinh · litter: rác
+- recycled materials: vật liệu tái chế · plant nursery: vườn ươm · carbon footprint: lượng khí thải các-bon
+
+### Unit 3 – Music (Câu 17 – 24)
+- beat: nhịp · musical instrument: nhạc cụ · concentration: sự tập trung · volume: âm lượng
+- earphones: tai nghe nhét tai · headphones: tai nghe trùm tai · damage our hearing: làm hại thính lực
+
+### Unit 4 – For a better community (Câu 9 – 12, 25)
+- charity run: cuộc chạy từ thiện · children in need: trẻ em có hoàn cảnh khó khăn · entry fee: lệ phí tham gia
+- volunteer team: đội tình nguyện · charity fair: hội chợ từ thiện
+
+### Unit 5 – Inventions (Câu 1 – 4, 27)
+- artificial intelligence (AI): trí tuệ nhân tạo · pronunciation: phát âm · smart assistant: trợ lí thông minh
+- robot vacuum cleaner: rô-bốt hút bụi · battery: pin · guarantee: bảo hành
+
+# Collocations
+### Collocations trong đề (Câu 11, 12, 19)
+- **take part (in)**: tham gia · **make a difference**: tạo nên sự khác biệt · **reduce stress**: giảm căng thẳng
+- **take a break**: nghỉ giải lao · **work as a team**: làm việc nhóm
+
+### Collocations trong bài nghe (Câu 1 – 8)
+- **solve problems**: giải quyết vấn đề · **check the information**: kiểm tra thông tin · **plant trees**: trồng cây
+
+# Từ đồng nghĩa – trái nghĩa
+### reduce = lower (Câu 19)
+- reduce ≈ lower, cut: giảm >< raise, increase: tăng.
+
+### patient ≠ impatient (Câu 21)
+- patient: kiên nhẫn >< **impatient**: thiếu kiên nhẫn (tiền tố im- mang nghĩa phủ định).
+
+### Diễn đạt lại (Câu 4, 7, 24)
+- use AI as a smart assistant, not as a replacement for your brain = AI should support learning, not replace thinking (Câu 4).
+- stronger and better for the environment = stronger and more eco-friendly (Câu 7).
+- If we use it wisely = if we use it sensibly (Câu 24).
+
+# Kĩ năng làm bài
+### Nghe True / False (Câu 1 – 4)
+- Bẫy số liệu: 65% ≠ 56% (đảo chữ số) (Câu 2).
+
+### Nghe hội thoại: chi tiết, lí do, mục đích (Câu 5 – 8)
+- Câu mục đích: nghe ý xuyên suốt cả bài, không chỉ một chi tiết (Câu 8).
+
+### Đọc hiểu: chèn câu, suy luận (Câu 21 – 24)
+- Chèn câu "For example…": đặt ngay sau câu nêu ý khái quát (work as a team) (Câu 22).
+- Suy luận: từ lời khuyên của bác sĩ → suy ra thói quen chưa tốt của giới trẻ (Câu 23).
+
+### Sắp xếp hội thoại, thư, đoạn văn (Câu 25 – 28)
+- Báo tin vui: What's up? → I've just… → Congratulations!
+- Thư hỏi thông tin trang trọng: I saw your advertisement… → I am interested in… → However, I would like to know… → First… → Second…
+- Đoạn văn: câu chủ đề → chi tiết → As for… → Thanks to this…
+
+# Everyday English
+### Chúc mừng (Câu 25)
+- Congratulations! / Well done! / I'm so happy for you.
+
+### Xin và cho lời khuyên (Câu 26)
+- Do you have any advice? → You should… / Why don't you…? → That's a good idea. I'll try it.
