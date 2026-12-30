@@ -101,7 +101,7 @@ function doPost(e) {
 
 /** Cấu hình công khai cho giao diện (tên app, cấp độ, kỹ năng, loại đề) */
 /** Tăng số này mỗi khi Code.gs có thay đổi mà trang GitHub cần (trang sẽ nhắc giáo viên triển khai lại) */
-const SERVER_VERSION = 20;
+const SERVER_VERSION = 21;
 
 function publicConfig_() {
   return { version: SERVER_VERSION, appName: APP_NAME, schoolName: SCHOOL_NAME, levels: LEVELS, skills: SKILLS,
@@ -341,7 +341,10 @@ function exExtra_(e) {
 }
 
 /* ---- Chống gian lận: off = tắt · warn = nhắc nhở + ghi nhận (mặc định) · strict = tự nộp sau 3 lần rời trang ---- */
-/* ---- Thời gian làm bài: ghi giờ bắt đầu (máy chủ) và chỉ cho nộp sau 1/2 thời gian quy định ---- */
+/* ---- Thời gian làm bài: ghi giờ bắt đầu (máy chủ) và chỉ cho nộp sau 15 phút
+        (bài có thời gian dưới 30 phút: sau 1/2 thời gian quy định) ---- */
+const MIN_SUBMIT_SEC = 15 * 60;
+function minSubmitSec_(limitSec) { return Math.min(MIN_SUBMIT_SEC, limitSec / 2); }
 function startKey_(kind, u, id) { return 'st_' + kind + '_' + u.id + '_' + id; }
 function markStart_(kind, u, id, limitSec) {
   if (u.role === 'teacher' || !(limitSec > 0)) return;
@@ -352,8 +355,8 @@ function checkMinTime_(kind, u, id, limitSec, auto) {
   if (u.role === 'teacher' || auto || !(limitSec > 0)) return;
   const t = num_(CacheService.getScriptCache().get(startKey_(kind, u, id)));
   if (!t) return;
-  const need = limitSec / 2 - (Date.now() - t) / 1000;
-  if (need > 5) throw new Error('Chưa được nộp bài: cần làm ít nhất một nửa thời gian quy định (' + Math.round(limitSec / 120) + ' phút). Còn khoảng ' + Math.ceil(need / 60) + ' phút nữa.');
+  const min = minSubmitSec_(limitSec), need = min - (Date.now() - t) / 1000;
+  if (need > 5) throw new Error('Chưa được nộp bài: cần làm ít nhất ' + Math.round(min / 60) + ' phút. Còn khoảng ' + Math.ceil(need / 60) + ' phút nữa.');
 }
 function clearStart_(kind, u, id) { try { CacheService.getScriptCache().remove(startKey_(kind, u, id)); } catch (e) {} }
 
