@@ -34,21 +34,6 @@ A. at 3:30
 B. at 4:00
 C. at 5:15
 D. at 4:15
-**2.** How can passengers get tickets for bus line 12?
-A. only from the bus driver
-B. from machines at the stops or by app
-C. at the railway station office
-D. at the university gate
-**3.** Why does the boy talk to his mother?
-A. to ask for permission to come home late
-B. to invite her to Nam's house
-C. to ask her to help with his project
-D. to tell her that Nam is ill
-**4.** What will the boy probably do?
-A. give up the idea of going to the camp
-B. ask the organisers to change the deadline
-C. go to the camp with the girl tomorrow
-D. apply for the second camp in July
 Đáp án: C
 Giải thích: "four o'clock is full. We have three thirty or five fifteen… Five fifteen, then." → 5:15.
 
@@ -57,16 +42,6 @@ A. only from the bus driver
 B. from machines at the stops or by app
 C. at the railway station office
 D. at the university gate
-**3.** Why does the boy talk to his mother?
-A. to ask for permission to come home late
-B. to invite her to Nam's house
-C. to ask her to help with his project
-D. to tell her that Nam is ill
-**4.** What will the boy probably do?
-A. give up the idea of going to the camp
-B. ask the organisers to change the deadline
-C. go to the camp with the girl tomorrow
-D. apply for the second camp in July
 Đáp án: B
 Giải thích: "Tickets are not sold on the bus. Please buy them from the machines at each bus stop or with the GoCity app".
 
@@ -75,11 +50,6 @@ A. to ask for permission to come home late
 B. to invite her to Nam's house
 C. to ask her to help with his project
 D. to tell her that Nam is ill
-**4.** What will the boy probably do?
-A. give up the idea of going to the camp
-B. ask the organisers to change the deadline
-C. go to the camp with the girl tomorrow
-D. apply for the second camp in July
 Đáp án: A
 Giải thích: "Mum, can I stay at Nam's house until ten tonight?" → xin phép về muộn.
 
@@ -277,7 +247,7 @@ B. [II]
 C. [III]
 D. [IV]
 Đáp án: C
-Giải thích: Câu chèn giải thích hệ quả "react strongly before they have time to think" → đặt sau câu đó, vị trí [IV].
+Giải thích: Câu chèn giải thích hệ quả "react strongly before they have time to think" → đặt ngay sau câu đó, vị trí [III].
 
 22. Which of the following best paraphrases the underlined sentence in paragraph 2?
 A. Parents want their teenagers to become independent as soon as possible.
