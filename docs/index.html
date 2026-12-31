@@ -621,7 +621,7 @@ const S = {
   token: load('token'), user: null,
   catalog: null, level: '', sub: '', skill: '',
   ex: null, answers: {},
-  adminTab: 'overview', adm: {}, f: { bankLevel: '', bankSub: '', bankQ: '', resItem: '', resClass: '', resGrade: '', resState: '', resQ: '', userQ: '', userRole: '', userClass: '', pendCls: '', setLevel: '', asgClass: '', examGrade: '', bankTeacher: '', examTeacher: '', resTeacher: '' },
+  adminTab: 'overview', adm: {}, f: { bankLevel: '', bankSub: '', bankQ: '', resKind: '', resItem: '', resClass: '', resGrade: '', resState: '', resQ: '', userQ: '', userRole: '', userClass: '', pendCls: '', setLevel: '', asgClass: '', examGrade: '', bankTeacher: '', examTeacher: '', resTeacher: '' },
   edit: null
 };
 const app = document.getElementById('app');
@@ -844,6 +844,7 @@ const ACTS = {
   gbExcel: () => gbExcel(),
   archive: () => archiveOld(),
   clearCache: () => run(async () => { await call('clearCache'); toast('Đã làm mới dữ liệu từ Google Sheet', 'ok'); }),
+  resKind: d => { S.f.resKind = d.k || ''; S.f.resItem = ''; renderAdmin(); },
   mrF: d => { S.mr[d.k] = d.id || ''; renderMyResults(); },
   delAssign: d => delAssign(d.id),
   // nhập nhiều bộ
@@ -1668,8 +1669,10 @@ function resItems(all) {
   all.forEach(r => { const it = m[r.key] || (m[r.key] = { key: r.key, kind: r.kind, title: r.title, n: 0 }); it.n++; });
   return Object.values(m).sort((a, b) => String(a.title).localeCompare(String(b.title), 'vi', { numeric: true }));
 }
+const RES_KINDS = [['', 'Tất cả'], ['ex', '📝 Bài tập'], ['exam', '📄 Đề thi']];
 function aResults() {
-  const every = allResults();
+  const raw = allResults();
+  const every = raw.filter(r => !S.f.resKind || r.kind === S.f.resKind);   // lọc riêng bài tập / riêng đề thi
   const grades = [...new Set(every.map(gradeOf).filter(Boolean))].sort((a, b) => a - b);
   if (S.f.resGrade && !grades.includes(S.f.resGrade)) S.f.resGrade = '';
   const byG = every.filter(r => !S.f.resGrade || gradeOf(r) === S.f.resGrade);
@@ -1679,7 +1682,9 @@ function aResults() {
   const list = filteredResults();
   const classes = [...new Set(all.map(r => r.className).filter(Boolean))].sort(byClass);
   const noClass = all.some(r => !r.className);
-  return `<div class="toolbar">
+  const kindBar = `<div class="seg" style="max-width:460px">${RES_KINDS.map(([k, label]) => `<button class="${(S.f.resKind || '') === k ? 'on' : ''}" data-act="resKind" data-k="${k}">${label} (${k ? raw.filter(r => r.kind === k).length : raw.length})</button>`).join('')}</div>`;
+  const itemLabel = S.f.resKind === 'ex' ? 'Mọi bài tập' : S.f.resKind === 'exam' ? 'Mọi đề thi' : 'Mọi bài tập / đề';
+  return `${kindBar}<div class="toolbar">
       <input class="inp" style="min-width:220px" placeholder="🔍 Tìm học sinh, lớp, tên bài..." data-filter="resQ" value="${esc(S.f.resQ)}">
       <select class="inp" style="max-width:150px" data-filter="resGrade"><option value="">Mọi khối</option>
         ${grades.map(g => `<option value="${g}" ${S.f.resGrade === g ? 'selected' : ''}>Khối ${g} (${every.filter(r => gradeOf(r) === g).length})</option>`).join('')}</select>
@@ -1687,8 +1692,8 @@ function aResults() {
       <select class="inp" style="max-width:170px" data-filter="resClass"><option value="">Mọi lớp</option>
         ${classes.map(c => `<option value="${esc(c)}" ${S.f.resClass === c ? 'selected' : ''}>Lớp ${esc(c)} (${all.filter(r => r.className === c).length})</option>`).join('')}
         ${noClass ? `<option value="__none" ${S.f.resClass === '__none' ? 'selected' : ''}>Chưa có lớp</option>` : ''}</select>
-      <select class="inp" style="max-width:300px" data-filter="resItem"><option value="">Mọi bài tập / đề</option>
-        ${[['ex', '📝 Bài tập'], ['exam', '📄 Đề thi']].map(([k, label]) => { const its = resItems(all).filter(it => it.kind === k);
+      <select class="inp" style="max-width:300px" data-filter="resItem"><option value="">${itemLabel}</option>
+        ${[['ex', '📝 Bài tập'], ['exam', '📄 Đề thi']].filter(([k]) => !S.f.resKind || S.f.resKind === k).map(([k, label]) => { const its = resItems(all).filter(it => it.kind === k);
           return its.length ? `<optgroup label="${label}">${its.map(it => `<option value="${esc(it.key)}" ${S.f.resItem === it.key ? 'selected' : ''}>${esc(it.title)} (${it.n})</option>`).join('')}</optgroup>` : ''; }).join('')}</select>
       <select class="inp" style="max-width:190px" data-filter="resState"><option value="">Tất cả</option>
         <option value="review" ${S.f.resState === 'review' ? 'selected' : ''}>Cần GV chấm (${all.filter(r => r.needsReview).length})</option>
@@ -1763,7 +1768,7 @@ function downloadBlob(blob, name) {
 const byClass = (a, b) => String(a).localeCompare(String(b), 'vi', { numeric: true });
 function filteredResults() {
   const q = S.f.resQ.toLowerCase().trim();
-  return allResults().filter(r => (!S.f.resGrade || gradeOf(r) === S.f.resGrade) && teacherMatch('resTeacher', r, resTeacher) && (!S.f.resItem || r.key === S.f.resItem)
+  return allResults().filter(r => (!S.f.resKind || r.kind === S.f.resKind) && (!S.f.resGrade || gradeOf(r) === S.f.resGrade) && teacherMatch('resTeacher', r, resTeacher) && (!S.f.resItem || r.key === S.f.resItem)
     && (!S.f.resClass || (S.f.resClass === '__none' ? !r.className : r.className === S.f.resClass))
     && (!S.f.resState || (S.f.resState === 'review' ? r.needsReview : S.f.resState === 'cheat' ? igSuspect(r) : !r.needsReview))
     && (!q || (r.fullName + ' ' + r.username + ' ' + r.className + ' ' + r.title).toLowerCase().includes(q)));
@@ -1815,7 +1820,7 @@ function exportResults() {
     { name: 'Bảng điểm (thang 10)', rows: grid, widths: [6, 10, 28, ...exs.map(() => 18), 10] },
     { name: 'Tổng hợp theo HS', rows: sum, widths: [6, 10, 28, 18, 12, 15, 16, 16, 18] },
     { name: 'Chi tiết từng lượt', rows: detail, widths: [6, 10, 28, 18, 10, 42, 9, 16, 15, 24, 36, 18, 12, 12, 14, 14, 60] }
-  ]), `KetQua_${slugify(cls)}_${day}.xlsx`);
+  ]), `KetQua_${S.f.resKind === 'ex' ? 'BaiTap_' : S.f.resKind === 'exam' ? 'DeThi_' : ''}${slugify(cls)}_${day}.xlsx`);
   toast(`Đã xuất ${order.length} học sinh, ${list.length} lượt làm bài ra file Excel`, 'ok');
 }
 
